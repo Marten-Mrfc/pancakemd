@@ -1,0 +1,111 @@
+.pc-endpoint {
+	display: flex;
+	align-items: baseline;
+	gap: 0.7rem;
+	margin-block: var(--pc-space-4);
+	padding-block: 0.65rem;
+	border-block: 1px solid var(--pc-border);
+	font-size: var(--pc-text-sm);
+}
+
+.pc-endpoint .pc-badge {
+	flex: none;
+	font-size: inherit;
+}
+
+.pc-endpoint .pc-endpoint-path {
+	padding: 0;
+	border: 0;
+	background: none;
+	font-size: inherit;
+	font-weight: 550;
+}
+
+.pc-endpoint-path var {
+	color: var(--pc-muted);
+	font-style: normal;
+}
+
+/* The address of the page's own endpoint, with what a reader can do with it. */
+.pc-endpoint-bar {
+	align-items: center;
+	padding-block: 0.3rem;
+	padding-inline: 0.85rem 0.3rem;
+	border: 1px solid var(--pc-border);
+	border-radius: var(--pc-radius-l);
+	background: light-dark(var(--pc-raised), var(--pc-inset));
+}
+
+.pc-endpoint-bar > .pc-endpoint-address {
+	flex: 1;
+	min-inline-size: 0;
+	padding-block: 0.3rem;
+	color: var(--pc-muted);
+	font-family: var(--pc-font-mono);
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+
+.pc-endpoint-bar .pc-endpoint-path {
+	color: var(--pc-strong);
+}
+
+.pc-endpoint-bar > .pc-copy {
+	flex: none;
+}
+
+.pc-endpoint-link {
+	display: grid;
+	grid-template-columns: 4.5rem minmax(0, 3fr) minmax(0, 2fr);
+	margin-block: 0;
+	border-block-end: 0;
+	color: var(--pc-text);
+	text-decoration: none;
+}
+
+.pc-endpoint-link .pc-badge {
+	justify-self: start;
+}
+
+.pc-endpoint-link:hover .pc-endpoint-title {
+	text-decoration: underline;
+	text-decoration-color: var(--pc-accent);
+	text-underline-offset: 0.25em;
+}
+
+:not(.pc-endpoint-link) + .pc-endpoint-link {
+	margin-block-start: var(--pc-space-4);
+}
+
+.pc-endpoint-link:not(:has(+ .pc-endpoint-link)) {
+	margin-block-end: var(--pc-space-6);
+	border-block-end: 1px solid var(--pc-border);
+}
+
+.pc-endpoint-title {
+	font-weight: 550;
+}
+
+.pc-endpoint-old {
+	color: var(--pc-muted);
+	font-weight: 400;
+}
+
+.pc-endpoint-link > .pc-endpoint-path {
+	color: var(--pc-muted);
+	font-weight: 400;
+	text-align: end;
+	overflow-wrap: anywhere;
+}
+
+@container (max-width: 40rem) {
+	.pc-endpoint-link {
+		grid-template-columns: 4.5rem minmax(0, 1fr);
+		row-gap: 0;
+	}
+
+	.pc-endpoint-link > .pc-endpoint-path {
+		grid-column: 2;
+		text-align: start;
+	}
+}

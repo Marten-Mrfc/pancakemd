@@ -1,0 +1,4 @@
+{
+	"extends": "../../packages/pancakemd/tsconfig.json",
+	"include": ["components", "pancakemd.config.ts"]
+}

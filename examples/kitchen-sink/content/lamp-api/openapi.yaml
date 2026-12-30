@@ -1,0 +1,286 @@
+openapi: 3.1.0
+info:
+  title: Lamp API
+  version: 2.1.0
+  summary: Read and change the lamps in a building.
+  description: |
+    Every request goes to one building. Times are in UTC.
+
+    # Rate limits
+
+    You can send 120 requests per minute. After that the API answers with `429` and says in `Retry-After` how long to wait.
+servers:
+  - url: https://{region}.lamps.example.com/v2
+    description: Production
+    variables:
+      region:
+        default: eu
+        enum: [eu, us]
+  - url: https://sandbox.lamps.example.com/v2
+    description: Test data that is cleared every night
+security:
+  - token: []
+tags:
+  - name: Lamps
+    description: A lamp is one light that can be switched and dimmed.
+  - name: Scenes
+    description: A scene sets several lamps at once.
+  - name: Never used
+paths:
+  /lamps:
+    get:
+      operationId: listLamps
+      tags: [Lamps]
+      summary: List lamps
+      description: Returns the lamps of a building, newest first.
+      parameters:
+        - $ref: "#/components/parameters/Limit"
+        - name: room
+          in: query
+          description: Only lamps in these rooms.
+          schema: { type: array, items: { type: string }, maxItems: 5 }
+          example: [kitchen, hall]
+        - name: state
+          in: query
+          schema: { type: string, enum: ["on", "off", unreachable] }
+        - name: sort
+          in: query
+          deprecated: true
+          description: Use `order` instead.
+          schema: { type: string }
+        - name: X-Request-Id
+          in: header
+          description: Comes back in the answer, so that you can find a request in your logs.
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: The lamps on this page.
+          headers:
+            X-Total-Count:
+              description: Number of lamps on all pages together.
+              schema: { type: integer }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: "#/components/schemas/Lamp" } }
+                  next: { type: [string, "null"], description: Pass this as `cursor` to get the next page. }
+        "401": { $ref: "#/components/responses/Error" }
+    post:
+      operationId: createLamp
+      tags: [Lamps]
+      summary: Add a lamp
+      description: |
+        Adds a lamp and starts pairing.
+
+        Pairing takes about ten seconds. The lamp has the state `unreachable` until then:
+
+        - Hold the lamp within two metres of the bridge.
+        - Do not switch it off.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewLamp" }
+      responses:
+        "201":
+          description: The lamp was added.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Lamp" }
+        "409":
+          description: |
+            A lamp with this serial number exists.
+
+            The answer has the id of that lamp in `detail`.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+              example: { title: Lamp exists, detail: lamp_82, status: 409 }
+      callbacks:
+        paired:
+          "{$request.body#/callback}":
+            post:
+              summary: Pairing finished
+              requestBody:
+                content:
+                  application/json:
+                    schema:
+                      type: object
+                      properties:
+                        lamp: { type: string, description: Id of the lamp. }
+                        ok: { type: boolean }
+              responses: { "204": { description: Received } }
+  /lamps/{lampId}:
+    parameters:
+      - name: lampId
+        in: path
+        required: true
+        description: Id of the lamp.
+        schema: { type: string, pattern: "^lamp_[0-9]+$" }
+        example: lamp_82
+    get:
+      operationId: getLamp
+      tags: [Lamps]
+      summary: Get a lamp
+      responses:
+        "200":
+          description: The lamp.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Lamp" }
+    patch:
+      operationId: updateLamp
+      tags: [Lamps]
+      summary: Change a lamp
+      description: Fields you leave out stay as they are.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                level: { type: integer, minimum: 0, maximum: 100, description: Brightness in percent. }
+                name: { type: string, maxLength: 80 }
+              example: { level: 40 }
+      responses:
+        "200":
+          description: The lamp after the change.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Lamp" }
+    delete:
+      operationId: deleteLamp
+      tags: [Lamps]
+      summary: Remove a lamp
+      deprecated: true
+      security: []
+      responses:
+        "204": { description: The lamp was removed. }
+  /lamps/{lampId}/photo:
+    put:
+      operationId: uploadPhoto
+      tags: [Lamps]
+      summary: Upload a photo
+      security: [{ key: [] }, { token: [], key: [] }]
+      parameters:
+        - { name: lampId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [photo]
+              properties:
+                photo: { type: string, format: binary, description: A JPEG or PNG of at most 5 MB. }
+                alt: { type: string, example: A brass lamp }
+      responses:
+        default: { $ref: "#/components/responses/Error" }
+  /scenes:
+    post:
+      operationId: runScene
+      tags: [Scenes]
+      summary: Run a scene with a name that is long enough to need more than one line on a small screen
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Scene" }
+      responses:
+        "202": { description: "" }
+  /buildings/{buildingId}/floors/{floorId}/rooms/{roomId}/lamps/{lampId}/history/{year}/export.csv:
+    get:
+      tags: [Exports]
+      responses:
+        "200":
+          description: One row for each change.
+          content:
+            text/csv: { schema: { type: string }, example: "time,level\n2026-01-31T09:30:00Z,40" }
+webhooks:
+  lampFailed:
+    post:
+      summary: A lamp failed
+      description: Sent once, when a lamp has not answered for five minutes.
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Lamp" }
+      responses:
+        "200": { description: Any `2xx` answer counts as received. }
+components:
+  securitySchemes:
+    token: { type: http, scheme: bearer, description: "Make one under Settings, API." }
+    key: { type: apiKey, in: header, name: X-Api-Key }
+  parameters:
+    Limit:
+      name: limit
+      in: query
+      description: How many lamps to return.
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+  responses:
+    Error:
+      description: You are not signed in, or the token has expired.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+  schemas:
+    Problem:
+      type: object
+      required: [title, status]
+      properties:
+        title: { type: string, examples: [Token expired] }
+        status: { type: integer, examples: [401] }
+        detail: { type: string }
+    NewLamp:
+      type: object
+      required: [serial, driver]
+      properties:
+        serial: { type: string, minLength: 8, maxLength: 8, example: LMP04821 }
+        name: { type: string, default: New lamp }
+        callback: { type: string, format: uri, description: Address to call when pairing is done. }
+        labels:
+          type: object
+          description: Your own labels.
+          additionalProperties: { type: string }
+        driver:
+          description: How the lamp is connected.
+          oneOf:
+            - title: Zigbee
+              type: object
+              required: [kind, channel]
+              properties:
+                kind: { const: zigbee }
+                channel: { type: integer, minimum: 11, maximum: 26 }
+            - title: Network
+              type: object
+              required: [kind, address]
+              properties:
+                kind: { const: network }
+                address: { type: string, format: ipv4 }
+                port: { type: integer, default: 4000 }
+    Lamp:
+      allOf:
+        - $ref: "#/components/schemas/NewLamp"
+        - type: object
+          required: [id, state]
+          properties:
+            id: { type: string, readOnly: true, example: lamp_82 }
+            state: { type: string, readOnly: true, enum: ["on", "off", unreachable] }
+            pin: { type: string, writeOnly: true }
+            room:
+              type: [object, "null"]
+              properties:
+                id: { type: string }
+                floor: { type: integer, description: "0 is the ground floor.\n\nBelow ground is negative." }
+    Scene:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, example: Evening }
+        lamps: { type: array, items: { type: string } }
+        steps:
+          type: array
+          description: Scenes to run after this one, as Map<Scene, Step>.
+          items: { $ref: "#/components/schemas/Scene" }

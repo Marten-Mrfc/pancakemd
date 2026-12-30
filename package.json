@@ -1,0 +1,20 @@
+{
+	"name": "pancakemd-monorepo",
+	"private": true,
+	"type": "module",
+	"packageManager": "bun@1.5.0",
+	"workspaces": ["packages/*", "examples/*", "bench", "tests", "docs"],
+	"scripts": {
+		"build:native": "cargo build --release -p pancakemd-node && bun scripts/copy-native.ts",
+		"test": "cargo test -p pancakemd-core && bun test",
+		"bench": "bun bench/run.ts",
+		"test:browser": "bun run --cwd tests browser",
+		"test:engines": "bun run --cwd tests engines",
+		"shots": "bun tests/shots.ts"
+	},
+	"devDependencies": {
+		"@types/bun": "^1.5.0",
+		"acorn": "^8.19.2",
+		"typescript": "^7.1.2"
+	}
+}

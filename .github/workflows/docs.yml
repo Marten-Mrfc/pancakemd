@@ -1,0 +1,121 @@
+name: Docs
+
+# Builds docs/, and puts it on https://pancakemd.com/ once this repository has a place for it:
+# - Cloudflare, with the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (docs/wrangler.jsonc)
+# - GitHub Pages, with the variable GITHUB_PAGES set to "true", and Settings, Pages, Source on "GitHub Actions"
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: docs
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+
+      - uses: ./.github/actions/engine
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Build the documentation
+        working-directory: docs
+        run: bun run build --strict --site https://pancakemd.com --base /
+
+      - name: Build the examples
+        run: bun scripts/examples.ts --site https://pancakemd.com --base /demo/
+
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
+        with:
+          path: docs/dist
+
+      # Pages takes its own copy away once it is published, so the jobs after it need another.
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: site
+          path: docs/dist
+          include-hidden-files: true
+          retention-days: 1
+
+  publish:
+    needs: build
+    if: vars.GITHUB_PAGES == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+
+  cloudflare:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      published: ${{ steps.token.outputs.present }}
+    steps:
+      - id: token
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -n "$TOKEN" ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "No CLOUDFLARE_API_TOKEN, so nothing to do."; fi
+
+      - if: steps.token.outputs.present
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - if: steps.token.outputs.present
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+
+      - if: steps.token.outputs.present
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: site
+          path: docs/dist
+
+      - if: steps.token.outputs.present
+        run: bun scripts/cloudflare.ts docs/dist
+
+      - if: steps.token.outputs.present
+        name: Publish
+        working-directory: docs
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: "false"
+        run: bunx wrangler@4.177.0 deploy --message "$GITHUB_SHA"
+
+  # Needs indexNow in docs/pancakemd.config.ts. The site is up already, so a refusal does not fail the run.
+  indexnow:
+    needs: [publish, cloudflare]
+    if: ${{ !cancelled() && (needs.publish.result == 'success' || (needs.cloudflare.result == 'success' && needs.cloudflare.outputs.published == 'true')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      - run: bun install --frozen-lockfile
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: site
+          path: docs/dist
+      - name: Tell search engines what changed
+        continue-on-error: true
+        working-directory: docs
+        run: bun run ../packages/pancakemd/src/cli.ts indexnow . --site https://pancakemd.com --base / --days 1

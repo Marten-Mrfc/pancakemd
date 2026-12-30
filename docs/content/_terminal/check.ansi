@@ -1,0 +1,25 @@
+  [33m▲[39m [1mlinks to ./schedules.md#requirements, but guide/schedules.md has no heading or id #requirements[22m  [2mlink/missing-anchor[22m
+    [94mcontent/guide/install.md:7:22[39m
+    [2m7 │[22m Read [what it needs](./schedules.md#requirements) first.
+    [2m  ╵[22m                      [33m━━━━━━━━━━━━━━━━━━━━━━━━━━━[39m
+
+  [33m▲[39m [1mlinks to ./guide/instal.md, which does not exist[22m  [2mlink/missing-page[22m
+    [94mcontent/index.md:6:31[39m  [32mcan be repaired[39m
+    [2m6 │[22m Start with [the install page](./guide/instal.md).
+    [2m  │[22m                               [33m━━━━━━━━━━━━━━━━━[39m
+    [2m  ╰[22m Did you mean ./guide/install.md?
+
+  [33m▲[39m [1munknown directive "tpi"[22m  [2mdirective/unknown[22m
+    [94mcontent/guide/install.md:3:3[39m  [32mcan be repaired[39m
+    [2m3 │[22m :::tpi
+    [2m  │[22m   [33m━━━━[39m
+    [2m  ╰[22m Did you mean :tip?
+
+  [33m▲[39m [1mheading "At sunset" is level 4, but level 2 comes next[22m  [2mheading/skipped-level[22m
+    [94mcontent/guide/schedules.md:3:1[39m  [32mcan be repaired[39m
+    [2m3 │[22m #### At sunset
+    [2m  │[22m [33m━━━━[39m
+    [2m  ╰[22m Write ## At sunset
+
+  [33m▲[39m Checked 3 pages in 65 ms: [1m4 warnings[22m in 3 files
+    Run [94mpancakemd check --fix[39m to repair 3 of them

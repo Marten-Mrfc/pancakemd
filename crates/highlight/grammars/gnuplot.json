@@ -1,0 +1,46 @@
+{
+	"name": "gnuplot",
+	"scopeName": "source.gnuplot",
+	"patterns": [
+		{ "match": "#.*$", "name": "comment.line.number-sign.gnuplot" },
+		{
+			"begin": "\"",
+			"end": "\"|$",
+			"name": "string.quoted.double.gnuplot",
+			"patterns": [{ "match": "\\\\.", "name": "constant.character.escape.gnuplot" }]
+		},
+		{ "match": "'(?:[^']|'')*'", "name": "string.quoted.single.gnuplot" },
+		{
+			"match": "(?:^|(?<=;))\\s*([A-Za-z]\\w*)(\\()([\\w, ]*)(\\))\\s*(=)(?!=)",
+			"captures": {
+				"1": { "name": "entity.name.function.gnuplot" },
+				"2": { "name": "punctuation.gnuplot" },
+				"3": { "name": "variable.parameter.gnuplot" },
+				"4": { "name": "punctuation.gnuplot" },
+				"5": { "name": "keyword.operator.assignment.gnuplot" }
+			}
+		},
+		{
+			"match": "\\b(set|unset|show|reset)\\b(?:\\s+([A-Za-z]\\w*))?",
+			"captures": { "1": { "name": "keyword.other.command.gnuplot" }, "2": { "name": "support.type.option.gnuplot" } }
+		},
+		{
+			"match": "\\b(?:array|break|cd|call|clear|continue|do|else|eval|exit|fit|for|history|if|import|load|pause|plot|print|printerr|pwd|quit|raise|refresh|replot|save|shell|splot|stats|system|test|undefine|update|vfill|while)\\b",
+			"name": "keyword.control.gnuplot"
+		},
+		{
+			"match": "\\b(?:axes|binary|every|index|lc|linecolor|linestyle|linetype|linewidth|ls|lt|lw|matrix|notitle|pointsize|pointtype|ps|pt|smooth|title|using|via|with|w|t|u)\\b",
+			"name": "keyword.other.gnuplot"
+		},
+		{
+			"match": "\\b(?:boxes|circles|dots|errorbars|filledcurves|histograms|image|impulses|labels|lines|linespoints|lp|pm3d|points|steps|vectors|yerrorbars)\\b",
+			"name": "support.constant.style.gnuplot"
+		},
+		{ "match": "\\b(?:pi|NaN|GPVAL_\\w+|ARG\\d|ARGC)\\b", "name": "constant.language.gnuplot" },
+		{ "match": "\\$\\d+|\\$\\w+", "name": "variable.other.gnuplot" },
+		{ "match": "\\b[A-Za-z]\\w*(?=\\()", "name": "support.function.gnuplot" },
+		{ "match": "(?<![\\w.])(?:0x[0-9A-Fa-f]+|(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?)", "name": "constant.numeric.gnuplot" },
+		{ "match": "\\*\\*|[-+*/%=<>!&|?~^]", "name": "keyword.operator.gnuplot" },
+		{ "match": "[\\[\\](){}:;,]|\\\\$", "name": "punctuation.gnuplot" }
+	]
+}

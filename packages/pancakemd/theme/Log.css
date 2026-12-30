@@ -1,0 +1,154 @@
+.pc-log .pc-pre {
+	max-height: 32rem;
+}
+
+.pc-log-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0 1rem;
+	padding-inline: var(--pc-line-pad);
+	border: solid var(--pc-border);
+	border-width: 0 1px;
+	background: var(--pc-surface);
+}
+
+.pc-log-filter,
+.pc-log-jump {
+	--pc-level: var(--pc-note);
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4375rem;
+	min-height: 1.75rem;
+	border-block-end: 2px solid transparent;
+	font-size: var(--pc-text-xs);
+	font-variant-numeric: tabular-nums;
+	color: var(--pc-muted);
+}
+
+.pc-log-filter::before {
+	content: "";
+	width: 0.5rem;
+	height: 0.5rem;
+	border-radius: 50%;
+	background: var(--pc-level);
+}
+
+:is(.pc-log-filter, .pc-log-jump):hover,
+.pc-log-filter[aria-pressed="true"] {
+	color: var(--pc-text);
+}
+
+.pc-log-filter[aria-pressed="true"] {
+	border-color: var(--pc-level);
+}
+
+.pc-log-jump {
+	text-decoration: underline 1px var(--pc-accent-text);
+	text-underline-offset: 0.22em;
+	margin-inline-start: auto;
+}
+
+@media (pointer: coarse) {
+	.pc-log-filter,
+	.pc-log-jump {
+		min-height: 2.25rem;
+	}
+}
+
+.pc-log [data-level="error"] {
+	--pc-level: var(--pc-danger);
+	--pc-level-text: var(--pc-danger-text);
+}
+
+.pc-log [data-level="warn"] {
+	--pc-level: var(--pc-warning);
+	--pc-level-text: var(--pc-warning-text);
+}
+
+.pc-log [data-level="info"] {
+	--pc-level: var(--pc-info);
+	--pc-level-text: var(--pc-info-text);
+}
+
+.pc-log .pc-line[data-level="error"]:not([data-mark]) {
+	background: color-mix(in oklab, var(--pc-danger) 7%, transparent);
+	box-shadow: inset 3px 0 var(--pc-danger);
+}
+
+.pc-log .pc-line[data-level="warn"]:not([data-mark]) {
+	box-shadow: inset 3px 0 var(--pc-warning);
+}
+
+.pc-log .pc-fold[data-level="error"] > summary {
+	background: color-mix(in oklab, var(--pc-danger) 11%, transparent);
+	box-shadow: inset 3px 0 var(--pc-danger);
+}
+
+.pc-log .pc-line[data-level="debug"],
+.pc-log .pc-line[data-frame],
+.pc-log-head {
+	color: var(--pc-muted);
+}
+
+.pc-log-level {
+	font-weight: 650;
+	color: color-mix(in oklab, var(--pc-level-text, var(--pc-muted)) 85%, var(--pc-text));
+}
+
+.pc-log-source {
+	color: var(--pc-code-property);
+}
+
+.pc-log-cause {
+	font-weight: 650;
+}
+
+.pc-log[data-only]:not([data-only~="error"]) [data-level="error"]:is(.pc-line, .pc-fold),
+.pc-log[data-only]:not([data-only~="warn"]) [data-level="warn"]:is(.pc-line, .pc-fold),
+.pc-log[data-only]:not([data-only~="info"]) [data-level="info"]:is(.pc-line, .pc-fold),
+.pc-log[data-only]:not([data-only~="debug"]) [data-level="debug"]:is(.pc-line, .pc-fold),
+.pc-log[data-only] .pc-line:not([data-level]) {
+	display: none;
+}
+
+.pc-log .pc-line[data-found] {
+	animation: pc-log-found 1.4s var(--pc-ease-out);
+}
+
+@keyframes pc-log-found {
+	0%,
+	30% {
+		background: color-mix(in oklab, var(--pc-danger) 32%, transparent);
+	}
+}
+
+@media (scripting: none) {
+	.pc-log-bar {
+		display: none;
+	}
+}
+
+@media print {
+	.pc-log-bar {
+		display: none;
+	}
+
+	.pc-log .pc-pre {
+		max-height: none;
+	}
+}
+
+@media (forced-colors: active) {
+	:is(.pc-log-filter, .pc-log-jump) {
+		border-color: Canvas;
+	}
+
+	.pc-log-filter::before {
+		border: 1px solid;
+	}
+
+	.pc-log-filter[aria-pressed="true"] {
+		border-color: Highlight;
+	}
+}

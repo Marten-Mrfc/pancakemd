@@ -1,0 +1,109 @@
+.accent {
+	margin-block: 1.25rem;
+	border: 1px solid var(--pc-border);
+	border-radius: var(--pc-radius-l);
+	overflow: clip;
+}
+
+.accent fieldset {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1.25rem;
+	margin: 0;
+	padding: 0.9rem 1.125rem 1rem;
+	border: 0;
+}
+
+.accent legend {
+	float: left;
+	inline-size: 100%;
+	padding: 0;
+	color: var(--pc-strong);
+	font-weight: 600;
+}
+
+.accent label {
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+	min-block-size: 2rem;
+	font-size: var(--pc-text-sm);
+	cursor: pointer;
+}
+
+.accent input {
+	flex: none;
+	inline-size: 1.25rem;
+	block-size: 1.25rem;
+	margin: 0;
+	border: 1px solid color-mix(in oklab, var(--pc-text) 25%, transparent);
+	border-radius: 50%;
+	cursor: pointer;
+	appearance: none;
+}
+
+.accent [type="radio"] {
+	background: var(--colour);
+}
+
+.accent [type="radio"]:checked {
+	box-shadow: 0 0 0 2px var(--pc-bg), 0 0 0 4px var(--pc-text);
+}
+
+.accent label:has(:checked) {
+	color: var(--pc-strong);
+	font-weight: 600;
+}
+
+.accent [type="color"] {
+	padding: 0;
+	background: conic-gradient(#e5484d, #f5a623, #6bbf3b, #2f9ec4, #7a5af0, #e5484d);
+	overflow: clip;
+}
+
+.accent ::-webkit-color-swatch-wrapper {
+	padding: 0;
+}
+
+.accent ::-webkit-color-swatch {
+	border: 0;
+	opacity: 0;
+}
+
+.accent input:focus-visible {
+	outline: 2px solid var(--pc-accent);
+	outline-offset: 5px;
+}
+
+.accent pre {
+	margin: 0;
+	padding: 0.8125rem 1.125rem;
+	border-block-start: 1px solid var(--pc-border);
+	background: light-dark(var(--pc-raised), var(--pc-inset));
+	font-size: var(--pc-text-sm);
+	line-height: 1.7;
+	tab-size: 4;
+}
+
+.accent code {
+	padding: 0;
+	background: none;
+	font-size: inherit;
+}
+
+.accent b::before {
+	color: var(--pc-accent-text);
+	content: var(--chosen);
+}
+
+@media (pointer: coarse) {
+	.accent label {
+		min-block-size: 2.75rem;
+	}
+}
+
+@media (scripting: none) {
+	.accent-own {
+		visibility: hidden;
+	}
+}

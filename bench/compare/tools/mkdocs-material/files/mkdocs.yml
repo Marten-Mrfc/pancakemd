@@ -1,0 +1,7 @@
+site_name: Bench
+site_url: https://example.com/
+theme:
+  name: material
+markdown_extensions:
+  - pymdownx.highlight
+  - pymdownx.superfences

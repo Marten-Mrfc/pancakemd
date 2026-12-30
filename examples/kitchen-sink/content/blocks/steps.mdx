@@ -1,0 +1,90 @@
+---
+title: Steps
+description: A numbered procedure that is easy to follow.
+---
+import { Steps } from "pancakemd/components";
+
+<Steps>
+
+1. Download Lantern.
+2. Put it in `/opt/lantern`.
+3. Start it.
+
+</Steps>
+
+## Options
+
+### Tick off
+
+Finished steps are remembered in the browser.
+
+<Steps checkable>
+
+1. Unplug the lamp.
+2. Replace the bulb.
+3. Plug it in again.
+
+</Steps>
+
+### Headings as steps
+
+:::steps
+
+### Plan the rooms
+
+Give every room a short name.
+
+### Add the lamps
+
+Each lamp belongs to one room.
+
+:::
+
+### Continue after a break
+
+The list keeps the number you write.
+
+<Steps>
+
+4. The fourth step.
+5. The fifth step.
+
+</Steps>
+
+## Awkward cases
+
+### Rich steps
+
+<Steps>
+
+1. **Write the config.** Every option has a default.
+
+   ```toml title="lantern.toml"
+   port = 8080
+   host = "localhost"
+   ```
+
+2. **Check it.** The doctor explains what is wrong.
+
+   :::warning
+   It also contacts every lamp once.
+   :::
+
+3. **Look at the result.**
+
+   ![The Lantern panel with four lamps](../images/panel.png)
+
+4. A step with a list:
+   - first
+   - second
+     - nested
+
+</Steps>
+
+### One step
+
+<Steps>
+
+1. The only step.
+
+</Steps>

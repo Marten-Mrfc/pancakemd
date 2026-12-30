@@ -1,0 +1,59 @@
+{
+	"name": "org",
+	"scopeName": "source.org",
+	"patterns": [
+		{ "include": "#block" },
+		{
+			"match": "^(\\*+)\\s+(?:(TODO|DONE|NEXT|WAITING|CANCELLED)\\b\\s*)?(\\[#[A-Z0-9]\\]\\s*)?(.*?)(\\s+:[\\w@:]+:)?\\s*$",
+			"captures": {
+				"1": { "name": "punctuation.definition.heading.org" },
+				"2": { "name": "keyword.other.todo.org" },
+				"3": { "name": "constant.other.priority.org" },
+				"4": { "name": "markup.heading.org entity.name.section.org", "patterns": [{ "include": "#inline" }] },
+				"5": { "name": "entity.name.tag.org" }
+			}
+		},
+		{
+			"match": "^\\s*(#\\+[\\w-]+(?:\\[[^\\]]*\\])?:)\\s*(.*)$",
+			"captures": { "1": { "name": "keyword.other.org" }, "2": { "name": "string.unquoted.org" } }
+		},
+		{ "match": "^\\s*#(?:\\s.*)?$", "name": "comment.line.number-sign.org" },
+		{
+			"match": "^\\s*(:[\\w-]+:)(?:\\s+(.*))?$",
+			"captures": { "1": { "name": "entity.other.attribute-name.org" }, "2": { "name": "string.unquoted.org" } }
+		},
+		{
+			"match": "^\\s*([-+]|\\d+[.)])\\s+(\\[[ X-]\\])?",
+			"captures": { "1": { "name": "punctuation.definition.list.begin.org" }, "2": { "name": "constant.language.org" } }
+		},
+		{ "match": "^\\s*\\|[-+|]*$|\\|", "name": "punctuation.separator.table.org" },
+		{ "include": "#inline" }
+	],
+	"repository": {
+		"block": {
+			"begin": "(?i)^\\s*(#\\+begin_(\\w+))(.*)$",
+			"beginCaptures": { "1": { "name": "keyword.other.org" }, "3": { "name": "string.unquoted.org" } },
+			"end": "(?i)^\\s*(#\\+end_\\2)\\b",
+			"endCaptures": { "1": { "name": "keyword.other.org" } },
+			"contentName": "markup.raw.block.org"
+		},
+		"inline": {
+			"patterns": [
+				{
+					"match": "(\\[\\[)([^\\]]+)(?:(\\]\\[)([^\\]]+))?(\\]\\])",
+					"captures": {
+						"1": { "name": "punctuation.definition.link.org" },
+						"2": { "name": "markup.underline.link.org" },
+						"3": { "name": "punctuation.definition.link.org" },
+						"4": { "name": "string.other.link.title.org" },
+						"5": { "name": "punctuation.definition.link.org" }
+					}
+				},
+				{ "match": "[<\\[]\\d{4}-\\d\\d-\\d\\d[^>\\]]*[>\\]]", "name": "constant.other.date.org" },
+				{ "match": "(?<![\\w*])\\*[^\\s*](?:[^*]*[^\\s*])?\\*(?![\\w*])", "name": "markup.bold.org" },
+				{ "match": "(?<![\\w/:])/[^\\s/](?:[^/]*[^\\s/])?/(?![\\w/])", "name": "markup.italic.org" },
+				{ "match": "(?<![\\w=~])([=~])[^\\s=~](?:[^=~]*[^\\s=~])?\\1(?![\\w=~])", "name": "markup.inline.raw.org" }
+			]
+		}
+	}
+}

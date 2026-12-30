@@ -1,0 +1,483 @@
+:root {
+	--pc-code-text: var(--pc-text);
+	--pc-code-comment: light-dark(#5f6977, #939ca9);
+	--pc-code-punctuation: light-dark(#566070, #a1a9b5);
+	--pc-code-keyword: light-dark(#8b3677, #dda0cd);
+	--pc-code-string: light-dark(#2a6843, #9ccfa8);
+	--pc-code-constant: light-dark(#8a4b12, #e3b488);
+	--pc-code-function: light-dark(#2b569f, #9dbcf0);
+	--pc-code-type: light-dark(#12646f, #86cbd1);
+	--pc-code-property: light-dark(#3d5878, #b3c4dc);
+	--pc-code-attribute: light-dark(#745508, #d8c08c);
+	--pc-code-error: light-dark(#b02a2a, #f39a92);
+}
+
+.pc-code {
+	--pc-code-sheet: var(--pc-code-bg, light-dark(var(--pc-raised), var(--pc-inset)));
+	--pc-line-pad: 1.125rem;
+	container-type: inline-size;
+	position: relative;
+	display: grid;
+	grid-template: auto auto auto / minmax(0, 1fr);
+	margin: var(--pc-space-5) 0;
+}
+
+/* The sheet stands behind the code as well, so only the text fades at the edge of a long line. */
+.pc-code::before {
+	content: "";
+	grid-area: 3 / 1;
+	border: 1px solid var(--pc-border);
+	border-radius: var(--pc-radius-l);
+	background: var(--pc-code-sheet);
+}
+
+/* The name is the head of the sheet: one frame around both. */
+.pc-code-title {
+	display: flex;
+	align-items: center;
+	min-height: 2.375rem;
+	padding-block: 0.25rem;
+	padding-inline: var(--pc-line-pad) 4.5rem;
+	border: 1px solid var(--pc-border);
+	border-block-end: 0;
+	border-radius: var(--pc-radius-l) var(--pc-radius-l) 0 0;
+	background: var(--pc-surface);
+	font-size: 0.8125rem;
+	line-height: 1.45;
+	color: var(--pc-text);
+}
+
+.pc-code:has(> .pc-code-title)::before,
+.pc-code-title ~ .pc-pre {
+	border-start-start-radius: 0;
+	border-start-end-radius: 0;
+}
+
+.pc-code-name {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.pc-code-path {
+	color: var(--pc-muted);
+}
+
+.pc-code-tools {
+	position: absolute;
+	inset-block-start: 0.25rem;
+	inset-inline-end: 0.375rem;
+	display: flex;
+	align-items: center;
+	min-height: 1.875rem;
+}
+
+/* Code runs from the left in every language, so its empty corner is always on the right. */
+.pc-code:not([data-titled], .pc-code-group .pc-code) > .pc-code-tools {
+	inset-block-start: 0.3125rem;
+	inset-inline: auto;
+	right: 0.3125rem;
+}
+
+/* Outside the row, so that the row stays where it is when a script adds this button. */
+.pc-code-tools > .pc-wrap {
+	position: absolute;
+	inset-inline-end: 100%;
+}
+
+.pc-code:not([data-titled], .pc-code-group .pc-code) > .pc-code-tools > .pc-wrap {
+	inset-inline: auto;
+	right: 100%;
+}
+
+.pc-code-tools[data-language]::before {
+	content: attr(data-language);
+	position: absolute;
+	right: 0;
+	padding: 0 0.5rem;
+	white-space: nowrap;
+	border-radius: var(--pc-radius-s);
+	background: var(--pc-code-sheet);
+	font-size: var(--pc-text-xs);
+	color: var(--pc-muted);
+	pointer-events: none;
+	user-select: none;
+	transition: opacity var(--pc-fast) var(--pc-ease);
+}
+
+.pc-code:not([data-titled]) > .pc-code-tools .pc-copy:not(:hover) {
+	background: var(--pc-code-sheet);
+}
+
+@container (max-width: 32rem) {
+	.pc-code-tools::before {
+		display: none;
+	}
+}
+
+@media (hover: hover) and (scripting: enabled) {
+	.pc-code:not([data-titled]) > .pc-code-tools .pc-copy:not([data-copied]) {
+		opacity: 0;
+	}
+
+	.pc-code:not([data-titled]):is(:hover, :focus-within) > .pc-code-tools .pc-copy {
+		opacity: 1;
+	}
+
+	.pc-code:is(:hover, :focus-within) > .pc-code-tools::before {
+		opacity: 0;
+	}
+}
+
+@media (hover: none) and (scripting: enabled) {
+	.pc-code-tools::before {
+		display: none;
+	}
+}
+
+.pc-pre {
+	direction: ltr;
+	position: relative;
+	grid-area: 3 / 1;
+	margin: 0;
+	padding-block: 0.8125rem;
+	overflow: auto;
+	overscroll-behavior-x: contain;
+	border: 1px solid transparent;
+	border-radius: var(--pc-radius-l);
+	background: var(--pc-code-sheet) padding-box;
+	color: var(--pc-code-text);
+	font-size: var(--pc-text-sm);
+	font-variant-ligatures: none;
+	line-height: 1.7;
+	tab-size: 4;
+	text-align: left;
+	scrollbar-width: thin;
+}
+
+.pc-pre:focus-visible {
+	outline-offset: -2px;
+}
+
+.pc-pre > code {
+	display: block;
+	width: max-content;
+	min-width: 100%;
+}
+
+.pc-line {
+	position: relative;
+	display: block;
+	min-height: 1.7em;
+	padding-inline: calc(var(--pc-line-pad) + var(--pc-gutter, 0ch)) var(--pc-line-pad);
+}
+
+/* Room to scroll the end of a line out from under the copy button. */
+.pc-code:not([data-titled]) > .pc-pre:not([data-wrap]) .pc-line {
+	padding-inline-end: 3rem;
+}
+
+.pc-pre:is([data-numbers], :has(> code > [data-mark="ins"], > code > [data-mark="del"])) {
+	--pc-line-pad: 1.5rem;
+}
+
+.pc-pre[data-wrap] > code {
+	width: auto;
+}
+
+.pc-pre[data-wrap] .pc-line {
+	padding-inline-start: calc(var(--pc-line-pad) + var(--pc-gutter, 0ch) + var(--pc-indent, 0ch) + 2ch);
+	text-indent: calc(-1 * var(--pc-indent, 0ch) - 2ch);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+/* Wrapped text stays clear of the name of the language and the buttons in the corner. */
+.pc-code:not([data-titled]) > .pc-pre[data-wrap] > code > .pc-line:first-child {
+	padding-inline-end: 5.5rem;
+}
+
+/* The numbers stand outside the line, because a tab counts from where the line starts. */
+.pc-pre[data-numbers] {
+	--pc-gutter: calc(var(--pc-digits) * 1ch + 1.5ch);
+}
+
+.pc-pre[data-numbers] .pc-line::before {
+	content: attr(data-n);
+	position: absolute;
+	inset-inline-start: var(--pc-line-pad);
+	width: calc(var(--pc-digits) * 1ch);
+	text-align: end;
+	text-indent: 0;
+	color: var(--pc-faint);
+}
+
+.pc-line[data-prompt]::before {
+	content: attr(data-prompt) " " / "";
+	color: var(--pc-muted);
+	user-select: none;
+}
+
+.pc-pre[data-numbers] .pc-line[data-prompt]::before {
+	content: attr(data-n) / "";
+}
+
+.pc-line[data-out],
+.pc-line[data-hunk] {
+	color: var(--pc-muted);
+}
+
+.pc-line[data-mark],
+.pc-line-label[data-mark] {
+	--pc-mark: var(--pc-text);
+	background: color-mix(in oklab, var(--pc-mark) 8%, transparent);
+	box-shadow: inset 3px 0 var(--pc-mark);
+}
+
+:is(.pc-line, .pc-line-label)[data-mark="ins"] {
+	--pc-mark: var(--pc-success);
+}
+
+:is(.pc-line, .pc-line-label)[data-mark="del"] {
+	--pc-mark: var(--pc-danger);
+}
+
+.pc-line[data-mark="ins"]::after,
+.pc-line[data-mark="del"]::after {
+	content: "+";
+	position: absolute;
+	inset-inline-start: 0.4375rem;
+	inset-block-start: 0;
+	text-indent: 0;
+	font-weight: 700;
+	color: var(--pc-success-text);
+}
+
+.pc-line[data-mark="del"]::after {
+	content: "−";
+	color: var(--pc-danger-text);
+}
+
+.pc-line-label {
+	display: block;
+	padding: 0.25rem var(--pc-line-pad) 0;
+	font-family: var(--pc-font);
+	font-size: var(--pc-text-xs);
+	font-weight: 600;
+	color: var(--pc-text);
+	user-select: none;
+}
+
+.pc-line :is(mark, ins, del) {
+	--pc-mark: var(--pc-text);
+	padding: 0.1em 0.12em;
+	margin-inline: -0.12em;
+	border-radius: min(3px, var(--pc-radius-s));
+	background: color-mix(in oklab, var(--pc-mark) 9%, transparent);
+	box-shadow: inset 0 -2px color-mix(in oklab, var(--pc-mark) 60%, transparent);
+	color: inherit;
+	text-decoration: none;
+}
+
+.pc-line ins {
+	--pc-mark: var(--pc-success);
+}
+
+.pc-line del {
+	--pc-mark: var(--pc-danger);
+}
+
+.pc-pre[data-focus] .pc-line :is(span, mark, ins, del) {
+	transition: color var(--pc-normal) var(--pc-ease);
+}
+
+.pc-code:not(:hover, :focus-within) .pc-pre[data-focus] .pc-line:not([data-focused]),
+.pc-code:not(:hover, :focus-within) .pc-pre[data-focus] .pc-line:not([data-focused]) :is(span, mark, ins, del) {
+	color: var(--pc-faint);
+}
+
+.pc-fold {
+	interpolate-size: allow-keywords;
+}
+
+.pc-fold > summary {
+	display: flex;
+	align-items: center;
+	gap: 0.75ch;
+	padding: 0.1875rem var(--pc-line-pad);
+	background: color-mix(in oklab, var(--pc-text) 4%, transparent);
+	font-family: var(--pc-font);
+	font-size: var(--pc-text-xs);
+	color: var(--pc-muted);
+	cursor: pointer;
+	user-select: none;
+	list-style: none;
+	transition:
+		color var(--pc-fast) var(--pc-ease),
+		background-color var(--pc-fast) var(--pc-ease);
+}
+
+.pc-fold > summary::-webkit-details-marker {
+	display: none;
+}
+
+.pc-fold > summary::before {
+	content: "";
+	width: 0.4em;
+	height: 0.4em;
+	border: solid currentColor;
+	border-width: 0 1.5px 1.5px 0;
+	rotate: -45deg;
+	transition: rotate var(--pc-normal) var(--pc-ease);
+}
+
+.pc-fold[open] > summary::before {
+	rotate: 45deg;
+}
+
+.pc-fold > summary:hover {
+	color: var(--pc-text);
+	background: color-mix(in oklab, var(--pc-text) 8%, transparent);
+}
+
+.pc-fold > summary:focus-visible {
+	outline-offset: -2px;
+}
+
+.pc-fold::details-content {
+	block-size: 0;
+	overflow: clip;
+	transition:
+		block-size var(--pc-normal) var(--pc-ease),
+		content-visibility var(--pc-normal) allow-discrete;
+}
+
+.pc-fold[open]::details-content {
+	block-size: auto;
+}
+
+.pc-pre a {
+	color: inherit;
+	text-decoration: underline dotted 1px color-mix(in oklab, currentColor 55%, transparent);
+	text-underline-offset: 0.3em;
+	border-radius: 2px;
+}
+
+.pc-pre a:hover {
+	text-decoration: underline solid 1px;
+}
+
+.pc-c {
+	color: var(--pc-code-comment);
+}
+
+.pc-p {
+	color: var(--pc-code-punctuation);
+}
+
+.pc-k {
+	color: var(--pc-code-keyword);
+}
+
+.pc-s {
+	color: var(--pc-code-string);
+}
+
+.pc-n {
+	color: var(--pc-code-constant);
+}
+
+.pc-f {
+	color: var(--pc-code-function);
+}
+
+.pc-t {
+	color: var(--pc-code-type);
+}
+
+.pc-y {
+	color: var(--pc-code-property);
+}
+
+.pc-a {
+	color: var(--pc-code-attribute);
+}
+
+.pc-e {
+	color: var(--pc-code-error);
+}
+
+.pc-b {
+	font-weight: 650;
+}
+
+.pc-i {
+	font-style: italic;
+}
+
+@media print {
+	.pc-code-tools {
+		display: none;
+	}
+
+	.pc-pre {
+		border: 1px solid var(--pc-border);
+		mask: none;
+		overflow: visible;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+
+	.pc-pre > code {
+		width: auto;
+	}
+
+	.pc-line {
+		break-inside: avoid;
+	}
+
+	.pc-fold > summary {
+		display: none;
+	}
+
+	.pc-fold::details-content {
+		block-size: auto;
+		content-visibility: visible;
+	}
+}
+
+/* The larger button for fingers is a little higher than the head it stands in. */
+@media (pointer: coarse) {
+	.pc-code:is([data-titled], .pc-code-group *) > .pc-code-tools {
+		inset-block-start: -0.0625rem;
+	}
+}
+
+/* High contrast mode takes tints and shadows away, so marked lines keep their own colours and only the text follows the system. */
+@media (forced-colors: active) {
+	.pc-code::before {
+		outline: 1px solid;
+	}
+
+	:is(.pc-line, .pc-line-label):is([data-mark], [data-level]) {
+		forced-color-adjust: none;
+		color: CanvasText;
+
+		> * {
+			forced-color-adjust: auto;
+		}
+
+		&::after {
+			color: inherit;
+		}
+	}
+
+	.pc-line :is(mark, ins, del) {
+		outline: 1px solid;
+		background: Canvas;
+
+		&,
+		* {
+			color: CanvasText;
+		}
+	}
+}

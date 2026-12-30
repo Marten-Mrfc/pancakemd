@@ -1,0 +1,86 @@
+{
+	"name": "pancakemd",
+	"version": "0.1.1",
+	"description": "Turns a folder of Markdown into a fast documentation website, with search, a sidebar and ready-made components. Works without a config file.",
+	"keywords": [
+		"documentation",
+		"docs",
+		"documentation-generator",
+		"documentation-tool",
+		"docs-generator",
+		"static-site-generator",
+		"ssg",
+		"markdown",
+		"mdx",
+		"directives",
+		"openapi",
+		"api-documentation",
+		"knowledge-base",
+		"llms-txt",
+		"mcp",
+		"rust",
+		"tsx"
+	],
+	"type": "module",
+	"license": "MIT",
+	"homepage": "https://pancakemd.com/",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Marten-Mrfc/pancakemd.git",
+		"directory": "packages/pancakemd"
+	},
+	"bin": {
+		"pancakemd": "bin/pancakemd.cjs"
+	},
+	"exports": {
+		".": "./src/index.ts",
+		"./api": "./src/api.ts",
+		"./jsx-runtime": "./src/jsx-runtime.ts",
+		"./jsx-dev-runtime": "./src/jsx-runtime.ts",
+		"./components": "./src/components.ts",
+		"./diagram": "./src/diagram.ts",
+		"./client": "./src/client/index.ts",
+		"./theme/*.client": "./theme/*.client.ts",
+		"./theme/lib/*": "./theme/*.ts",
+		"./theme/*": "./theme/*.tsx",
+		"./tsconfig": "./tsconfig.base.json"
+	},
+	"scripts": {
+		"prepack": "bun ../../scripts/compile.ts",
+		"postpack": "bun ../../scripts/compile.ts --remove"
+	},
+	"files": [
+		"bin",
+		"compiled",
+		"src",
+		"theme",
+		"fonts",
+		"examples",
+		"native",
+		"tsconfig.base.json",
+		"config.schema.json",
+		"README.md",
+		"LICENSE",
+		"THIRD_PARTY.md"
+	],
+	"peerDependencies": {
+		"sharp": ">=0.33"
+	},
+	"peerDependenciesMeta": {
+		"sharp": {
+			"optional": true
+		}
+	},
+	"devDependencies": {
+		"sharp": "^0.35.6"
+	},
+	"optionalDependencies": {
+		"@oven/bun-darwin-aarch64": "1.5.0",
+		"@oven/bun-darwin-x64": "1.5.0",
+		"@oven/bun-linux-aarch64": "1.5.0",
+		"@oven/bun-linux-aarch64-musl": "1.5.0",
+		"@oven/bun-linux-x64": "1.5.0",
+		"@oven/bun-linux-x64-musl": "1.5.0",
+		"@oven/bun-windows-x64": "1.5.0"
+	}
+}

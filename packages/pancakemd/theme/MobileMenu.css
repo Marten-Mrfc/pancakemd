@@ -1,0 +1,16 @@
+.pc-menu-open,
+.pc-menu-jump {
+	display: none;
+}
+
+@media (max-width: 56rem) {
+	:root[data-pc-js] .pc-menu-open {
+		display: inline-grid;
+		margin-inline-start: -0.6rem;
+	}
+
+	.pc-menu-jump {
+		display: inline;
+		font-size: var(--pc-text-sm);
+	}
+}

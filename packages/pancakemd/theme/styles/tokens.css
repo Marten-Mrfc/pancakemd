@@ -1,0 +1,184 @@
+/*
+ * The public styling API. Set --pc-accent to recolour the site: the -text and -soft versions
+ * stay readable whatever colour it is. It marks where the reader is, what can be followed and the main button.
+ * Text has four steps: -strong for headings, -text for reading, -muted beside it, -faint for what can be skipped.
+ * Paper is never pure white and text never pure black, because the full contrast tires the eyes on a long page.
+ */
+:root {
+	color-scheme: light dark;
+
+	/* Used inside color(from …), where y is the luminance: how far to go for 4.5:1 on every light or dark surface. */
+	--pc-darken: min(1, 0.14 / y);
+	--pc-lighten: max(0, (0.36 - y) / (1 - y));
+
+	--pc-accent: light-dark(#2359a8, #8db6f2);
+	--pc-accent-solid: light-dark(var(--pc-accent), color(from var(--pc-accent) xyz-d65 calc(x + max(0, (0.14 - y) / (1 - y)) * (0.9505 - x)) calc(y + max(0, (0.14 - y) / (1 - y)) * (1 - y)) calc(z + max(0, (0.14 - y) / (1 - y)) * (1.089 - z))));
+	--pc-accent-text: light-dark(
+		color(from var(--pc-accent) xyz-d65 calc(x * var(--pc-darken)) calc(y * var(--pc-darken)) calc(z * var(--pc-darken))),
+		color(from var(--pc-accent) xyz-d65 calc(x + var(--pc-lighten) * (0.9505 - x)) calc(y + var(--pc-lighten) * (1 - y)) calc(z + var(--pc-lighten) * (1.089 - z)))
+	);
+	--pc-accent-soft: light-dark(color-mix(in oklab, var(--pc-accent) 4%, var(--pc-inset)), color-mix(in oklab, var(--pc-accent) 9%, var(--pc-surface)));
+	--pc-on-accent: color(
+		from var(--pc-accent) xyz-d65 clamp(0, (0.179 - y) * 10000, 0.9505) clamp(0, (0.179 - y) * 10000, 1)
+			clamp(0, (0.179 - y) * 10000, 1.089)
+	);
+
+	--pc-bg: light-dark(#f7f8fa, #1b1d21);
+	--pc-surface: light-dark(#eef0f4, #24272c);
+	--pc-raised: light-dark(#fff, #2a2d33);
+	--pc-overlay: light-dark(#fff, #2a2d33);
+	--pc-inset: light-dark(#eaedf2, #15171a);
+
+	--pc-strong: light-dark(#14181f, #f0f2f5);
+	--pc-text: light-dark(#353b45, #cdd1d8);
+	--pc-muted: light-dark(#565e6b, #a4abb6);
+	--pc-faint: light-dark(#626a77, #969da9);
+
+	--pc-border: light-dark(#d9dde4, #363a42);
+	--pc-border-strong: light-dark(#7b8391, #838b98);
+	--pc-highlight: light-dark(#fde9a9, #57491f);
+	--pc-focus: var(--pc-accent-text);
+
+	--pc-info: light-dark(#1976d2, #42a5f5);
+	--pc-info-text: light-dark(
+		color(from var(--pc-info) xyz-d65 calc(x * var(--pc-darken)) calc(y * var(--pc-darken)) calc(z * var(--pc-darken))),
+		color(from var(--pc-info) xyz-d65 calc(x + var(--pc-lighten) * (0.9505 - x)) calc(y + var(--pc-lighten) * (1 - y)) calc(z + var(--pc-lighten) * (1.089 - z)))
+	);
+	--pc-info-soft: light-dark(color-mix(in oklab, var(--pc-info) 9%, var(--pc-bg)), color-mix(in oklab, var(--pc-info) 16%, var(--pc-bg)));
+
+	--pc-tip: light-dark(#00838f, #26c6da);
+	--pc-tip-text: light-dark(
+		color(from var(--pc-tip) xyz-d65 calc(x * var(--pc-darken)) calc(y * var(--pc-darken)) calc(z * var(--pc-darken))),
+		color(from var(--pc-tip) xyz-d65 calc(x + var(--pc-lighten) * (0.9505 - x)) calc(y + var(--pc-lighten) * (1 - y)) calc(z + var(--pc-lighten) * (1.089 - z)))
+	);
+	--pc-tip-soft: light-dark(color-mix(in oklab, var(--pc-tip) 9%, var(--pc-bg)), color-mix(in oklab, var(--pc-tip) 16%, var(--pc-bg)));
+
+	--pc-success: light-dark(#2e7d32, #66bb6a);
+	--pc-success-text: light-dark(
+		color(from var(--pc-success) xyz-d65 calc(x * var(--pc-darken)) calc(y * var(--pc-darken)) calc(z * var(--pc-darken))),
+		color(from var(--pc-success) xyz-d65 calc(x + var(--pc-lighten) * (0.9505 - x)) calc(y + var(--pc-lighten) * (1 - y)) calc(z + var(--pc-lighten) * (1.089 - z)))
+	);
+	--pc-success-soft: light-dark(color-mix(in oklab, var(--pc-success) 9%, var(--pc-bg)), color-mix(in oklab, var(--pc-success) 16%, var(--pc-bg)));
+
+	--pc-warning: light-dark(#b26a00, #ffa726);
+	--pc-warning-text: light-dark(
+		color(from var(--pc-warning) xyz-d65 calc(x * var(--pc-darken)) calc(y * var(--pc-darken)) calc(z * var(--pc-darken))),
+		color(from var(--pc-warning) xyz-d65 calc(x + var(--pc-lighten) * (0.9505 - x)) calc(y + var(--pc-lighten) * (1 - y)) calc(z + var(--pc-lighten) * (1.089 - z)))
+	);
+	--pc-warning-soft: light-dark(color-mix(in oklab, var(--pc-warning) 9%, var(--pc-bg)), color-mix(in oklab, var(--pc-warning) 16%, var(--pc-bg)));
+
+	--pc-danger: light-dark(#c62828, #f4695f);
+	--pc-danger-text: light-dark(
+		color(from var(--pc-danger) xyz-d65 calc(x * var(--pc-darken)) calc(y * var(--pc-darken)) calc(z * var(--pc-darken))),
+		color(from var(--pc-danger) xyz-d65 calc(x + var(--pc-lighten) * (0.9505 - x)) calc(y + var(--pc-lighten) * (1 - y)) calc(z + var(--pc-lighten) * (1.089 - z)))
+	);
+	--pc-danger-soft: light-dark(color-mix(in oklab, var(--pc-danger) 9%, var(--pc-bg)), color-mix(in oklab, var(--pc-danger) 16%, var(--pc-bg)));
+
+	--pc-note: light-dark(#546e7a, #90a4ae);
+	--pc-note-text: light-dark(
+		color(from var(--pc-note) xyz-d65 calc(x * var(--pc-darken)) calc(y * var(--pc-darken)) calc(z * var(--pc-darken))),
+		color(from var(--pc-note) xyz-d65 calc(x + var(--pc-lighten) * (0.9505 - x)) calc(y + var(--pc-lighten) * (1 - y)) calc(z + var(--pc-lighten) * (1.089 - z)))
+	);
+	--pc-note-soft: light-dark(color-mix(in oklab, var(--pc-note) 9%, var(--pc-bg)), color-mix(in oklab, var(--pc-note) 16%, var(--pc-bg)));
+
+	--pc-special: light-dark(#8e24aa, #c678d6);
+	--pc-special-text: light-dark(
+		color(from var(--pc-special) xyz-d65 calc(x * var(--pc-darken)) calc(y * var(--pc-darken)) calc(z * var(--pc-darken))),
+		color(from var(--pc-special) xyz-d65 calc(x + var(--pc-lighten) * (0.9505 - x)) calc(y + var(--pc-lighten) * (1 - y)) calc(z + var(--pc-lighten) * (1.089 - z)))
+	);
+	--pc-special-soft: light-dark(color-mix(in oklab, var(--pc-special) 9%, var(--pc-bg)), color-mix(in oklab, var(--pc-special) 16%, var(--pc-bg)));
+
+	--pc-font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+	--pc-font-heading: var(--pc-font);
+	--pc-heading-weight: 700;
+	--pc-font-mono: ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+	--pc-text-xs: 0.75rem;
+	--pc-text-sm: 0.875rem;
+	--pc-text-md: 1rem;
+	--pc-text-body: 1.0625rem;
+	--pc-text-lg: 1.125rem;
+	--pc-text-xl: 1.25rem;
+	--pc-text-2xl: 1.625rem;
+	--pc-text-3xl: 2.375rem;
+	--pc-text-4xl: clamp(2.25rem, 1.6rem + 2.8vw, 3.5rem);
+	--pc-leading: 1.65;
+
+	--pc-space-1: 0.25rem;
+	--pc-space-2: 0.5rem;
+	--pc-space-3: 0.75rem;
+	--pc-space-4: 1rem;
+	--pc-space-5: 1.25rem;
+	--pc-space-6: 1.5rem;
+	--pc-space-7: 1.75rem;
+	--pc-space-8: 2rem;
+	--pc-space-9: 2.25rem;
+	--pc-space-10: 2.5rem;
+	--pc-space-11: 2.75rem;
+	--pc-space-12: 3rem;
+
+	--pc-radius-s: 4px;
+	--pc-radius: 6px;
+	--pc-radius-l: 10px;
+	--pc-shadow-color: light-dark(rgb(23 32 48 / 0.1), rgb(0 0 0 / 0.35));
+	--pc-shadow-1: 0 1px 2px var(--pc-shadow-color);
+	--pc-shadow-2: 0 2px 8px var(--pc-shadow-color);
+	--pc-shadow-3: 0 4px 24px var(--pc-shadow-color);
+	--pc-backdrop: light-dark(rgb(23 32 48 / 0.35), rgb(8 10 13 / 0.6));
+
+	--pc-sidebar-width: 17rem;
+	--pc-content-width: 43rem;
+	--pc-toc-width: 15rem;
+	--pc-page-width: 92rem;
+	--pc-header-height: 3.5rem;
+
+	--pc-fast: 120ms;
+	--pc-normal: 200ms;
+	--pc-slow: 320ms;
+	--pc-ease: cubic-bezier(0.2, 0, 0, 1);
+	--pc-ease-out: cubic-bezier(0, 0, 0, 1);
+	--pc-spring: linear(0, 0.32 12%, 0.86 28%, 1.06 40%, 1.08 48%, 1.02 64%, 0.995 78%, 1);
+}
+
+/* A very wide screen gets wider columns, not only wider margins. */
+@media (min-width: 110rem) {
+	:root {
+		--pc-sidebar-width: 19rem;
+		--pc-content-width: 48rem;
+		--pc-toc-width: 18rem;
+		--pc-page-width: 106rem;
+	}
+}
+
+:root[data-pc-theme="light"] {
+	color-scheme: light;
+}
+
+:root[data-pc-theme="dark"] {
+	color-scheme: dark;
+}
+
+/* For readers who ask their system for more contrast. */
+@media (prefers-contrast: more) {
+	:root {
+		--pc-text: var(--pc-strong);
+		--pc-muted: var(--pc-strong);
+		--pc-faint: var(--pc-strong);
+		--pc-border: var(--pc-border-strong);
+	}
+}
+
+/* Everything that uses the duration tokens becomes instant. Not zero, so transitionend still fires. */
+@media (prefers-reduced-motion: reduce) {
+	:root {
+		--pc-fast: 1ms;
+		--pc-normal: 1ms;
+		--pc-slow: 1ms;
+	}
+}
+
+@media print {
+	:root,
+	:root[data-pc-theme] {
+		color-scheme: light;
+	}
+}

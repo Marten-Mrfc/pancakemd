@@ -1,0 +1,179 @@
+.pc-fields {
+	margin-block: var(--pc-space-5);
+	border-block: 1px solid var(--pc-border);
+}
+
+/* The next title brings a line of its own. */
+.pc-fields:has(+ h2),
+.pc-details .pc-fields:last-child {
+	border-block-end: 0;
+}
+
+.pc-fields-title {
+	margin: 0;
+	padding-block: 0.6rem;
+	border-block-end: 1px solid var(--pc-border);
+	font-weight: 600;
+}
+
+.pc-field {
+	scroll-margin-block-start: calc(var(--pc-header-height) + var(--pc-space-4));
+	padding-block: 0.9rem;
+}
+
+.pc-field + .pc-field {
+	border-block-start: 1px solid var(--pc-border);
+}
+
+.pc-field:target > .pc-field-head .pc-field-name {
+	border-radius: var(--pc-radius-s);
+	outline: 2px solid var(--pc-accent);
+	outline-offset: 3px;
+}
+
+.pc-field-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.15rem 0.7rem;
+	margin: 0;
+	font-size: var(--pc-text-sm);
+}
+
+.pc-field-name {
+	color: var(--pc-strong);
+	font-weight: 650;
+	text-decoration: none;
+	overflow-wrap: anywhere;
+}
+
+.pc-field-name code {
+	padding: 0;
+	border: 0;
+	background: none;
+	font-size: 0.9375rem;
+}
+
+a.pc-field-name:hover code {
+	color: var(--pc-accent-text);
+	text-decoration: underline;
+	text-underline-offset: 0.25em;
+}
+
+.pc-field-name[data-deprecated] code {
+	color: var(--pc-muted);
+	text-decoration: line-through;
+}
+
+.pc-field-type,
+.pc-field-mark {
+	color: var(--pc-muted);
+}
+
+.pc-field-type {
+	font-family: var(--pc-font-mono);
+	font-size: 0.8125rem;
+}
+
+.pc-field-mark:is([data-mark="required"], [data-mark="deprecated"]) {
+	color: var(--pc-warning-text);
+	font-weight: 550;
+}
+
+.pc-field-about {
+	margin-block-start: 0.35rem;
+	font-size: 0.9375rem;
+}
+
+.pc-field-about > :first-child {
+	margin-block-start: 0;
+}
+
+.pc-field-about > :last-child {
+	margin-block-end: 0;
+}
+
+.pc-field-about :is(ul, ol) {
+	padding-inline-start: 1.25rem;
+	list-style: revert;
+}
+
+.pc-field-more {
+	margin-block-start: 0.6rem;
+}
+
+.pc-field-more > summary {
+	display: inline-flex;
+	gap: 0.35rem;
+	align-items: center;
+	padding-block: 0.2rem;
+	color: var(--pc-muted);
+	font-size: var(--pc-text-sm);
+	font-weight: 550;
+	list-style: none;
+	cursor: pointer;
+}
+
+.pc-field-more > summary::-webkit-details-marker {
+	display: none;
+}
+
+.pc-field-more > summary:hover {
+	color: var(--pc-text);
+}
+
+/* Objects inside objects stand on a sheet of their own, so that a reader sees where they end. */
+.pc-fields-inside {
+	margin-block-start: var(--pc-space-2);
+	padding-inline: var(--pc-space-4);
+	border: 1px solid var(--pc-border);
+	border-radius: var(--pc-radius);
+}
+
+@media (pointer: coarse) {
+	.pc-field-more > summary {
+		min-block-size: 2.5rem;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	@supports (interpolate-size: allow-keywords) {
+		.pc-field-more {
+			--pc-field-motion:
+				block-size var(--pc-normal) var(--pc-ease),
+				opacity var(--pc-normal) var(--pc-ease),
+				content-visibility var(--pc-normal) allow-discrete;
+		}
+
+		.pc-field-more::details-content {
+			block-size: 0;
+			overflow: clip;
+			opacity: 0;
+			interpolate-size: allow-keywords;
+			transition: var(--pc-field-motion);
+		}
+
+		.pc-field-more[open]::details-content {
+			block-size: auto;
+			opacity: 1;
+		}
+
+		/* A link to a field scrolls to it at once, so the fields around it must have their full size by then. */
+		.pc-field-more:has(:target) {
+			--pc-field-motion: none;
+		}
+	}
+}
+
+@media print {
+	.pc-field-more > summary {
+		display: none;
+	}
+
+	.pc-field-more::details-content {
+		display: block;
+		block-size: auto;
+		content-visibility: visible;
+		opacity: 1;
+	}
+}

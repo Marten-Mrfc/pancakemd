@@ -1,0 +1,24 @@
+/* Here and not on the elements, because a page has dozens of icons. */
+:where(.pc-icon) {
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+/* The paint of the user's own icons is in the drawing. */
+:where(.pc-icon-own) {
+	fill: currentColor;
+	stroke: none;
+	stroke-width: 1;
+	stroke-linecap: butt;
+	stroke-linejoin: miter;
+}
+
+.pc-icon {
+	flex: none;
+	width: 1.15em;
+	height: 1.15em;
+	vertical-align: -0.2em;
+}

@@ -1,0 +1,6 @@
+title: Bench
+baseURL: https://example.com/
+markup:
+  goldmark:
+    renderer:
+      unsafe: true

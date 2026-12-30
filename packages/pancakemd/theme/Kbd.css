@@ -1,0 +1,61 @@
+/* Keys keep their order in languages that run from the right. */
+.pc-kbd {
+	direction: ltr;
+	unicode-bidi: isolate;
+	white-space: nowrap;
+}
+
+.pc-combo {
+	display: inline-flex;
+	gap: 0.15em;
+	align-items: center;
+	padding: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+}
+
+.pc-key {
+	display: inline-flex;
+	gap: 0.25em;
+	align-items: center;
+	justify-content: center;
+	min-width: 1.75em;
+	padding: 0 0.45em;
+	border: 1px solid color-mix(in oklab, var(--pc-border-strong) 45%, var(--pc-border));
+	border-radius: min(0.4em, var(--pc-radius-s));
+	background: var(--pc-raised);
+	color: var(--pc-text);
+	font-family: var(--pc-font);
+	font-size: 0.8em;
+	font-weight: 500;
+	line-height: 1.5;
+	transition:
+		background-color var(--pc-fast),
+		border-color var(--pc-fast),
+		color var(--pc-fast);
+}
+
+.pc-keys-plus,
+.pc-keys-then {
+	color: var(--pc-muted);
+	font-size: 0.8em;
+}
+
+.pc-keys-mac {
+	display: none;
+}
+
+[data-pc-os="mac"] .pc-keys-mac {
+	display: inline;
+}
+
+[data-pc-os="mac"] .pc-keys-other {
+	display: none;
+}
+
+.pc-combo[data-pressed] .pc-key {
+	border-color: var(--pc-text);
+	background: var(--pc-text);
+	color: var(--pc-bg);
+}

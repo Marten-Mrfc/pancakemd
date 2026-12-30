@@ -1,0 +1,106 @@
+/*
+ * The title area, with "Copy page" beside the title. Each part has its own row, because any of them can be missing.
+ */
+.pc-page-head {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: start;
+	margin-block-end: 0.75rem;
+}
+
+.pc-page-head:not(:has(> h1)) {
+	display: block;
+}
+
+/* What a site puts after the title. */
+.pc-page-head > * {
+	grid-area: 7 / 1 / auto / -1;
+	margin: 0;
+}
+
+/* What a site puts before the title. */
+.pc-page-head > :has(~ h1) {
+	grid-row: 1;
+}
+
+.pc-page-head > .pc-title-badges {
+	display: flex;
+	grid-row: 2;
+	gap: 0.4rem;
+	margin-block-end: 0.6rem;
+}
+
+.pc-page-head > h1 {
+	grid-area: 3 / 1;
+}
+
+/* A title in Latin letters above a text in Arabic or Hebrew is read from the left, but stands above the text. */
+[dir="ltr"] .pc-page-head > h1[dir="rtl"] {
+	text-align: right;
+	unicode-bidi: plaintext;
+}
+
+.pc-page-head > .pc-actions {
+	grid-area: 3 / 2;
+	margin-block-start: 0.15rem;
+	margin-inline-start: 1.5rem;
+}
+
+.pc-page-head > .pc-lead {
+	grid-row: 4;
+	margin-block-start: 0.75rem;
+	color: var(--pc-muted);
+	font-size: var(--pc-text-lg);
+	line-height: 1.55;
+}
+
+.pc-page-head > .pc-byline {
+	grid-row: 5;
+	margin-block-start: 1.25rem;
+}
+
+.pc-page-head > .pc-ai {
+	grid-row: 6;
+	margin-block-start: 1rem;
+}
+
+@media (max-width: 40rem) {
+	.pc-page-head > h1 {
+		font-size: calc(var(--pc-text-3xl) * 0.9);
+	}
+
+	.pc-page-head > .pc-lead {
+		margin-block-start: 0.5rem;
+		font-size: var(--pc-text-md);
+	}
+
+	/* Only the icon. The text stays for screen readers. */
+	.pc-page-head > .pc-actions {
+		margin-block-start: 0;
+		margin-inline-start: 0.75rem;
+	}
+
+	.pc-page-head:not([data-pc-long]) .pc-actions-label {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	.pc-page-head[data-pc-long] > .pc-actions {
+		grid-area: 8 / 1;
+		margin-block-start: 0.35rem;
+		margin-inline-start: -0.65rem;
+	}
+
+	.pc-page-head[data-pc-long] > h1 {
+		grid-column: 1 / -1;
+	}
+}
+
+/* Invisible until all of it has arrived, like the header: a slow page would show what is below the title moving. */
+.pc-page-head:not(:has(+ *)) > :is(.pc-lead, .pc-byline, .pc-actions) {
+	visibility: hidden;
+}

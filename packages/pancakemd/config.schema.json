@@ -1,0 +1,724 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"title": "PancakeMD config",
+	"type": "object",
+	"additionalProperties": false,
+	"properties": {
+		"$schema": {
+			"type": "string"
+		},
+		"title": {
+			"type": "string",
+			"description": "Name of the site. Default: the name in package.json."
+		},
+		"description": {
+			"type": "string",
+			"description": "One sentence about the site, for search engines and llms.txt."
+		},
+		"site": {
+			"type": "string",
+			"description": "Public address without a folder. Needed for the sitemap, social cards and full links.",
+			"pattern": "^https?://[^/\\s]+",
+			"examples": [
+				"https://docs.example.com"
+			]
+		},
+		"base": {
+			"type": "string",
+			"description": "Folder of the site on that address.",
+			"default": "/",
+			"examples": [
+				"/docs/"
+			]
+		},
+		"head": {
+			"type": "array",
+			"description": "Extra tags for the head of every page.",
+			"examples": [
+				[
+					{
+						"script": {
+							"src": "/stats.js",
+							"defer": true
+						}
+					}
+				]
+			],
+			"items": {
+				"type": "object",
+				"additionalProperties": {
+					"type": "object",
+					"additionalProperties": {
+						"type": [
+							"string",
+							"number",
+							"boolean"
+						]
+					}
+				}
+			}
+		},
+		"redirects": {
+			"type": "object",
+			"additionalProperties": {
+				"type": "string"
+			},
+			"description": "Old addresses and where they went, such as { \"/old/\": \"/new/\" }."
+		},
+		"searchEngines": {
+			"type": "boolean",
+			"description": "Whether search engines may list the site.",
+			"default": true
+		},
+		"aiCrawlers": {
+			"default": "allow",
+			"description": "What robots.txt tells AI crawlers.",
+			"anyOf": [
+				{
+					"enum": [
+						"allow",
+						"no-training",
+						"refuse"
+					]
+				},
+				{
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"training": {
+							"type": "boolean",
+							"description": "Crawlers that collect text to train models."
+						},
+						"search": {
+							"type": "boolean",
+							"description": "Crawlers that build an index to answer from."
+						},
+						"assistants": {
+							"type": "boolean",
+							"description": "Assistants that get a page because someone asks."
+						},
+						"bots": {
+							"type": "object",
+							"additionalProperties": {
+								"type": "boolean"
+							},
+							"description": "Exceptions by the name in robots.txt, such as GPTBot."
+						}
+					}
+				}
+			]
+		},
+		"webmcp": {
+			"default": true,
+			"description": "Tools for AI agents in the browser, through WebMCP.",
+			"anyOf": [
+				{
+					"type": "boolean"
+				},
+				{
+					"type": "object",
+					"additionalProperties": false,
+					"required": [
+						"originTrial"
+					],
+					"properties": {
+						"originTrial": {
+							"description": "Token from Chrome's origin trial for WebMCP.",
+							"anyOf": [
+								{
+									"type": "string"
+								},
+								{
+									"type": "array",
+									"items": {
+										"type": "string"
+									}
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		"browserAi": {
+			"default": false,
+			"description": "Questions and key points from the AI that is built into Chrome.",
+			"anyOf": [
+				{
+					"type": "boolean"
+				},
+				{
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"summary": {
+							"type": "boolean",
+							"description": "Key points of this page."
+						},
+						"ask": {
+							"type": "boolean",
+							"description": "Ask about these docs."
+						}
+					}
+				}
+			]
+		},
+		"agentCatalog": {
+			"type": "boolean",
+			"description": "Publishes ard.json and a skill, with which AI agents find these docs.",
+			"default": true
+		},
+		"indexNow": {
+			"type": "boolean",
+			"description": "Publishes the key for pancakemd indexnow.",
+			"default": false
+		},
+		"logo": {
+			"description": "Image next to the name, as a path in the content folder.",
+			"anyOf": [
+				{
+					"type": "string"
+				},
+				{
+					"type": "object",
+					"required": [
+						"light",
+						"dark"
+					],
+					"additionalProperties": false,
+					"properties": {
+						"light": {
+							"type": "string"
+						},
+						"dark": {
+							"type": "string"
+						},
+						"replacesTitle": {
+							"type": "boolean",
+							"default": false,
+							"description": "The image already contains the name."
+						}
+					}
+				}
+			]
+		},
+		"links": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"required": [
+					"label"
+				],
+				"additionalProperties": false,
+				"properties": {
+					"label": {
+						"type": "string",
+						"description": "Text of the link, or its name for screen readers when it has an icon."
+					},
+					"href": {
+						"type": "string"
+					},
+					"icon": {
+						"type": "string",
+						"description": "Name of an icon, such as \"github\"."
+					},
+					"items": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"required": [
+								"label",
+								"href"
+							],
+							"additionalProperties": false,
+							"properties": {
+								"label": {
+									"type": "string",
+									"description": "Text of the link, or its name for screen readers when it has an icon."
+								},
+								"href": {
+									"type": "string"
+								},
+								"icon": {
+									"type": "string",
+									"description": "Name of an icon, such as \"github\"."
+								}
+							}
+						},
+						"description": "Links in a list that opens, instead of href."
+					}
+				},
+				"oneOf": [
+					{
+						"required": [
+							"href"
+						]
+					},
+					{
+						"required": [
+							"items"
+						]
+					}
+				]
+			},
+			"description": "Links at the right of the header."
+		},
+		"footer": {
+			"type": "object",
+			"additionalProperties": false,
+			"description": "Bottom of every page.",
+			"properties": {
+				"text": {
+					"type": "string",
+					"description": "A line such as a licence."
+				},
+				"columns": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"required": [
+							"title",
+							"links"
+						],
+						"additionalProperties": false,
+						"properties": {
+							"title": {
+								"type": "string"
+							},
+							"links": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"required": [
+										"label",
+										"href"
+									],
+									"additionalProperties": false,
+									"properties": {
+										"label": {
+											"type": "string",
+											"description": "Text of the link, or its name for screen readers when it has an icon."
+										},
+										"href": {
+											"type": "string"
+										},
+										"icon": {
+											"type": "string",
+											"description": "Name of an icon, such as \"github\"."
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"announcement": {
+			"description": "One line above the header. Readers can close it.",
+			"anyOf": [
+				{
+					"type": "string"
+				},
+				{
+					"type": "object",
+					"required": [
+						"text"
+					],
+					"additionalProperties": false,
+					"properties": {
+						"text": {
+							"type": "string"
+						},
+						"href": {
+							"type": "string"
+						}
+					}
+				}
+			]
+		},
+		"editLink": {
+			"description": "\"Edit this page\" links. Default: found from the git remote. Use false, or an address with {path} in it.",
+			"anyOf": [
+				{
+					"type": "boolean"
+				},
+				{
+					"type": "string",
+					"pattern": "\\{path\\}"
+				}
+			]
+		},
+		"content": {
+			"type": "string",
+			"description": "Folder with pages.",
+			"default": "content"
+		},
+		"out": {
+			"type": "string",
+			"description": "Folder for the build.",
+			"default": "dist"
+		},
+		"components": {
+			"type": "string",
+			"description": "Folder with your components and styles.",
+			"default": "components"
+		},
+		"variables": {
+			"type": "string",
+			"description": "File with values for :var.",
+			"default": "variables.yml"
+		},
+		"extends": {
+			"anyOf": [
+				{
+					"type": "string"
+				},
+				{
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				}
+			],
+			"description": "Packages or folders with components, styles and options to build on."
+		},
+		"styles": {
+			"type": "array",
+			"items": {
+				"type": "string"
+			},
+			"description": "More style files from other folders."
+		},
+		"directives": {
+			"type": "object",
+			"additionalProperties": {
+				"type": "string"
+			},
+			"description": "Component for a directive name, such as { \"price\": \"PriceTable\" }."
+		},
+		"fields": {
+			"type": "array",
+			"items": {
+				"type": "string"
+			},
+			"description": "Your own frontmatter fields. With this set, every other unknown field is reported."
+		},
+		"port": {
+			"type": "integer",
+			"minimum": 1,
+			"maximum": 65535,
+			"default": 4321,
+			"description": "Port for dev and preview."
+		},
+		"search": {
+			"default": true,
+			"description": "The search index and search box.",
+			"anyOf": [
+				{
+					"type": "boolean"
+				},
+				{
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"synonyms": {
+							"type": "array",
+							"description": "Groups of words that mean the same.",
+							"items": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							}
+						},
+						"report": {
+							"type": "string",
+							"description": "Address to report a search without results. {query} becomes the words."
+						}
+					}
+				}
+			]
+		},
+		"llms": {
+			"type": "boolean",
+			"default": true,
+			"description": "Markdown copies of the pages, llms.txt and llms-full.txt."
+		},
+		"images": {
+			"type": "boolean",
+			"default": true,
+			"description": "Smaller WebP versions of images."
+		},
+		"lastUpdated": {
+			"type": "boolean",
+			"default": true,
+			"description": "The date of the last commit that changed a page."
+		},
+		"math": {
+			"default": false,
+			"description": "Reads $x$ and $$x$$ as formulas in LaTeX.",
+			"anyOf": [
+				{
+					"type": "boolean"
+				},
+				{
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"macros": {
+							"type": "object",
+							"additionalProperties": {
+								"type": "string"
+							},
+							"description": "Commands of your own, such as R for \\mathbb{R}."
+						}
+					}
+				}
+			]
+		},
+		"typography": {
+			"type": "boolean",
+			"default": true,
+			"description": "Printed quotation marks and dashes in text."
+		},
+		"autoTerms": {
+			"type": "boolean",
+			"default": true,
+			"description": "Marks the first use of each glossary term on a page."
+		},
+		"contributors": {
+			"type": "boolean",
+			"default": false,
+			"description": "Names of the people whose commits changed a page."
+		},
+		"languages": {
+			"type": "array",
+			"description": "Languages of the site, the main one first.",
+			"examples": [
+				[
+					"en",
+					"nl"
+				]
+			],
+			"items": {
+				"anyOf": [
+					{
+						"type": "string"
+					},
+					{
+						"type": "object",
+						"required": [
+							"code"
+						],
+						"additionalProperties": false,
+						"properties": {
+							"code": {
+								"type": "string"
+							},
+							"label": {
+								"type": "string"
+							},
+							"dir": {
+								"enum": [
+									"ltr",
+									"rtl"
+								]
+							},
+							"title": {
+								"type": "string"
+							},
+							"description": {
+								"type": "string"
+							}
+						}
+					}
+				]
+			}
+		},
+		"text": {
+			"type": "object",
+			"description": "Your own words for interface texts, per language, such as { \"en\": { \"toc\": \"Contents\" } }.",
+			"additionalProperties": {
+				"type": "object",
+				"additionalProperties": {
+					"type": "string"
+				}
+			}
+		},
+		"code": {
+			"type": "object",
+			"additionalProperties": false,
+			"description": "Colours of code, and pages that explain a name in it.",
+			"properties": {
+				"light": {
+					"type": "string",
+					"description": "Editor theme for light pages, or the path of a VS Code theme.",
+					"examples": [
+						"github-light"
+					]
+				},
+				"dark": {
+					"type": "string",
+					"description": "Editor theme for dark pages.",
+					"examples": [
+						"github-dark"
+					]
+				},
+				"links": {
+					"type": "object",
+					"additionalProperties": {
+						"type": "string"
+					},
+					"description": "Page for a name in code."
+				}
+			}
+		},
+		"api": {
+			"type": "object",
+			"description": "Options for pages made from an OpenAPI file.",
+			"additionalProperties": false,
+			"properties": {
+				"console": {
+					"type": "boolean",
+					"description": "Adds a form to each endpoint that sends the request from the reader's browser. The API has to allow that (CORS).",
+					"default": false
+				},
+				"samples": {
+					"type": "array",
+					"description": "Languages of the request samples, in the order of their tabs.",
+					"items": {
+						"enum": [
+							"curl",
+							"javascript",
+							"python"
+						]
+					},
+					"default": [
+						"curl",
+						"javascript",
+						"python"
+					]
+				}
+			}
+		},
+		"printPage": {
+			"type": "boolean",
+			"description": "One page with all pages, at /print/, to print or to save as a PDF.",
+			"default": false
+		},
+		"offline": {
+			"type": "boolean",
+			"description": "Keep every page in the browser of the reader, so that the site opens without a connection.",
+			"default": false
+		},
+		"inlineStyles": {
+			"type": "boolean",
+			"description": "Put the styles in the pages themselves, so that a first visit shows text without waiting for a second download. A page then takes about 55 kB more room on your host. By default only for sites of up to 2,000 pages."
+		},
+		"feedback": {
+			"type": "string",
+			"pattern": "^(https?://[^/]|/)",
+			"description": "Address that gets the answers to \"Was this page helpful?\", as a form with page, helpful and message. Without it, pages do not ask."
+		},
+		"assistants": {
+			"type": "array",
+			"description": "AI assistants in the menu next to \"Copy page\". Needs site. Use an empty list for none.",
+			"default": [
+				"chatgpt",
+				"claude",
+				"perplexity"
+			],
+			"items": {
+				"anyOf": [
+					{
+						"enum": [
+							"chatgpt",
+							"claude",
+							"perplexity"
+						]
+					},
+					{
+						"type": "object",
+						"required": [
+							"label",
+							"href"
+						],
+						"additionalProperties": false,
+						"properties": {
+							"label": {
+								"type": "string"
+							},
+							"href": {
+								"type": "string",
+								"description": "{prompt} becomes a question about the page."
+							}
+						}
+					}
+				]
+			}
+		},
+		"look": {
+			"enum": [
+				"print",
+				"soft"
+			],
+			"description": "Another built-in look: \"print\" is square and sober, \"soft\" is round and warm."
+		},
+		"nav": {
+			"type": [
+				"object",
+				"array"
+			],
+			"description": "Order, groups and extra links in the sidebar of a section: { \"guide\": [\"install\", { \"label\": \"Help\", \"items\": [\"faq\"] }, \"...\"] }. A site with pages directly in the content folder has one sidebar, so there it can be one list.",
+			"additionalProperties": {
+				"type": "array"
+			}
+		},
+		"versions": {
+			"type": "array",
+			"description": "Versions from new to old. The one without ref is your content folder; the others come from git.",
+			"items": {
+				"anyOf": [
+					{
+						"type": "string"
+					},
+					{
+						"type": "object",
+						"required": [
+							"label"
+						],
+						"additionalProperties": false,
+						"properties": {
+							"label": {
+								"type": "string"
+							},
+							"ref": {
+								"type": "string",
+								"description": "Tag, branch or commit."
+							},
+							"path": {
+								"type": "string"
+							},
+							"content": {
+								"type": "string"
+							},
+							"href": {
+								"type": "string"
+							}
+						}
+					}
+				]
+			}
+		},
+		"socialImages": {
+			"enum": [
+				true,
+				false,
+				"site"
+			],
+			"default": "site",
+			"description": "Pictures for shared links: \"site\" draws one for the whole site, true one for every page, false none. Needs site."
+		}
+	}
+}

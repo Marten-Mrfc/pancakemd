@@ -1,0 +1,128 @@
+/* Each kind has one colour, for its frame, tint and text. Set --pc-aside-<kind> to change one. */
+.pc-aside {
+	--aside: var(--pc-aside-note, light-dark(#556f7c, #7b939f));
+}
+
+.pc-aside[data-pc-tone="info"] {
+	--aside: var(--pc-aside-info, light-dark(#186eb1, #2196f3));
+}
+
+.pc-aside[data-pc-tone="tip"] {
+	--aside: var(--pc-aside-tip, light-dark(#007686, #00bcd4));
+}
+
+.pc-aside[data-pc-tone="success"] {
+	--aside: var(--pc-aside-success, light-dark(#347937, #4caf50));
+}
+
+.pc-aside[data-pc-tone="warning"] {
+	--aside: var(--pc-aside-warning, light-dark(#995b00, #ff9800));
+}
+
+.pc-aside[data-pc-tone="danger"] {
+	--aside: var(--pc-aside-danger, light-dark(#c3362b, #f5584c));
+}
+
+.pc-aside[data-pc-tone="special"] {
+	--aside: var(--pc-aside-example, light-dark(#9f42af, #bf73cc));
+}
+
+.pc-aside[data-pc-tone="experimental"] {
+	--aside: var(--pc-aside-experimental, light-dark(#a75400, #f57c00));
+}
+
+.pc-aside {
+	--aside-bg: light-dark(color-mix(in srgb, var(--aside) 7%, var(--pc-bg)), color-mix(in srgb, var(--aside) 10%, var(--pc-bg)));
+	margin-block: 1rem;
+	padding: 1rem;
+	border: 1px solid color-mix(in srgb, var(--aside) 70%, var(--aside-bg));
+	border-radius: 0.5rem;
+	background: var(--aside-bg);
+	color: var(--aside);
+	overflow-wrap: anywhere;
+}
+
+/* The text takes the colour of its box. What has a surface of its own keeps the colours of the page. */
+.pc-aside-body a,
+.pc-aside-body strong,
+.pc-aside-body h2,
+.pc-aside-body h3,
+.pc-aside-body h4,
+.pc-aside-body h5,
+.pc-aside-body h6,
+.pc-aside-body th,
+.pc-aside-body td,
+.pc-aside-body li::marker,
+.pc-aside-body :not(pre) > code {
+	color: inherit;
+}
+
+/* The grey behind code would take contrast from the coloured text. */
+.pc-aside :not(pre) > code {
+	background: var(--pc-bg);
+}
+
+.pc-aside-body a {
+	text-decoration: underline;
+}
+
+.pc-aside-body :is(.pc-code, .pc-code-group, .pc-card, .pc-diagram, .pc-tabs, .pc-replay, .pc-quiz) {
+	color: var(--pc-text);
+}
+
+.pc-aside-title {
+	display: flex;
+	gap: 0.75rem;
+	margin: 0;
+	font-weight: 700;
+}
+
+.pc-aside-title code {
+	color: inherit;
+}
+
+.pc-aside-icon {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	height: 1lh;
+}
+
+/* The default icons are solid: the outline, drawn first, is filled, and what is inside it is cut out in the tint. */
+.pc-aside-icon:is([data-icon="info"], [data-icon="inbox"], [data-icon="triangle-alert"], [data-icon="octagon-alert"], [data-icon="circle-check"], [data-icon="lightbulb"], [data-icon="flask-conical"]) svg:not(.pc-icon-own) > :first-child {
+	fill: currentColor;
+}
+
+.pc-aside-icon:is([data-icon="info"], [data-icon="inbox"], [data-icon="triangle-alert"], [data-icon="octagon-alert"], [data-icon="circle-check"]) svg:not(.pc-icon-own) > :not(:first-child) {
+	stroke: var(--aside-bg);
+}
+
+.pc-aside-body {
+	min-width: 0;
+}
+
+.pc-aside-title + .pc-aside-body {
+	margin-block-start: 0.75rem;
+}
+
+.pc-aside > summary {
+	cursor: pointer;
+	list-style: none;
+	border-radius: var(--pc-radius-s);
+}
+
+.pc-aside > summary::-webkit-details-marker {
+	display: none;
+}
+
+.pc-aside > summary .pc-chevron {
+	margin-inline-start: auto;
+	height: 1lh;
+}
+
+@media print {
+	.pc-aside {
+		break-inside: avoid;
+		print-color-adjust: exact;
+	}
+}

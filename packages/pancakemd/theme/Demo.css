@@ -1,0 +1,55 @@
+/* The result and its source are one sheet. */
+.pc-demo {
+	margin-block: 1.5rem;
+	border: 1px solid var(--pc-border);
+	border-radius: var(--pc-radius-l);
+}
+
+.pc-demo-result {
+	container-type: inline-size;
+	padding: 1.5rem 1.125rem;
+}
+
+.pc-demo > .pc-code {
+	margin: 0;
+}
+
+.pc-demo > .pc-code::before,
+.pc-demo > .pc-code > .pc-pre {
+	border-width: 1px 0 0;
+	border-start-start-radius: 0;
+	border-start-end-radius: 0;
+}
+
+@media (max-width: 40rem) {
+	.pc-demo-result {
+		padding: 1rem;
+	}
+}
+
+/* These have lines or a frame of their own, and one is enough. */
+.pc-demo-result > .pc-fields:only-child {
+	margin-block: -0.6rem;
+	border-block: 0;
+}
+
+.pc-demo-result > .pc-update:first-child {
+	padding-block-start: 0;
+	border-block-start: 0;
+}
+
+.pc-demo-result > .pc-update:last-child {
+	padding-block-end: 0;
+}
+
+/* Demo.tsx says so, because a browser that still receives the page does not know yet that something is alone. */
+.pc-demo-result[data-alone] {
+	padding: 0;
+}
+
+.pc-demo-result[data-alone] > :is(.pc-tool, .pc-files) {
+	margin: 0;
+	border: 0;
+	border-end-start-radius: 0;
+	border-end-end-radius: 0;
+}

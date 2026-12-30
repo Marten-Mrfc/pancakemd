@@ -1,0 +1,268 @@
+.pc-toc {
+	grid-area: 1 / 2;
+}
+
+.pc-toc-nav {
+	position: sticky;
+	inset-block-start: var(--pc-header-height);
+	max-block-size: calc(100dvh - var(--pc-header-height));
+	padding-block: 2.75rem 2rem;
+	overflow-y: auto;
+	font-size: var(--pc-text-sm);
+	line-height: 1.4;
+	scrollbar-width: none;
+}
+
+@supports (animation-timeline: scroll()) {
+	.pc-toc-nav {
+		mask-image: linear-gradient(transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+		animation: pc-fade-edges linear both;
+		animation-timeline: scroll(self block);
+	}
+}
+
+.pc-toc-title {
+	margin: 0 0 0.75rem;
+	color: var(--pc-strong);
+	font-weight: 600;
+}
+
+.pc-toc-toggle {
+	display: none;
+}
+
+.pc-toc-list {
+	position: relative;
+}
+
+.pc-toc-list ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pc-toc-list li {
+	--depth: 0;
+
+	border-inline-start: 1px solid var(--pc-border);
+}
+
+.pc-toc-list .pc-toc-d3 {
+	--depth: 1;
+}
+
+.pc-toc-list .pc-toc-d4 {
+	--depth: 2;
+}
+
+.pc-toc-list a {
+	display: block;
+	padding-block: 0.3rem;
+	padding-inline: calc(0.9rem + var(--depth) * 0.85rem) 0.25rem;
+	border-radius: var(--pc-radius-s);
+	color: var(--pc-muted);
+	text-decoration: none;
+	transition: color var(--pc-fast) var(--pc-ease);
+}
+
+.pc-toc-list a:hover {
+	color: var(--pc-text);
+}
+
+.pc-toc-list a:focus-visible {
+	outline-offset: -2px;
+}
+
+.pc-toc-list a[aria-current] {
+	color: var(--pc-strong);
+}
+
+.pc-toc-list .pc-toc-top {
+	display: inline-block;
+	margin-block-start: 0.9rem;
+	padding-inline: 0.9rem 0.25rem;
+}
+
+/* There is only a way back up once the reader has gone down. */
+@supports (animation-timeline: scroll()) {
+	.pc-toc-top {
+		animation: pc-toc-top linear both;
+		animation-timeline: scroll(root);
+		animation-range: 50vh 80vh;
+	}
+
+	@keyframes pc-toc-top {
+		from {
+			visibility: hidden;
+			opacity: 0;
+		}
+
+		to {
+			visibility: visible;
+			opacity: 1;
+		}
+	}
+}
+
+.pc-toc-mark {
+	position: absolute;
+	inset-block: 0;
+	inset-inline-start: 0;
+	inline-size: 3px;
+	background: var(--pc-accent-text);
+	clip-path: inset(0 0 100%);
+	opacity: 0;
+	transition:
+		clip-path var(--pc-normal) var(--pc-ease),
+		opacity var(--pc-normal) var(--pc-ease);
+}
+
+@media (pointer: coarse) {
+	.pc-toc-list a {
+		padding-block: 0.55rem;
+	}
+}
+
+@media (max-width: 75rem) {
+	:root[data-pc-js] .pc-toc:not(:empty) {
+		position: sticky;
+		inset-block-start: var(--pc-header-height);
+		z-index: 10;
+		--start: var(--column-gap);
+
+		margin-inline: calc(-1 * var(--start)) calc(-1 * var(--gutter));
+		padding-inline: var(--start) var(--gutter);
+		border-block-end: 1px solid var(--pc-border);
+		background: var(--pc-bg);
+	}
+
+	.pc-toc-nav {
+		position: static;
+		max-block-size: none;
+		padding-block: 1.5rem 0;
+		overflow: visible;
+		mask-image: none;
+	}
+
+	/* How far the reader is. */
+	:root[data-pc-js] .pc-toc:not(:empty)::after {
+		position: absolute;
+		inset-block-end: -1px;
+		inset-inline: 0;
+		block-size: 2px;
+		background: var(--pc-accent-text);
+		content: "";
+		scale: 0 1;
+		transform-origin: left;
+		animation: pc-toc-progress linear both;
+		animation-timeline: scroll(root);
+	}
+
+	:root[data-pc-js][dir="rtl"] .pc-toc:not(:empty)::after {
+		transform-origin: right;
+	}
+
+	@keyframes pc-toc-progress {
+		to {
+			scale: 1 1;
+		}
+	}
+
+	:root[data-pc-js] .pc-toc-nav {
+		padding: 0;
+	}
+
+	:root[data-pc-js] .pc-toc-title {
+		display: none;
+	}
+
+	:root[data-pc-js] .pc-toc-toggle {
+		display: flex;
+		gap: 0.6rem;
+		align-items: center;
+		inline-size: 100%;
+		min-block-size: 2.75rem;
+		text-align: start;
+	}
+
+	/* Until a section is named, the button already says what it is. */
+	.pc-toc-nav:not(:has([aria-current])) .pc-toc-toggle > .pc-sr {
+		display: none;
+	}
+
+	.pc-toc-now {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.pc-toc-toggle > .pc-icon {
+		flex: none;
+		margin-inline-start: auto;
+		color: var(--pc-faint);
+		font-size: 1rem;
+		transition: transform var(--pc-normal) var(--pc-ease);
+	}
+
+	.pc-toc-toggle[aria-expanded="true"] > .pc-icon {
+		transform: rotate(180deg);
+	}
+
+	:root[data-pc-js] .pc-toc-list {
+		position: absolute;
+		inset-block-start: calc(100% + 1px);
+		inset-inline: 0;
+		max-block-size: 60dvh;
+		padding-block: 0.75rem 1.25rem;
+		padding-inline: var(--start) var(--gutter);
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		border-block-end: 1px solid var(--pc-border);
+		background: var(--pc-bg);
+		box-shadow: var(--pc-shadow-2);
+		clip-path: inset(0 0 -4rem);
+		transition:
+			opacity var(--pc-fast) var(--pc-ease),
+			transform var(--pc-normal) var(--pc-ease),
+			visibility var(--pc-fast);
+	}
+
+	:root[data-pc-js] .pc-toc-toggle[aria-expanded="false"] + .pc-toc-list {
+		visibility: hidden;
+		opacity: 0;
+		transform: translateY(-0.5rem);
+	}
+
+	:root[data-pc-js] .pc-toc-list a {
+		padding-block: 0.65rem;
+	}
+
+	:root[data-pc-js] .pc-toc-mark {
+		display: none;
+	}
+
+	/* As hidden as the list it is in. A link that only looks hidden would lie over the text and take taps there. */
+	.pc-toc-list .pc-toc-top {
+		visibility: inherit;
+		animation: none;
+	}
+
+	:root[data-pc-js] .pc-toc-list li:has(> [aria-current]) {
+		border-color: var(--pc-accent-text);
+	}
+}
+
+/* Follows the header, which is out of the way while the reader scrolls down. */
+@media (max-width: 56rem) {
+	:root[data-pc-js] .pc-toc:not(:empty) {
+		--start: var(--gutter);
+
+		transition: translate var(--pc-normal) var(--pc-ease);
+	}
+
+	@container pc-root scroll-state(scrolled: block-end) {
+		:root[data-pc-js] body:not(:has(.pc-header:focus-within)) .pc-toc {
+			translate: 0 calc(-1 * var(--pc-header-height));
+		}
+	}
+}

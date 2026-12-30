@@ -1,0 +1,265 @@
+/* The colours keep their order, because neighbours in it can be told apart with every kind of colour vision. */
+.pc-chart {
+	--pc-chart-1: light-dark(#257de0, #338ced);
+	--pc-chart-2: light-dark(#e06017, #e76624);
+	--pc-chart-3: light-dark(#03997b, #00a888);
+	--pc-chart-4: light-dark(#9c6a02, #d28e05);
+	--pc-chart-5: light-dark(#d06491, #e24d8b);
+	--pc-chart-6: light-dark(#008a17, #0aac23);
+	--pc-chart-7: light-dark(#6a4ce2, #9887ef);
+	--pc-chart-8: light-dark(#ec4647, #eb6263);
+
+	/* Bars differ in more than their colour. */
+	--stripe: color-mix(in oklab, var(--pc-surface) 55%, transparent);
+	--pc-chart-pattern-1: none;
+	--pc-chart-pattern-2: repeating-linear-gradient(135deg, var(--stripe) 0 1.5px, transparent 0 5px);
+	--pc-chart-pattern-3: repeating-linear-gradient(90deg, var(--stripe) 0 1.5px, transparent 0 4px);
+	--pc-chart-pattern-4: repeating-linear-gradient(45deg, var(--stripe) 0 1.5px, transparent 0 5px);
+	--pc-chart-pattern-5: repeating-linear-gradient(0deg, var(--stripe) 0 1.5px, transparent 0 4px);
+	--pc-chart-pattern-6: repeating-linear-gradient(135deg, var(--stripe) 0 4px, transparent 0 8px);
+	--pc-chart-pattern-7: repeating-linear-gradient(90deg, var(--stripe) 0 4px, transparent 0 8px);
+	--pc-chart-pattern-8: repeating-linear-gradient(45deg, var(--stripe) 0 4px, transparent 0 8px);
+
+	margin-inline: 0;
+	font-size: var(--pc-text-sm);
+}
+
+.pc-chart[data-single] {
+	--pc-chart-1: light-dark(var(--pc-accent), color-mix(in oklab, var(--pc-accent) 80%, var(--pc-surface)));
+}
+
+.pc-chart-legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--pc-space-1) var(--pc-space-4);
+	margin: 0 0 var(--pc-space-3);
+	padding: 0;
+	color: var(--pc-muted);
+	list-style: none;
+}
+
+.pc-chart-legend > li {
+	display: flex;
+	align-items: center;
+	gap: var(--pc-space-2);
+	margin: 0;
+}
+
+.pc-chart-legend .pc-chart-bar {
+	width: 0.9rem;
+	height: 0.9rem;
+	margin: 0;
+	border-radius: 2px;
+}
+
+.pc-chart-mark {
+	flex: none;
+	width: 24px;
+	height: 4px;
+	vertical-align: middle;
+}
+
+.pc-chart-bars {
+	display: grid;
+	grid-template-columns: fit-content(40%) minmax(0, 1fr);
+	align-items: center;
+	gap: var(--pc-space-3);
+}
+
+.pc-chart-name {
+	overflow-wrap: anywhere;
+	line-height: 1.3;
+}
+
+.pc-chart-group {
+	display: grid;
+	gap: 2px;
+	border-inline-start: 1px solid var(--pc-border-strong);
+}
+
+.pc-chart-row {
+	--room: calc(100% - 5.5rem);
+	display: flex;
+	align-items: center;
+	gap: var(--pc-space-2);
+	line-height: 1.25rem;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+.pc-chart-row > span {
+	unicode-bidi: plaintext;
+}
+
+.pc-chart-bar {
+	flex: none;
+	width: max(2px, calc(var(--size) * var(--room)));
+	height: 1rem;
+	margin-inline-start: calc(var(--from) * var(--room));
+	border-start-end-radius: 2px;
+	border-end-end-radius: 2px;
+	background: var(--p) var(--c);
+	forced-color-adjust: none;
+}
+
+.pc-chart-bar[data-negative] {
+	border-radius: 2px 0 0 2px;
+}
+
+.pc-chart-bars:has([data-negative]) .pc-chart-group {
+	border-inline-start: 0;
+}
+
+.pc-chart:has(> .pc-chart-lines) {
+	container-type: inline-size;
+}
+
+.pc-chart-lines {
+	direction: ltr;
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: var(--pc-space-2) var(--pc-space-3);
+	margin-block: var(--pc-space-4) var(--pc-space-2);
+	color: var(--pc-muted);
+	font-size: var(--pc-text-xs);
+	font-variant-numeric: tabular-nums;
+}
+
+.pc-chart-axis {
+	display: grid;
+	justify-items: end;
+}
+
+.pc-chart-axis > span {
+	position: relative;
+	top: calc(var(--y) - 0.75em);
+	grid-area: 1 / 1;
+	height: 100%;
+	line-height: 1.5;
+	white-space: nowrap;
+}
+
+.pc-chart-plot {
+	position: relative;
+	height: 14rem;
+	border-radius: var(--pc-radius-s);
+	touch-action: pan-y;
+}
+
+.pc-chart-plot:focus-visible {
+	outline-offset: 6px;
+}
+
+.pc-chart-plot > svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+
+.pc-chart-plot path {
+	fill: none;
+	vector-effect: non-scaling-stroke;
+}
+
+.pc-chart-grid {
+	stroke: var(--pc-border);
+}
+
+.pc-chart-line {
+	stroke: var(--c);
+	stroke-width: 2px;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.pc-chart-plot .pc-chart-area {
+	fill: var(--pc-chart-1);
+	opacity: 0.1;
+}
+
+.pc-chart-dot {
+	position: absolute;
+	left: var(--x);
+	top: var(--y);
+	width: 12px;
+	height: 12px;
+	margin: -6px;
+	border: 2px solid var(--pc-bg);
+	border-radius: 50%;
+	background: var(--c);
+}
+
+.pc-chart-names {
+	position: relative;
+	grid-column: 2;
+	height: 1.5em;
+}
+
+.pc-chart-names > span {
+	position: absolute;
+	left: var(--x);
+	translate: -50%;
+	white-space: nowrap;
+}
+
+.pc-chart-names > span:first-child {
+	translate: 0;
+}
+
+.pc-chart-names > span[style="--x:100%"] {
+	translate: -100%;
+}
+
+@container (max-width: 28rem) {
+	.pc-chart-names > [data-room="wide"] {
+		display: none;
+	}
+}
+
+@container (min-width: 28.01rem) {
+	.pc-chart-names > [data-room="phone"] {
+		display: none;
+	}
+}
+
+.pc-chart-rule {
+	position: absolute;
+	inset-block: 0;
+	left: var(--at, 0);
+	width: 1px;
+	background: var(--pc-border-strong);
+	opacity: 0;
+}
+
+.pc-chart-card {
+	position: absolute;
+	top: 0;
+	display: grid;
+	gap: 2px;
+	width: max-content;
+	max-width: 14rem;
+	padding: var(--pc-space-2) var(--pc-space-3);
+	border: 1px solid var(--pc-border);
+	border-radius: var(--pc-radius);
+	background: var(--pc-overlay);
+	box-shadow: var(--pc-shadow-3);
+	pointer-events: none;
+	opacity: 0;
+}
+
+.pc-chart-plot[data-active] :is(.pc-chart-rule, .pc-chart-card) {
+	opacity: 1;
+}
+
+.pc-chart-card > strong {
+	font-weight: 400;
+}
+
+.pc-chart-card b {
+	color: var(--pc-text);
+}
+
+.pc-chart-card .pc-chart-mark {
+	margin-inline-end: var(--pc-space-2);
+}

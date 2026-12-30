@@ -1,0 +1,27 @@
+{
+	"label": "VitePress 1.6",
+	"makes": "Search, sidebar, an app that takes over in the browser",
+	"pages": "docs",
+	"build": [
+		"node_modules/.bin/vitepress",
+		"build",
+		"docs"
+	],
+	"dev": [
+		"node_modules/.bin/vitepress",
+		"dev",
+		"docs",
+		"--port",
+		"4620"
+	],
+	"out": "docs/.vitepress/dist",
+	"caches": [
+		"docs/.vitepress/cache"
+	],
+	"slow": true,
+	"search": {
+		"open": ".VPNavBarSearch button",
+		"result": ".VPLocalSearchBox .result"
+	},
+	"config": "docs/.vitepress/config.mjs"
+}

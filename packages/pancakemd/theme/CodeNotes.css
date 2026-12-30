@@ -1,0 +1,59 @@
+.pc-note {
+	display: inline-grid;
+	margin-inline-start: 1.25ch;
+	border-radius: 50%;
+	vertical-align: middle;
+	user-select: none;
+	cursor: pointer;
+}
+
+.pc-note::before,
+:is(.pc-code, .pc-code-group):has(.pc-note) + ol > li::before {
+	content: attr(data-note);
+	display: grid;
+	place-items: center;
+	width: 1.25rem;
+	height: 1.25rem;
+	border-radius: 50%;
+	background: var(--pc-text);
+	font: 650 0.6875rem / 1 var(--pc-font);
+	text-indent: 0;
+	color: var(--pc-bg);
+	transition: box-shadow var(--pc-fast) var(--pc-ease);
+}
+
+.pc-note[data-noted]::before,
+:is(.pc-code, .pc-code-group):has(.pc-note) + ol > li[data-noted]::before {
+	box-shadow: 0 0 0 3px color-mix(in oklab, var(--pc-text) 25%, transparent);
+}
+
+.pc-line[data-noted]:has(.pc-note):not([data-mark]) {
+	background: color-mix(in oklab, var(--pc-text) 8%, transparent);
+}
+
+:is(.pc-code, .pc-code-group):has(.pc-note) + ol {
+	padding-inline-start: 0;
+	list-style: none;
+}
+
+:is(.pc-code, .pc-code-group):has(.pc-note) + ol > li {
+	position: relative;
+	padding-inline-start: 2rem;
+}
+
+:is(.pc-code, .pc-code-group):has(.pc-note) + ol > li:focus {
+	outline: none;
+}
+
+:is(.pc-code, .pc-code-group):has(.pc-note) + ol > li::before {
+	content: counter(list-item);
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block-start: 0.2em;
+}
+
+@media (forced-colors: active) {
+	.pc-note::before {
+		border: 1px solid;
+	}
+}

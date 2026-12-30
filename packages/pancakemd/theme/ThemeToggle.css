@@ -1,0 +1,115 @@
+/* 0 is the sun and 1 is the moon. Set by the theme itself, so the icon is right before any script runs. */
+.pc-theme {
+	--moon: 0;
+	--pc-turn: calc(var(--pc-slow) * 1.6);
+
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+}
+
+:root[data-pc-theme="dark"] .pc-theme {
+	--moon: 1;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-pc-theme]) .pc-theme {
+		--moon: 1;
+	}
+}
+
+:root:not([data-pc-js]) .pc-theme {
+	display: none;
+}
+
+.pc-theme-icon {
+	overflow: visible;
+}
+
+.pc-theme-icon > :is(circle, g) {
+	transform-origin: 12px 12px;
+}
+
+.pc-theme-disc {
+	transform: scale(calc(1 + 0.7 * var(--moon)));
+	transition: transform var(--pc-turn) var(--pc-spring);
+}
+
+.pc-theme-shade {
+	transform: translateX(calc(-8.5px * var(--moon)));
+	transition: transform var(--pc-turn) var(--pc-ease-out);
+}
+
+.pc-theme-rays {
+	opacity: calc(1 - var(--moon));
+	transform: rotate(calc(-90deg * var(--moon))) scale(calc(1 - 0.5 * var(--moon)));
+	transition:
+		transform var(--pc-turn) var(--pc-spring),
+		opacity var(--pc-normal) var(--pc-ease);
+}
+
+/*
+ * The whole page changes with it, like an eclipse. Going dark, the night spreads out from the button;
+ * going light, it shrinks back into it. The button itself stays on top and turns while that happens.
+ */
+@property --pc-reach {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0px;
+}
+
+:root[data-pc-switching] {
+	.pc-theme {
+		view-transition-name: pc-theme;
+	}
+
+	/* Colours change at once under the moving edge. */
+	*:not(.pc-theme, .pc-theme *) {
+		transition: none;
+	}
+
+	&::view-transition-group(root),
+	&::view-transition-group(pc-theme) {
+		animation: none;
+	}
+
+	&::view-transition-old(*),
+	&::view-transition-new(*) {
+		animation: none;
+		mix-blend-mode: normal;
+	}
+
+	&::view-transition-old(pc-theme) {
+		display: none;
+	}
+}
+
+:root[data-pc-switching="dark"]::view-transition-new(root),
+:root[data-pc-switching="light"]::view-transition-old(root) {
+	--pc-edge: calc(var(--pc-reach) * 0.15);
+
+	mask: radial-gradient(circle at var(--pc-from), #000 calc(var(--pc-reach) - var(--pc-edge)), transparent var(--pc-reach)) no-repeat;
+	animation: pc-eclipse 640ms cubic-bezier(0.45, 0, 0.25, 1) both;
+}
+
+:root[data-pc-switching="light"] {
+	/* The night is still behind the button, so it keeps the colour of the night until that is gone. */
+	.pc-theme {
+		color-scheme: dark;
+	}
+
+	&::view-transition-old(root) {
+		z-index: 1;
+		animation-direction: reverse;
+		animation-timing-function: cubic-bezier(0.75, 0, 0.55, 1);
+	}
+}
+
+@keyframes pc-eclipse {
+	from {
+		--pc-reach: 0px;
+	}
+
+	to {
+		--pc-reach: calc(hypot(100vw, 100vh) * 1.3);
+	}
+}

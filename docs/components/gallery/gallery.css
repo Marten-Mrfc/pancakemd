@@ -1,0 +1,131 @@
+.gallery .pc-card-image {
+	background: var(--pc-inset);
+}
+
+.gallery svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+	font-family: var(--pc-font-mono);
+	font-weight: 600;
+	fill: var(--tone);
+	stroke-width: 0;
+}
+
+.gallery .s-line {
+	--tone: color-mix(in oklab, var(--pc-faint) 45%, var(--pc-raised));
+}
+
+.gallery .s-strong {
+	--tone: color-mix(in oklab, var(--pc-text) 75%, var(--pc-raised));
+}
+
+.gallery .s-ink {
+	--tone: var(--pc-faint);
+}
+
+.gallery .s-accent {
+	--tone: var(--pc-accent);
+}
+
+.gallery .s-on {
+	--tone: var(--pc-on-accent);
+}
+
+.gallery .s-box,
+.gallery .s-sunk {
+	--tone: var(--pc-raised);
+	stroke: var(--pc-border);
+	stroke-width: 1;
+}
+
+.gallery .s-sunk {
+	--tone: var(--pc-surface);
+}
+
+.gallery .s-soft {
+	--tone: color-mix(in oklab, var(--pc-accent) 20%, var(--pc-raised));
+}
+
+.gallery .s-tip {
+	--tone: var(--pc-tip);
+}
+
+.gallery .s-success {
+	--tone: var(--pc-success);
+}
+
+.gallery .s-warning {
+	--tone: var(--pc-warning);
+}
+
+.gallery .s-danger {
+	--tone: var(--pc-danger);
+}
+
+.gallery .s-special {
+	--tone: var(--pc-special);
+}
+
+.gallery :is(rect, path, circle, text, tspan) {
+	fill: var(--tone);
+}
+
+/* A box in a tone is a tint of it, and what is written in it has the tone itself. */
+.gallery .s-area:is(.s-tip, .s-success, .s-warning, .s-danger) {
+	fill: color-mix(in oklab, var(--tone) 18%, var(--pc-raised));
+	stroke: color-mix(in oklab, var(--tone) 45%, var(--pc-raised));
+	stroke-width: 1;
+}
+
+.gallery .s-stroke {
+	fill: none;
+	stroke: var(--tone);
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 1.6;
+}
+
+.gallery .s-stroke.s-line {
+	stroke: var(--pc-border);
+	stroke-width: 1;
+}
+
+.gallery .s-serif {
+	font-family: Georgia, "Times New Roman", serif;
+	font-weight: 400;
+}
+
+.gallery .s-hidden {
+	filter: blur(2.5px);
+}
+
+/* On a phone the drawing stands beside the text, so the page is not a drawing long for every component. */
+@container (max-width: 30rem) {
+	.gallery {
+		gap: 0.75rem;
+	}
+
+	.gallery .pc-card {
+		flex-direction: row;
+		align-items: center;
+		gap: 1rem;
+		padding: 0 1rem 0 0;
+		overflow: clip;
+	}
+
+	.gallery .pc-card-image {
+		flex: none;
+		align-self: stretch;
+		width: 8.5rem;
+		aspect-ratio: auto;
+		margin: 0;
+		border-block-end: 0;
+		border-inline-end: 1px solid var(--pc-border);
+		border-radius: 0;
+	}
+
+	.gallery .pc-card-text {
+		padding-block: 0.75rem;
+	}
+}

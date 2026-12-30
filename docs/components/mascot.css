@@ -1,0 +1,29 @@
+/* Only here, not in the theme: the mascot is of PancakeMD itself. The picture is loaded when a search finds nothing. */
+.pc-search-status[data-pc-none] {
+	text-align: center;
+}
+
+.pc-search-status[data-pc-none]::before {
+	content: "";
+	display: block;
+	block-size: 5.5rem;
+	margin-block: 0.75rem;
+	background: url("./mascot/search-box.svg") center / contain no-repeat;
+}
+
+/* The logo nods when you point at it. */
+@media (prefers-reduced-motion: no-preference) {
+	.pc-brand:hover img {
+		animation: nod 450ms var(--pc-ease);
+	}
+}
+
+@keyframes nod {
+	30% {
+		transform: translateY(-3px) rotate(-7deg);
+	}
+
+	65% {
+		transform: rotate(4deg);
+	}
+}

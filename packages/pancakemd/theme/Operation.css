@@ -1,0 +1,269 @@
+.pc-operation {
+	margin-block-start: 0.75rem;
+}
+
+.pc-operation > div > :first-child {
+	margin-block-start: 0;
+}
+
+/*
+ * The endpoint itself shows the method, so the badge above the title would repeat it.
+ * The layout says what the page holds: a rule with :has() would only apply after the title has been painted.
+ */
+.pc-page:is([data-pc-operation=""], [data-pc-operation="samples"]) .pc-title-badges {
+	display: none;
+}
+
+/* A reference is scanned for names, so its titles take less room than those of a text. */
+.pc-page[data-pc-operation] h1 {
+	font-size: clamp(var(--pc-text-2xl), 1.4rem + 0.9vw, 2rem);
+}
+
+.pc-operation h2 {
+	margin-block: 2.5rem 0;
+	padding-block-end: 0.6rem;
+	border-block-end: 1px solid var(--pc-border);
+	font-size: var(--pc-text-lg);
+}
+
+.pc-operation h3 {
+	font-size: var(--pc-text-md);
+}
+
+.pc-operation h3 > a {
+	color: var(--pc-strong);
+	text-decoration-color: var(--pc-border-strong);
+}
+
+.pc-operation h2 + :is(p, ul, ol, div, figure, h3, blockquote, aside, pre, details):not(.pc-fields, .pc-details) {
+	margin-block-start: var(--pc-space-4);
+}
+
+/* The line below the heading is enough. */
+.pc-operation .pc-fields {
+	margin-block-start: 0;
+	border-block: 0;
+}
+
+.pc-operation .pc-field {
+	padding-block: 0.8rem;
+}
+
+/* The kind of content and its type, such as "application/json, object". */
+.pc-operation p:has(> code:first-child):has(+ .pc-fields) {
+	margin-block: var(--pc-space-3) 0;
+	color: var(--pc-muted);
+	font-size: var(--pc-text-sm);
+}
+
+.pc-operation h2:has(+ .pc-details) {
+	padding-block-end: 0;
+	border: 0;
+}
+
+.pc-operation h2 + .pc-details {
+	margin-block-start: var(--pc-space-3);
+}
+
+.pc-operation .pc-details > summary {
+	padding-block: 0.8rem;
+	color: var(--pc-muted);
+	font-size: 0.9375rem;
+	font-weight: 400;
+}
+
+.pc-operation .pc-details > summary:hover,
+.pc-operation .pc-details[open] > summary {
+	color: var(--pc-text);
+}
+
+.pc-operation .pc-details > summary .pc-badge {
+	font-weight: 700;
+}
+
+.pc-operation-samples {
+	min-inline-size: 0;
+	margin-block-start: var(--pc-space-6);
+}
+
+[data-pc-operation-samples] > .pc-operation-details:not(:empty) {
+	margin-block-start: 2.25rem;
+}
+
+.pc-operation-samples-inner {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--pc-space-4);
+}
+
+/* Each card has one frame: a bar with the choice of language or answer, and the code below it. */
+.pc-operation-samples :is(.pc-code-group, .pc-operation-facts) {
+	margin: 0;
+	overflow: clip;
+	border: 1px solid var(--pc-border);
+	border-radius: var(--pc-radius-l);
+	background: light-dark(var(--pc-raised), var(--pc-inset));
+}
+
+.pc-operation-samples .pc-code-group > :first-child {
+	margin-inline: 0;
+	padding-inline: var(--pc-space-4) 2.75rem;
+	border-block-end: 1px solid var(--pc-border);
+	background: var(--pc-surface);
+}
+
+.pc-operation-samples .pc-code-group > .pc-tablist {
+	padding-inline-start: calc(var(--pc-space-4) - 0.375rem);
+}
+
+.pc-operation-samples .pc-code-group:has(.pc-tab:not([hidden]) .pc-wrap) > :is(.pc-tablist, .pc-picker-bar) {
+	margin-inline-end: 0;
+	padding-inline-end: 4.75rem;
+}
+
+.pc-operation-samples .pc-code-group .pc-code-tools {
+	inset-block-start: 0;
+	inset-inline-end: 0.5rem;
+	min-block-size: 2.5rem;
+}
+
+.pc-operation-samples .pc-code-group > .pc-tablist [role="tab"] {
+	min-block-size: 2.5rem;
+	font-family: var(--pc-font-mono);
+}
+
+.pc-operation-samples .pc-code::before {
+	display: none;
+}
+
+.pc-operation-samples .pc-pre {
+	max-block-size: 24rem;
+	border: 0;
+	border-radius: 0;
+}
+
+.pc-operation-samples .pc-code-note {
+	margin: 0;
+	padding: 0.6rem var(--pc-space-4);
+	border-block-start: 1px solid var(--pc-border);
+	color: var(--pc-muted);
+	font-size: var(--pc-text-sm);
+}
+
+/* The colour of an answer, before its number is read. */
+.pc-operation-samples [role="tab"][data-value]::before {
+	inline-size: 0.45rem;
+	block-size: 0.45rem;
+	border-radius: 50%;
+	background: var(--pc-note);
+	content: "";
+}
+
+.pc-operation-samples [role="tab"][data-value^="2"]::before {
+	background: var(--pc-success);
+}
+
+.pc-operation-samples [role="tab"][data-value^="3"]::before {
+	background: var(--pc-info);
+}
+
+.pc-operation-samples [role="tab"][data-value^="4"]::before {
+	background: var(--pc-warning);
+}
+
+.pc-operation-samples [role="tab"][data-value^="5"]::before {
+	background: var(--pc-danger);
+}
+
+.pc-operation-facts {
+	padding-inline: var(--pc-space-4);
+	font-size: var(--pc-text-sm);
+}
+
+.pc-operation-facts h2 {
+	margin: 0;
+	margin-inline: calc(-1 * var(--pc-space-4));
+	padding: 0.6rem var(--pc-space-4);
+	background: var(--pc-surface);
+	font-size: var(--pc-text-sm);
+}
+
+.pc-operation-facts ul {
+	margin-block: var(--pc-space-3);
+	padding: 0;
+	list-style: none;
+}
+
+.pc-operation-facts > .pc-fields {
+	margin-block-end: 0;
+}
+
+.pc-operation-facts .pc-field-about {
+	font-size: inherit;
+}
+
+@media (pointer: coarse) {
+	.pc-operation-samples .pc-picker .pc-code-tools {
+		min-block-size: 2.75rem;
+	}
+}
+
+@media (min-width: 75.01rem) {
+	.pc-page:is([data-pc-operation="samples"], [data-pc-operation="overview"]) {
+		display: block;
+	}
+
+	.pc-page:is([data-pc-operation="samples"], [data-pc-operation="overview"]) .pc-toc {
+		display: none;
+	}
+
+	.pc-page:is([data-pc-operation="samples"], [data-pc-operation="overview"]) .pc-main {
+		max-inline-size: none;
+	}
+
+	.pc-page:is([data-pc-operation="samples"], [data-pc-operation="overview"]) .pc-lead {
+		max-inline-size: var(--pc-content-width);
+	}
+
+	[data-pc-operation-samples] {
+		display: grid;
+		grid-template-rows: auto 1fr;
+		grid-template-columns: minmax(0, 1fr) clamp(26rem, 46%, 38rem);
+		column-gap: clamp(2rem, 3vw, 3.5rem);
+	}
+
+	[data-pc-operation-samples] > .pc-operation-samples {
+		grid-area: 1 / 2 / span 2;
+		margin: 0;
+	}
+
+	[data-pc-operation-samples] > .pc-operation-details {
+		grid-area: 2 / 1;
+	}
+
+	/* The list of endpoints takes the full width again. */
+	[data-pc-operation-samples="overview"] > .pc-operation-samples {
+		grid-area: 1 / 2;
+	}
+
+	[data-pc-operation-samples="overview"] > .pc-operation-details {
+		grid-area: 2 / 1 / auto / span 2;
+	}
+
+	/* Stays in view while the reader goes through the fields. */
+	.pc-operation-samples-inner {
+		position: sticky;
+		inset-block-start: calc(var(--pc-header-height) + 1.5rem);
+	}
+
+	/* Two blocks fit on the screen together. */
+	.pc-operation-samples .pc-pre {
+		max-block-size: max(9rem, calc((100dvh - var(--pc-header-height) - 14rem) / 2));
+	}
+}
+
+@media print {
+	.pc-operation-samples .pc-pre {
+		max-block-size: none;
+	}
+}

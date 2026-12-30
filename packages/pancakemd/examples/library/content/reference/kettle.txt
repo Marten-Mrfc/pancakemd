@@ -1,0 +1,15 @@
+Looks after the jobs of Kettle. Reads DATABASE_URL.
+
+Usage: kettle <command> [options]
+
+Commands:
+  migrate         Create or update the table
+  list            Show the queues and how many jobs wait
+  retry <id>      Put a failed job back in its queue
+  clear <queue>   Remove the waiting jobs of a queue
+
+Options:
+      --all <queue>    With retry: every failed job of this queue
+      --json           Print a list as JSON
+      --timeout <n>    Seconds to wait for the database [default: 10]
+  -h, --help           Show this text

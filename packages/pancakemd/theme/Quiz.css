@@ -1,0 +1,119 @@
+.pc-quiz fieldset {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.pc-quiz fieldset > p {
+	margin: 0 0 var(--pc-space-2);
+}
+
+.pc-quiz-hint {
+	color: var(--pc-muted);
+	font-size: var(--pc-text-sm);
+}
+
+.pc-quiz-choice {
+	--tone: var(--pc-danger-text);
+}
+
+.pc-quiz-choice[data-right] {
+	--tone: var(--pc-success-text);
+}
+
+.pc-quiz-choice > label {
+	cursor: pointer;
+}
+
+.pc-quiz-choice input {
+	flex: none;
+	width: 1.1rem;
+	height: 1.1rem;
+	margin: 0;
+}
+
+.pc-quiz-text {
+	flex: 1;
+	min-width: 0;
+}
+
+.pc-quiz-choice .pc-quiz-mark {
+	color: var(--tone);
+	visibility: hidden;
+}
+
+.pc-quiz-choice[data-shown] .pc-quiz-mark {
+	visibility: visible;
+}
+
+.pc-quiz-choice[data-shown] .pc-quiz-text {
+	font-weight: 600;
+}
+
+.pc-quiz-why {
+	color: var(--pc-muted);
+	font-size: var(--pc-text-sm);
+}
+
+.pc-quiz-choice > .pc-quiz-why {
+	padding-block-end: var(--pc-space-3);
+	padding-inline-start: calc(var(--pc-space-3) + 1.1rem);
+	color: var(--pc-text);
+}
+
+.pc-quiz-bar {
+	display: none;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--pc-space-3);
+	margin-block-start: var(--pc-space-2);
+}
+
+@media (scripting: enabled) {
+	.pc-quiz-bar {
+		display: flex;
+	}
+}
+
+.pc-quiz-result {
+	margin: 0;
+	font-size: var(--pc-text-sm);
+	font-weight: 550;
+}
+
+.pc-quiz[data-result="right"] .pc-quiz-result {
+	color: var(--pc-success-text);
+}
+
+.pc-quiz-reasons {
+	display: grid;
+	gap: var(--pc-space-2);
+	margin: var(--pc-space-2) 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pc-quiz-reasons > li {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: var(--pc-space-2);
+	margin: 0;
+}
+
+.pc-quiz-reasons > li > .pc-icon {
+	margin-block-start: 0.25em;
+	color: var(--pc-danger-text);
+}
+
+.pc-quiz-reasons > li[data-right] > .pc-icon {
+	color: var(--pc-success-text);
+}
+
+@media print {
+	.pc-quiz .pc-quiz-bar {
+		display: none;
+	}
+}

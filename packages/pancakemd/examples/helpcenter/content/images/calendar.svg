@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" font-family="system-ui, sans-serif" font-size="17">
+<rect width="960" height="560" rx="10" fill="#ffffff"/>
+<rect width="960" height="64" rx="10" fill="#f3f4f7"/>
+<text x="24" y="40" fill="#22262c" font-size="21" font-weight="600">Thursday 17 December</text>
+<rect x="700" y="15" width="104" height="34" rx="6" fill="none" stroke="#d9dde3"/><text x="752" y="38" fill="#22262c" text-anchor="middle">Today</text>
+<rect x="818" y="15" width="118" height="34" rx="6" fill="#2f5f9e"/><text x="877" y="38" fill="#fff" text-anchor="middle">+ Booking</text>
+<text x="230" y="98" fill="#22262c" text-anchor="middle" font-weight="600">Noor</text><path d="M90 74V560" stroke="#d9dde3"/>
+<text x="520" y="98" fill="#22262c" text-anchor="middle" font-weight="600">Milan</text><path d="M380 74V560" stroke="#d9dde3"/>
+<text x="810" y="98" fill="#22262c" text-anchor="middle" font-weight="600">Aisha</text><path d="M670 74V560" stroke="#d9dde3"/>
+<path d="M80 120H960" stroke="#d9dde3"/><text x="24" y="126" fill="#5d6570">9:00</text>
+<path d="M80 208H960" stroke="#d9dde3"/><text x="24" y="214" fill="#5d6570">10:00</text>
+<path d="M80 296H960" stroke="#d9dde3"/><text x="24" y="302" fill="#5d6570">11:00</text>
+<path d="M80 384H960" stroke="#d9dde3"/><text x="24" y="390" fill="#5d6570">12:00</text>
+<path d="M80 472H960" stroke="#d9dde3"/><text x="24" y="478" fill="#5d6570">13:00</text>
+<rect x="98" y="122" width="272" height="84" rx="6" fill="#dbe8fa"/><rect x="98" y="122" width="5" height="84" rx="2" fill="#2f5f9e"/><text x="116" y="150" fill="#2f5f9e" font-weight="600">Sofie Mulder</text><text x="116" y="174" fill="#2f5f9e">Cut and dry</text>
+<rect x="98" y="254.0" width="272" height="172" rx="6" fill="#dbe8fa"/><rect x="98" y="254.0" width="5" height="172" rx="2" fill="#2f5f9e"/><text x="116" y="282.0" fill="#2f5f9e" font-weight="600">Yara Haddad</text><text x="116" y="306.0" fill="#2f5f9e">Colour</text>
+<rect x="388" y="166.0" width="272" height="84" rx="6" fill="#f3e0f1"/><rect x="388" y="166.0" width="5" height="84" rx="2" fill="#8a4a86"/><text x="406" y="194.0" fill="#8a4a86" font-weight="600">Tim de Boer</text><text x="406" y="218.0" fill="#8a4a86">Cut</text>
+<rect x="388" y="386" width="272" height="84" rx="6" fill="#f3e0f1"/><rect x="388" y="386" width="5" height="84" rx="2" fill="#8a4a86"/><text x="406" y="414" fill="#8a4a86" font-weight="600">Free after 12:00</text><text x="406" y="438" fill="#8a4a86">Break</text>
+<rect x="678" y="122" width="272" height="128.0" rx="6" fill="#d8efe6"/><rect x="678" y="122" width="5" height="128.0" rx="2" fill="#2c6e57"/><text x="696" y="150" fill="#2c6e57" font-weight="600">Lena Smit</text><text x="696" y="174" fill="#2c6e57">Highlights</text>
+<rect x="678" y="342.0" width="272" height="84" rx="6" fill="#d8efe6"/><rect x="678" y="342.0" width="5" height="84" rx="2" fill="#2c6e57"/><text x="696" y="370.0" fill="#2c6e57" font-weight="600">Omar Aydin</text><text x="696" y="394.0" fill="#2c6e57">Cut and beard</text>
+<path d="M80 340H960" stroke="#d1453b" stroke-width="2"/><circle cx="80" cy="340" r="6" fill="#d1453b"/></svg>

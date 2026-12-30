@@ -1,0 +1,38 @@
+.pc-math {
+	display: block;
+	margin-block: var(--pc-space-4);
+	padding-block: 0.25rem;
+	overflow: auto hidden;
+	scrollbar-width: thin;
+}
+
+/* A flex box keeps the formula on the line of the text around it, which an inline block that scrolls does not. */
+.pc-math-inline {
+	display: inline-flex;
+	max-width: 100%;
+	overflow: auto hidden;
+	scrollbar-width: thin;
+}
+
+/* Tall brackets and proper letters need a maths font, so name the ones that systems ship before the generic. */
+math {
+	font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", "Noto Sans Math", math;
+	font-size: 1.1em;
+}
+
+math[display="block"] {
+	font-size: 1.2em;
+}
+
+/* The space that LaTeX puts between columns. */
+math mtd {
+	padding: 0.25em 0.5em;
+}
+
+math mtd:first-child {
+	padding-inline-start: 0;
+}
+
+math mtd:last-child {
+	padding-inline-end: 0;
+}

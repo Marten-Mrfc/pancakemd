@@ -1,0 +1,7 @@
+release:
+  label: Releases
+  description: What is new in each version.
+guide:
+  label: Guides
+performance:
+  label: Performance

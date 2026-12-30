@@ -1,0 +1,69 @@
+.pc-code-group {
+	position: relative;
+	margin-block: var(--pc-space-5);
+	border: 1px solid var(--pc-border);
+	border-radius: var(--pc-radius-l);
+	background: var(--pc-surface);
+	overflow: clip;
+}
+
+.pc-code-group > .pc-tablist {
+	margin-inline: 0.625rem 2.75rem;
+	background: none;
+}
+
+.pc-code-group:has(.pc-tab:not([hidden]) .pc-wrap) > .pc-tablist {
+	margin-inline-end: 4.75rem;
+}
+
+.pc-code-group > .pc-tablist [role="tab"] {
+	min-height: 2.25rem;
+	padding-block: 0;
+	font-size: 0.8125rem;
+}
+
+.pc-code-group > .pc-panels {
+	padding: 0;
+}
+
+/* The copy button of the open block sits at the end of the row of tabs. */
+.pc-code-group .pc-code {
+	position: static;
+	container-type: normal;
+	margin: 0;
+}
+
+.pc-code-group .pc-code > .pc-code-tools .pc-copy:not(:hover) {
+	background: none;
+	opacity: 1;
+}
+
+.pc-code-group .pc-code-title,
+.pc-code-group .pc-code-tools::before {
+	display: none;
+}
+
+.pc-code-group .pc-code::before,
+.pc-code-group .pc-pre {
+	border-width: 1px 0 0;
+	border-radius: 0;
+}
+
+.pc-code-group .pc-tab-label {
+	margin: 0;
+	padding: 0.5rem 0;
+	font-size: 0.8125rem;
+}
+
+.pc-code-group .pc-tab + .pc-tab {
+	margin-block-start: 0;
+}
+
+.pc-code-group .pc-tab:focus-visible {
+	outline-offset: -2px;
+}
+
+/* Only boxes can move, and a word in a line is not one. */
+.pc-code-group[data-moving] .pc-line span {
+	display: inline-block;
+}

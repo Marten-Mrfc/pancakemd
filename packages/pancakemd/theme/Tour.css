@@ -1,0 +1,104 @@
+.pc-tour-code > * {
+	margin: 0;
+}
+
+.pc-tour-stops {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pc-tour-stop {
+	margin: var(--pc-space-3) 0 0;
+}
+
+.pc-tour-lines {
+	color: var(--pc-muted);
+	font-size: var(--pc-text-xs);
+	font-variant-numeric: tabular-nums;
+}
+
+.pc-tour-back,
+.pc-tour-next {
+	display: none;
+	place-items: center;
+	order: 1;
+	height: 2.75rem;
+	margin-block-start: var(--pc-space-2);
+	border-radius: var(--pc-radius);
+	color: var(--pc-text);
+}
+
+.pc-tour :is(.pc-tour-back, .pc-tour-next):hover {
+	background: var(--pc-inset);
+}
+
+.pc-tour :is(.pc-tour-back, .pc-tour-next):disabled {
+	background: none;
+	opacity: 0.35;
+}
+
+.pc-tour :is(.pc-tour-back, .pc-tour-next):dir(rtl) > .pc-icon {
+	scale: -1 1;
+}
+
+/* All steps share one grid cell, so nothing below the tour moves. */
+@media screen and (scripting: enabled) {
+	.pc-tour .pc-pre {
+		max-height: min(24rem, 60vh);
+	}
+
+	.pc-tour-bar {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 2.75rem 2.75rem;
+	}
+
+	.pc-tour-back,
+	.pc-tour-next {
+		display: grid;
+	}
+
+	.pc-tour-stops {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.pc-tour-stop {
+		grid-area: 1 / 1;
+		transition: opacity var(--pc-normal) var(--pc-ease);
+	}
+
+	.pc-tour-stop::before {
+		content: attr(data-step) " · ";
+		color: var(--pc-muted);
+		font-size: var(--pc-text-xs);
+	}
+
+	.pc-tour-stop:not([data-current]) {
+		visibility: hidden;
+		opacity: 0;
+		transition: none;
+	}
+
+	.pc-tour .pc-line,
+	.pc-tour .pc-line span {
+		transition: color var(--pc-normal) var(--pc-ease);
+	}
+
+	.pc-tour[data-aimed] .pc-line:not([data-tour]),
+	.pc-tour[data-aimed] .pc-line:not([data-tour]) span {
+		color: var(--pc-faint);
+	}
+
+	.pc-tour .pc-line[data-tour] {
+		background: color-mix(in oklab, var(--pc-text) 9%, transparent);
+		box-shadow: inset 3px 0 var(--pc-text);
+	}
+}
+
+@media print {
+	.pc-tour :is(.pc-tour-back, .pc-tour-next) {
+		display: none;
+	}
+}

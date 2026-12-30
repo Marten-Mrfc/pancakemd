@@ -1,0 +1,167 @@
+.pc-shell[data-pc-layout="home"],
+[data-pc-layout="home"] .pc-page {
+	display: block;
+}
+
+[data-pc-layout="home"] :is(.pc-toc, .pc-sidebar-slot) {
+	display: none;
+}
+
+[data-pc-layout="home"] .pc-main {
+	max-inline-size: none;
+	padding-block: 0 6rem;
+}
+
+.pc-hero {
+	display: grid;
+	gap: 2.5rem;
+	align-items: center;
+	padding-block: clamp(2rem, 4vw, 3.5rem) clamp(2.5rem, 4vw, 3.5rem);
+}
+
+.pc-hero h1 {
+	margin: 0;
+	font-size: var(--pc-hero-size, clamp(2.5rem, 1.1rem + 5.4vw, 5.25rem));
+	font-weight: var(--pc-heading-weight);
+	letter-spacing: -0.035em;
+	line-height: 1.02;
+}
+
+.pc-hero-lead {
+	max-inline-size: 36rem;
+	margin-block: 1.5rem 0;
+	color: var(--pc-muted);
+	font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+	line-height: 1.5;
+}
+
+.pc-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem 1.25rem;
+	margin-block: 2rem 0;
+}
+
+.pc-hero-start {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem 1.5rem;
+	align-items: center;
+	margin-block-start: 2rem;
+}
+
+.pc-hero-start > * {
+	margin: 0;
+}
+
+.pc-hero-start > .pc-code {
+	flex: 0 1 22rem;
+	max-inline-size: 100%;
+}
+
+/* Without a picture the title has the whole width. Under it, text and next step stand in the columns of the sections. */
+@media (min-width: 60rem) {
+	.pc-hero:not(.pc-hero-split) .pc-hero-text {
+		display: grid;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		column-gap: 4rem;
+		align-items: end;
+	}
+
+	.pc-hero:not(.pc-hero-split) h1 {
+		grid-column: 1 / -1;
+	}
+
+	.pc-hero:not(.pc-hero-split) .pc-hero-start {
+		grid-column: 2;
+		margin-block-end: 0.35rem;
+	}
+
+	.pc-hero:not(.pc-hero-split) .pc-hero-text:has(.pc-search-field) {
+		align-items: start;
+	}
+}
+
+.pc-hero-visual {
+	min-inline-size: 0;
+}
+
+.pc-hero-visual > * {
+	margin: 0;
+}
+
+.pc-hero-visual :is(img, video) {
+	display: block;
+	inline-size: 100%;
+	block-size: auto;
+	border-radius: var(--pc-radius);
+}
+
+@media (min-width: 60rem) {
+	.pc-hero-split {
+		--pc-hero-size: clamp(2.5rem, 1rem + 3.6vw, 4.25rem);
+
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+		gap: 4rem;
+	}
+}
+
+.pc-home-section {
+	margin-block-start: clamp(4rem, 8vw, 7rem);
+	padding-block-start: 1.5rem;
+	border-block-start: 1px solid var(--pc-border);
+}
+
+.pc-home > .pc-home-section:first-child {
+	margin-block-start: 0;
+}
+
+.pc-home-section > h2 {
+	margin: 0;
+	font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.625rem);
+	letter-spacing: -0.025em;
+	line-height: 1.12;
+}
+
+.pc-home-text {
+	max-inline-size: var(--pc-content-width);
+	margin-block-start: 1.25rem;
+}
+
+.pc-home-section > :not(h2) + .pc-home-text {
+	margin-block-start: 2.5rem;
+}
+
+/* An opening paragraph that explains the wide block below it. */
+.pc-home-text > p:only-child {
+	color: var(--pc-muted);
+	font-size: var(--pc-text-lg);
+}
+
+/* Titles in the margin, as in a manual: the text of a section stands beside its heading, which stays in view. */
+@media (min-width: 60rem) {
+	.pc-home-section {
+		display: grid;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		column-gap: 4rem;
+		align-items: start;
+	}
+
+	.pc-home-section > h2 {
+		position: sticky;
+		inset-block-start: calc(var(--pc-header-height) + 1.5rem);
+	}
+
+	.pc-home-section > :not(h2, .pc-home-text) {
+		grid-column: 1 / -1;
+		min-inline-size: 0;
+	}
+
+	.pc-home-section > .pc-home-text {
+		grid-column: 2;
+	}
+
+	.pc-home-section > h2 + .pc-home-text {
+		margin-block-start: 0.4rem;
+	}
+}

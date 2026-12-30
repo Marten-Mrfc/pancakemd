@@ -1,0 +1,38 @@
+.pc-brand {
+	display: flex;
+	flex: 0 1 auto;
+	gap: 0.6rem;
+	align-items: center;
+	min-inline-size: 0;
+	max-inline-size: 24rem;
+	color: var(--pc-strong);
+	font-weight: 700;
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	text-decoration: none;
+}
+
+.pc-brand span {
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+}
+
+.pc-brand img {
+	flex: none;
+	inline-size: auto;
+	block-size: 1.75rem;
+}
+
+@media (max-width: 56rem) {
+	.pc-brand[data-long] {
+		font-size: 0.8125rem;
+	}
+}
+
+/* On the narrowest screens, or with very large text, a short name should still stand on one line. */
+@media (max-width: 20rem) {
+	.pc-brand {
+		gap: 0.4rem;
+		font-size: 0.8125rem;
+	}
+}

@@ -1,0 +1,34 @@
+.pc-term {
+	color: inherit;
+	text-decoration: underline dotted var(--pc-muted) 1.5px;
+	text-underline-offset: 0.25em;
+	cursor: help;
+}
+
+.pc-term:is(:hover, :focus-visible) {
+	text-decoration-color: var(--pc-accent-text);
+}
+
+.pc-term-card > span {
+	display: block;
+}
+
+.pc-term-title {
+	color: var(--pc-strong);
+	font-weight: 650;
+}
+
+.pc-term-text {
+	margin-block: var(--pc-space-1) var(--pc-space-2);
+}
+
+.pc-term-more {
+	font-size: var(--pc-text-xs);
+	font-weight: 600;
+}
+
+@media print {
+	.pc-term {
+		text-decoration: none;
+	}
+}

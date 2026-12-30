@@ -1,0 +1,25 @@
+{
+	"label": "Zensical 0.1.8",
+	"pages": "docs",
+	"build": [
+		".venv/bin/zensical",
+		"build"
+	],
+	"dev": [
+		".venv/bin/zensical",
+		"serve",
+		"--dev-addr",
+		"localhost:4620"
+	],
+	"out": "site",
+	"caches": [
+		".cache"
+	],
+	"keeps": true,
+	"makes": "Search, sidebar",
+	"config": "zensical.toml",
+	"search": {
+		"open": ".md-search__button",
+		"result": "a[role=option]"
+	}
+}

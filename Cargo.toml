@@ -1,0 +1,14 @@
+[workspace]
+resolver = "3"
+members = ["crates/core", "crates/highlight", "crates/node"]
+exclude = ["crates/webp"]
+
+[workspace.package]
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/Marten-Mrfc/pancakemd"
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
+strip = "symbols"

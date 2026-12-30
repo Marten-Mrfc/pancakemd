@@ -1,0 +1,25 @@
+{
+	"label": "Hugo 0.172, bare pages",
+	"pages": "content",
+	"build": [
+		"node_modules/.bin/hugo",
+		"--quiet"
+	],
+	"dev": [
+		"node_modules/.bin/hugo",
+		"server",
+		"--port",
+		"4620",
+		"--baseURL",
+		"http://localhost:4620/"
+	],
+	"out": "public",
+	"caches": [
+		"resources",
+		".hugo_build.lock"
+	],
+	"index": "_index.md",
+	"keeps": true,
+	"makes": "Only the page itself: no search, sidebar or styles",
+	"config": "hugo.yaml"
+}

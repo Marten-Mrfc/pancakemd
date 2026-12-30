@@ -1,0 +1,97 @@
+.pc-try-bar {
+	display: none;
+	align-items: center;
+	gap: var(--pc-space-3);
+	min-height: 2rem;
+	margin-block-start: var(--pc-space-2);
+}
+
+.pc-try-clear {
+	margin-inline-start: auto;
+}
+
+.pc-try-fields {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+	gap: var(--pc-space-4);
+}
+
+.pc-try-field {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	align-content: end;
+	justify-content: space-between;
+	gap: var(--pc-space-1) var(--pc-space-3);
+	min-width: 0;
+	font-size: var(--pc-text-sm);
+}
+
+.pc-try-name {
+	color: var(--pc-muted);
+	overflow-wrap: anywhere;
+}
+
+.pc-try-field > input {
+	display: none;
+	width: 100%;
+	height: 2.5rem;
+	padding-inline: var(--pc-space-3);
+	border: 1px solid var(--pc-border-strong);
+	border-radius: var(--pc-radius);
+	background: var(--pc-raised);
+	color: var(--pc-text);
+	font-family: var(--pc-font-mono);
+	font-size: max(16px, var(--pc-text-sm));
+}
+
+.pc-try-field > input::placeholder {
+	color: var(--pc-muted);
+	opacity: 1;
+}
+
+.pc-try-note {
+	display: none;
+	margin: 0;
+	color: var(--pc-muted);
+	font-size: var(--pc-text-xs);
+}
+
+/* Written here because it is only true with JavaScript. */
+.pc-try-note::before {
+	content: attr(data-note);
+}
+
+@media (scripting: enabled) {
+	.pc-try-field > input,
+	.pc-try-note {
+		display: block;
+	}
+
+	.pc-try-bar {
+		display: flex;
+	}
+}
+
+.pc-try-mark {
+	border-radius: 2px;
+	text-decoration: underline dashed var(--pc-accent-text) 1px;
+	text-underline-offset: 0.25em;
+	transition: background var(--pc-normal) var(--pc-ease);
+}
+
+.pc-try-mark:not(button *, a *) {
+	cursor: pointer;
+}
+
+.pc-try-mark[data-filled] {
+	background: var(--pc-accent-soft);
+	text-decoration-line: none;
+}
+
+@media print {
+	.pc-try {
+		display: none;
+	}
+}
+

@@ -1,0 +1,25 @@
+{
+	"label": "PancakeMD",
+	"pages": "content",
+	"build": [
+		"node_modules/.bin/pancakemd",
+		"build"
+	],
+	"dev": [
+		"node_modules/.bin/pancakemd",
+		"dev",
+		"--port",
+		"4620"
+	],
+	"out": "dist",
+	"caches": [
+		"node_modules/.cache"
+	],
+	"makes": "Search, sidebar, a Markdown copy of every page, `llms.txt`",
+	"search": {
+		"open": ".pc-search-open",
+		"result": ".pc-search-list [role=option]"
+	},
+	"keeps": true,
+	"config": "pancakemd.config.ts"
+}

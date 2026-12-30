@@ -1,0 +1,35 @@
+name: Firefox and WebKit
+
+# Once a day, because it takes longer than all of CI and finds little. To try a branch: GitHub, Actions, Firefox and WebKit, Run workflow.
+on:
+  schedule:
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+
+      - uses: ./.github/actions/engine
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Install Firefox and WebKit
+        working-directory: tests
+        run: bunx playwright install --with-deps firefox webkit
+
+      - name: Browser tests
+        run: bun run test:engines
+        env:
+          TEST_WORKERS: 4

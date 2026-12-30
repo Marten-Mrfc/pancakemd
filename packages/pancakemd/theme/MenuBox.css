@@ -1,0 +1,212 @@
+/* The dialog is the whole screen. The panel stands at its start, and scrolling sideways pushes the panel out. */
+.pc-menu {
+	--panel: min(22rem, 100vw - 3rem);
+
+	inline-size: 100vw;
+	max-inline-size: none;
+	block-size: 100dvh;
+	max-block-size: none;
+	margin: 0;
+	padding: 0;
+	overflow: auto hidden;
+	border: 0;
+	background: none;
+	color: var(--pc-text);
+	opacity: 0;
+	overscroll-behavior: contain;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: none;
+	transition:
+		opacity var(--pc-normal) var(--pc-ease),
+		overlay var(--pc-normal) allow-discrete,
+		display var(--pc-normal) allow-discrete;
+}
+
+.pc-menu[open] {
+	display: flex;
+	opacity: 1;
+}
+
+.pc-menu::backdrop {
+	background: none;
+}
+
+.pc-menu::after {
+	flex: none;
+	inline-size: 100vw;
+	content: "";
+	scroll-snap-align: end;
+}
+
+.pc-menu-panel {
+	display: flex;
+	flex: none;
+	flex-direction: column;
+	inline-size: var(--panel);
+	block-size: 100%;
+	background: var(--pc-bg);
+	box-shadow: var(--pc-shadow-3);
+	scroll-snap-align: start;
+	transform: translateX(-100%);
+	transition: transform var(--pc-normal) var(--pc-ease);
+}
+
+.pc-menu-panel:dir(rtl) {
+	transform: translateX(100%);
+}
+
+.pc-menu[open] > .pc-menu-panel {
+	transform: none;
+	transition-duration: var(--pc-slow);
+}
+
+@starting-style {
+	.pc-menu[open] {
+		opacity: 0;
+	}
+
+	.pc-menu[open] > .pc-menu-panel {
+		transform: translateX(-100%);
+	}
+
+	.pc-menu[open] > .pc-menu-panel:dir(rtl) {
+		transform: translateX(100%);
+	}
+}
+
+/* The page behind the panel gets lighter while the panel is pushed away. */
+.pc-menu[open] {
+	animation: pc-menu-shade linear both;
+	animation-timeline: scroll(self inline);
+}
+
+@keyframes pc-menu-shade {
+	from {
+		background-color: var(--pc-backdrop);
+	}
+
+	to {
+		background-color: transparent;
+	}
+}
+
+html:has(.pc-menu[open]) {
+	overflow: hidden;
+}
+
+.pc-menu-bar {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: space-between;
+	block-size: var(--pc-header-height);
+	padding-inline: max(1.25rem, env(safe-area-inset-left)) 0.5rem;
+	border-block-end: 1px solid var(--pc-border);
+}
+
+.pc-menu-body {
+	flex: 1;
+	padding: 0.75rem 0.5rem calc(2rem + env(safe-area-inset-bottom));
+	overflow-y: auto;
+	overscroll-behavior-y: contain;
+}
+
+.pc-menu-sidebar:not(:empty) {
+	margin-block-start: 0.75rem;
+	padding-block-start: 0.75rem;
+	border-block-start: 1px solid var(--pc-border);
+}
+
+.pc-menu-body > :first-child:empty + .pc-menu-sidebar {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.pc-menu .pc-site-links {
+	flex-wrap: wrap;
+	margin-block-start: 1rem;
+	padding: 0.75rem 0.25rem 0;
+	border-block-start: 1px solid var(--pc-border);
+}
+
+.pc-menu .pc-site-links > li > a {
+	min-inline-size: 2.75rem;
+	min-block-size: 2.75rem;
+}
+
+.pc-site-group {
+	flex: 0 0 100%;
+	font-size: var(--pc-text-sm);
+}
+
+.pc-site-group > span {
+	display: block;
+	padding: 0.5rem 0.5rem 0.25rem;
+	color: var(--pc-strong);
+	font-weight: 600;
+}
+
+.pc-site-group > ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pc-site-group a {
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+	min-block-size: 2.75rem;
+	padding-inline: 0.5rem;
+	color: var(--pc-muted);
+	font-size: var(--pc-text-md);
+	text-decoration: none;
+}
+
+.pc-menu .pc-categories,
+.pc-menu .pc-categories ul {
+	block-size: auto;
+}
+
+/* In the menu, two columns: every section in sight, and the pages below them as well. */
+.pc-menu .pc-categories ul {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.25rem;
+}
+
+.pc-menu .pc-categories a {
+	min-block-size: 2.75rem;
+	padding: 0.35rem 0.75rem;
+	border-radius: var(--pc-radius);
+	line-height: 1.25;
+	white-space: normal;
+}
+
+.pc-menu .pc-categories a[aria-current] {
+	background: color-mix(in oklab, var(--pc-accent) 13%, transparent);
+	color: var(--pc-strong);
+	font-weight: 600;
+}
+
+.pc-menu .pc-categories a[aria-current]::after {
+	content: none;
+}
+
+.pc-switches {
+	display: flex;
+	flex: none;
+	flex-wrap: wrap;
+	gap: 0.25rem;
+	padding: 0.35rem 0.65rem calc(0.35rem + env(safe-area-inset-bottom));
+	border-block-start: 1px solid var(--pc-border);
+}
+
+.pc-menu .pc-switch-open {
+	min-block-size: 2.75rem;
+}
+
+.pc-menu .pc-languages .pc-switch-value {
+	display: block;
+}

@@ -1,0 +1,263 @@
+.pc-content {
+	container-type: inline-size;
+	font-size: var(--pc-text-body);
+	overflow-wrap: break-word;
+}
+
+.pc-content :where(p, ul, ol, dl, blockquote, table, pre, figure) {
+	margin-block: 1.15em;
+}
+
+.pc-content :where(ul, ol) {
+	padding-inline-start: 1.5em;
+}
+
+/* More space above a heading than below it, so that it belongs to the text that follows. */
+.pc-content :where(h2) {
+	margin-block: 2.75rem 1rem;
+}
+
+/* A quiet line starts every section of the page. The size of the heading does the work. */
+.pc-content > :where(h2) {
+	margin-block: 2.75rem 1rem;
+	padding-block-start: 1.5rem;
+	border-block-start: 1px solid var(--pc-border);
+}
+
+/* Two lines below each other mean nothing. */
+.pc-content > :where(hr + h2) {
+	margin-block-start: 0;
+	padding-block-start: 0;
+	border: 0;
+}
+
+.pc-content > :where(h2, h3):first-child {
+	margin-block-start: 1.5rem;
+}
+
+.pc-content :where(h3) {
+	margin-block: 2rem 0.75rem;
+}
+
+.pc-content :where(h4, h5, h6) {
+	margin-block: 1.5rem 0.5rem;
+}
+
+.pc-content :where(h2 + h3, h3 + h4) {
+	margin-block-start: 1.25rem;
+}
+
+.pc-content :where(li) {
+	margin-block: 0.4em;
+}
+
+.pc-content :where(li > ul, li > ol) {
+	margin-block: 0.4em;
+}
+
+.pc-content :where(li)::marker {
+	color: var(--pc-muted);
+}
+
+.pc-content :where(ol > li)::marker {
+	font-variant-numeric: tabular-nums;
+}
+
+.pc-content :where(li:has(> input[type="checkbox"], > p > input[type="checkbox"])) {
+	margin-inline-start: -1.5em;
+	list-style: none;
+}
+
+.pc-content :where(li input[type="checkbox"]) {
+	width: 1.05em;
+	height: 1.05em;
+	margin: 0;
+	margin-inline-end: 0.45em;
+	vertical-align: -0.15em;
+}
+
+.pc-content :where(blockquote) {
+	margin-inline: 0;
+	padding-inline-start: 1.25rem;
+	border-inline-start: 3px solid var(--pc-border);
+	color: var(--pc-muted);
+}
+
+.pc-content :where(blockquote > :first-child) {
+	margin-block-start: 0;
+}
+
+.pc-content :where(blockquote > :last-child) {
+	margin-block-end: 0;
+}
+
+.pc-content :where(hr) {
+	margin-block: 2.5em;
+	border: 0;
+	border-block-start: 1px solid var(--pc-border);
+}
+
+.pc-content :where(:not(pre, .pc-cmd) > code) {
+	padding: 0.12em 0.35em;
+	border-radius: min(0.35em, var(--pc-radius-s));
+	background: color-mix(in oklab, var(--pc-text) 7%, transparent);
+	font-family: var(--pc-font-mono);
+	font-size: 0.875em;
+	overflow-wrap: anywhere;
+	box-decoration-break: clone;
+	unicode-bidi: isolate;
+}
+
+.pc-content :where(mark) {
+	padding: 0.05em 0.2em;
+	border-radius: min(0.2em, var(--pc-radius-s));
+	background: var(--pc-highlight);
+	color: var(--pc-strong);
+}
+
+.pc-content :where(del) {
+	color: var(--pc-muted);
+}
+
+.pc-content :where(sup:has(> .pc-footnote-ref)) {
+	font-size: 0.75em;
+	line-height: 0;
+}
+
+.pc-footnote-ref {
+	padding: 0.15em 0.4em;
+	border-radius: var(--pc-radius-s);
+	background: var(--pc-accent-soft);
+	text-decoration: none;
+	font-variant-numeric: tabular-nums;
+	scroll-margin-block: 40vh;
+}
+
+.pc-footnotes {
+	margin-block-start: 3rem;
+	padding-block-start: 1rem;
+	border-block-start: 1px solid var(--pc-border);
+	color: var(--pc-muted);
+	font-size: 0.875em;
+}
+
+.pc-footnotes li {
+	border-radius: var(--pc-radius-s);
+	transition: background var(--pc-slow) var(--pc-ease-out);
+}
+
+.pc-footnotes li p {
+	margin-block: 0.35em;
+}
+
+.pc-footnotes li:target,
+.pc-footnote-ref:target {
+	outline: 2px solid var(--pc-accent);
+	outline-offset: 3px;
+	color: var(--pc-text);
+}
+
+.pc-footnote-back {
+	display: inline-block;
+	padding-inline: 0.35em;
+	text-decoration: none;
+}
+
+.pc-content :where(table) {
+	width: 100%;
+	margin: 0;
+	border-collapse: collapse;
+	font-size: 0.925em;
+	overflow-wrap: normal;
+}
+
+/* Names in a table stay whole. The table scrolls when they do not fit. */
+.pc-content :where(td code, th code) {
+	overflow-wrap: normal;
+}
+
+.pc-content :where(th, td) {
+	min-width: 5rem;
+	padding-block: 0.55em;
+	padding-inline: 0 1em;
+	border-block-end: 1px solid var(--pc-border);
+	text-align: start;
+	vertical-align: top;
+}
+
+/* On a phone, text beside long names keeps the width of a few words. */
+@container (max-width: 34rem) {
+	.pc-content :where(td:nth-child(2):last-child) {
+		min-width: 11rem;
+	}
+}
+
+.pc-content :where(thead :is(th, td)) {
+	border-block-end-color: var(--pc-border-strong);
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.pc-content :where(td:last-child, th:last-child) {
+	padding-inline-end: 0;
+}
+
+.pc-content :where(img, video) {
+	border-radius: var(--pc-radius-s);
+}
+
+.pc-content :where(iframe) {
+	max-width: 100%;
+}
+
+.pc-content :where(pre:not([class])) {
+	overflow-x: auto;
+}
+
+/* As high as its picture, so the focus ring goes around it and browsers scroll all of it into view. */
+.pc-content :where(a:has(> :is(img, picture))) {
+	display: inline-block;
+}
+
+.pc-content :where(.pc-figure) {
+	margin-inline: 0;
+}
+
+.pc-content :where(.pc-figure > :is(img, picture), .pc-figure > picture > img) {
+	display: block;
+}
+
+.pc-content :where(.pc-figure > figcaption) {
+	margin-block-start: 0.6em;
+	color: var(--pc-muted);
+	font-size: 0.875em;
+	line-height: 1.5;
+}
+
+.pc-content :where(.pc-frame) {
+	border: 1px solid var(--pc-border);
+	border-radius: var(--pc-radius-l);
+	box-shadow: var(--pc-shadow-1);
+}
+
+.pc-content :where(li:first-child) {
+	margin-block-start: 0;
+}
+
+.pc-content :where(li:last-child) {
+	margin-block-end: 0;
+}
+
+.pc-content :where(dl:not([class]) > dt) {
+	margin-block-start: 1em;
+	font-weight: 600;
+}
+
+.pc-content :where(dl:not([class]) > dt:first-child, dl:not([class]) > dt + dt) {
+	margin-block-start: 0;
+}
+
+.pc-content :where(dl:not([class]) > dd) {
+	margin-block-start: 0.25em;
+	margin-inline-start: 1.25em;
+}

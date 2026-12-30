@@ -1,0 +1,142 @@
+.pc-hotspots {
+	container-type: inline-size;
+	position: relative;
+	margin: var(--pc-space-6) 0;
+}
+
+.pc-hotspots-stage {
+	position: relative;
+	width: fit-content;
+	max-width: 100%;
+	margin-inline: auto;
+}
+
+.pc-hotspots-stage img {
+	display: block;
+	border-radius: var(--pc-radius-l);
+	vertical-align: top;
+}
+
+.pc-hotspots-pin {
+	--pc-hotspots-size: 1.75rem;
+	position: absolute;
+	left: clamp(var(--pc-hotspots-size) / 2, var(--x), 100% - var(--pc-hotspots-size) / 2);
+	top: clamp(var(--pc-hotspots-size) / 2, var(--y), 100% - var(--pc-hotspots-size) / 2);
+	display: grid;
+	place-items: center;
+	width: var(--pc-hotspots-size);
+	height: var(--pc-hotspots-size);
+	margin: calc(var(--pc-hotspots-size) / -2);
+	border: 2px solid var(--pc-bg);
+	border-radius: 50%;
+	background: var(--pc-text);
+	color: var(--pc-bg);
+	font-size: var(--pc-text-xs);
+	font-weight: 700;
+	line-height: 1;
+}
+
+.pc-hotspots-dots .pc-hotspots-pin {
+	--pc-hotspots-size: 1.25rem;
+}
+
+/* A larger area to tap. */
+.pc-hotspots-pin::before {
+	position: absolute;
+	inset: -0.6rem;
+	border-radius: 50%;
+	content: "";
+}
+
+.pc-hotspots-pin[aria-expanded="true"] {
+	z-index: 2;
+	background: var(--pc-accent-solid);
+	color: var(--pc-on-accent);
+}
+
+.pc-hotspots-card {
+	position: absolute;
+	z-index: 3;
+	width: max-content;
+	max-width: min(20rem, 100%);
+	padding: var(--pc-space-3) var(--pc-space-4);
+	border: 1px solid var(--pc-border);
+	border-radius: var(--pc-radius);
+	background: var(--pc-overlay);
+	box-shadow: var(--pc-shadow-3);
+	font-size: var(--pc-text-sm);
+	line-height: 1.5;
+	transition: opacity var(--pc-fast) var(--pc-ease);
+}
+
+@starting-style {
+	.pc-hotspots-card {
+		opacity: 0;
+	}
+}
+
+.pc-hotspots-list {
+	margin-block: var(--pc-space-3) 0;
+	font-size: var(--pc-text-sm);
+}
+
+.pc-hotspots-list > li {
+	padding: var(--pc-space-1) var(--pc-space-2);
+	border-radius: var(--pc-radius-s);
+	transition: background var(--pc-normal) var(--pc-ease);
+}
+
+.pc-hotspots-list > li[data-active] {
+	background: var(--pc-inset);
+}
+
+.pc-hotspots-list > li::marker {
+	color: var(--pc-text);
+	font-weight: 700;
+}
+
+.pc-hotspots figcaption {
+	margin-block-start: var(--pc-space-2);
+	color: var(--pc-muted);
+	font-size: var(--pc-text-sm);
+}
+
+.pc-hotspots-toast {
+	position: absolute;
+	z-index: 4;
+	padding: 0.1rem var(--pc-space-2);
+	border-radius: var(--pc-radius-s);
+	background: var(--pc-text);
+	color: var(--pc-bg);
+	font: var(--pc-text-xs) var(--pc-font-mono);
+	translate: -50% calc(-100% - 0.5rem);
+	white-space: nowrap;
+}
+
+.pc-hotspots[data-failed] .pc-hotspots-pin {
+	display: none;
+}
+
+/* On a small image the list below takes the place of the cards. */
+@container (max-width: 30rem) {
+	.pc-hotspots-card {
+		display: none;
+	}
+}
+
+/* With room for cards the list is only for screen readers, until focus lands on a link in it. */
+@media screen and (scripting: enabled) {
+	@container (min-width: 30.01rem) {
+		.pc-hotspots:not([data-legend], [data-failed]) .pc-hotspots-list:not(:focus-within) {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			margin: 0;
+			padding: 0;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
+		}
+	}
+}
+

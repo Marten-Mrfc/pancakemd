@@ -1,0 +1,23 @@
+# Example settings for Lantern. Copy this file to lantern.yml.
+
+# Port of the web page. Ports below 1024 need more rights.
+port: 8080
+
+# Where lamps and scenes are kept.
+data: ./lantern-data
+
+# ---------
+# Broker that the lamps listen to.
+# ---------
+mqtt:
+  host: localhost # Name or address.
+  port: 1883
+  # Prefix of every topic, so that two programs can share a broker.
+  topic: lantern/
+  #password: change-me
+
+# Lights that turn on at sunset.
+evening: [hall, garden]
+
+# Sends an anonymous count of lamps once a week.
+statistics: false

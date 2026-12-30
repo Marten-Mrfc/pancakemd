@@ -1,0 +1,137 @@
+.pc-byline {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem 0.5rem;
+	align-items: center;
+	color: var(--pc-muted);
+	font-size: var(--pc-text-sm);
+}
+
+.pc-byline :is(time, .pc-byline-read):not(:first-child, .pc-byline-cards + *)::before {
+	margin-inline-end: 0.5rem;
+	content: "·" / "";
+}
+
+.pc-byline a {
+	color: inherit;
+	text-decoration-color: transparent;
+}
+
+.pc-byline a:hover {
+	text-decoration-color: currentColor;
+}
+
+.pc-byline-people {
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+	color: var(--pc-text);
+	font-weight: 500;
+}
+
+.pc-byline-faces {
+	display: flex;
+	flex: none;
+}
+
+.pc-byline .pc-face {
+	display: grid;
+	flex: none;
+	place-items: center;
+	inline-size: 1.75rem;
+	block-size: 1.75rem;
+	margin: 0;
+	border-radius: 50%;
+	background: color-mix(in oklab, var(--pc-accent) 14%, var(--pc-raised));
+	color: var(--pc-accent-text);
+	font-size: 0.6875rem;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	object-fit: cover;
+}
+
+/* In a row the next one lies half over the last, with a rim that keeps them apart. */
+.pc-byline-faces .pc-face + .pc-face {
+	margin-inline-start: -0.5rem;
+	box-shadow: 0 0 0 2px var(--pc-bg);
+}
+
+.pc-byline-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem;
+}
+
+.pc-byline .pc-byline-tag {
+	padding: 0.05rem 0.55rem;
+	border: 1px solid var(--pc-border);
+	border-radius: var(--pc-radius);
+	text-decoration: none;
+}
+
+.pc-byline a.pc-byline-tag:hover {
+	border-color: var(--pc-border-strong);
+	color: var(--pc-text);
+}
+
+/* Under the title of a post: a band with who wrote it at one side, and when at the other. */
+.pc-byline-stacked {
+	gap: 0.75rem 0.5rem;
+	padding-block: 0.9rem;
+	border-block: 1px solid var(--pc-border);
+}
+
+.pc-byline-cards {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--pc-space-3) var(--pc-space-6);
+	margin: 0;
+	margin-inline-end: auto;
+	padding: 0;
+	list-style: none;
+}
+
+.pc-byline-cards li {
+	display: flex;
+	gap: 0.65rem;
+	align-items: center;
+	margin: 0;
+}
+
+.pc-byline-cards .pc-face {
+	inline-size: 2.5rem;
+	block-size: 2.5rem;
+	font-size: var(--pc-text-sm);
+}
+
+.pc-byline-cards li > :last-child {
+	display: grid;
+	color: var(--pc-strong);
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+.pc-byline-cards span span {
+	color: var(--pc-muted);
+	font-weight: 400;
+}
+
+@container (max-width: 34rem) {
+	.pc-byline-tags {
+		flex-basis: 100%;
+	}
+}
+
+@media (max-width: 40rem) {
+	.pc-byline-cards,
+	.pc-byline-stacked .pc-byline-tags {
+		flex-basis: 100%;
+		margin-inline: 0;
+	}
+}
+
+@media (pointer: coarse) {
+	.pc-byline-cards a {
+		padding-block: 0.3rem;
+	}
+}

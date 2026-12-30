@@ -1,0 +1,122 @@
+.pc-zoom {
+	position: fixed;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	width: 100vw;
+	max-width: none;
+	height: 100dvh;
+	max-height: none;
+	padding: 0;
+	border: 0;
+	background: none;
+	overflow: clip;
+	touch-action: none;
+}
+
+.pc-zoom:focus-visible {
+	outline: none;
+}
+
+.pc-zoom::backdrop {
+	background: color-mix(in oklab, var(--pc-bg) 94%, transparent);
+	transition: opacity var(--pc-normal) var(--pc-ease);
+}
+
+.pc-zoom[data-closing]::backdrop {
+	opacity: 0;
+}
+
+@starting-style {
+	.pc-zoom[open]::backdrop {
+		opacity: 0;
+	}
+}
+
+.pc-zoom img {
+	display: block;
+	max-width: none;
+	border-radius: var(--pc-radius);
+	cursor: zoom-in;
+	user-select: none;
+	transition: transform var(--pc-normal) var(--pc-ease);
+}
+
+.pc-zoom[data-zoomed] img {
+	cursor: grab;
+}
+
+.pc-zoom[data-zoomed]:active img {
+	cursor: grabbing;
+}
+
+.pc-zoom-close,
+.pc-zoom-tools {
+	position: fixed;
+	z-index: 1;
+	inset: var(--pc-space-3) var(--pc-space-3) auto auto;
+	height: 2.5rem;
+	border: 1px solid var(--pc-border);
+	border-radius: 1.25rem;
+	background: var(--pc-overlay);
+	box-shadow: var(--pc-shadow-2);
+	color: var(--pc-text);
+	line-height: 1;
+	transition: opacity var(--pc-fast) var(--pc-ease);
+}
+
+.pc-zoom-close {
+	display: grid;
+	place-items: center;
+	width: 2.5rem;
+	font-size: 1.4rem;
+}
+
+.pc-zoom-tools {
+	right: calc(var(--pc-space-3) + 3rem);
+	display: flex;
+	padding-inline: 0.25rem;
+	cursor: default;
+}
+
+.pc-zoom-tools > button {
+	width: 2.1rem;
+	border-radius: 1rem;
+	font-size: 1.1rem;
+}
+
+.pc-zoom-tools > button[hidden] {
+	display: none;
+}
+
+.pc-zoom-tools > button:hover {
+	background: color-mix(in oklab, var(--pc-text) 8%, transparent);
+}
+
+.pc-zoom-tools > button[aria-disabled="true"] {
+	background: none;
+	color: var(--pc-faint);
+	opacity: 0.6;
+}
+
+.pc-zoom-caption {
+	position: fixed;
+	max-width: min(40rem, 100vw - 2rem);
+	margin-top: var(--pc-space-2);
+	color: var(--pc-text);
+	font-size: var(--pc-text-sm);
+	text-align: center;
+	transition: opacity var(--pc-normal) var(--pc-ease);
+}
+
+@starting-style {
+	.pc-zoom-caption {
+		opacity: 0;
+	}
+}
+
+/* Nothing covers the image once the reader looks closer. */
+.pc-zoom:is([data-closing], [data-zoomed]) .pc-zoom-caption,
+.pc-zoom[data-closing] :is(.pc-zoom-close, .pc-zoom-tools) {
+	opacity: 0;
+}

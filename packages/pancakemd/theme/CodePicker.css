@@ -1,0 +1,110 @@
+.pc-picker-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--pc-space-3);
+	min-block-size: 2.5rem;
+	padding-inline: var(--pc-space-4) 2.75rem;
+	font-size: var(--pc-text-sm);
+}
+
+.pc-picker:has(.pc-tab:not([hidden]) .pc-wrap) > .pc-picker-bar {
+	padding-inline-end: 4.75rem;
+}
+
+.pc-picker-name {
+	font-weight: 600;
+}
+
+.pc-picker-list {
+	appearance: base-select;
+	display: flex;
+	gap: 0.35rem;
+	align-items: center;
+	min-block-size: 1.875rem;
+	padding: 0 0.5rem;
+	border: 0;
+	border-radius: var(--pc-radius-s);
+	background: none;
+	color: var(--pc-muted);
+	font: inherit;
+	cursor: pointer;
+}
+
+.pc-picker-list:is(:hover, :open) {
+	background: color-mix(in oklab, var(--pc-text) 8%, transparent);
+	color: var(--pc-text);
+}
+
+.pc-picker-list::picker-icon {
+	inline-size: 0.8em;
+	block-size: 0.8em;
+	background: currentColor;
+	content: "";
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+	transition: rotate var(--pc-normal) var(--pc-ease);
+}
+
+.pc-picker-list:open::picker-icon {
+	rotate: 180deg;
+}
+
+.pc-picker-list::picker(select) {
+	appearance: base-select;
+	min-inline-size: 9rem;
+	margin-block: 0.25rem;
+	padding: 0.25rem;
+	border: 1px solid var(--pc-border);
+	border-radius: var(--pc-radius);
+	background: var(--pc-overlay);
+	box-shadow: var(--pc-shadow-3);
+	color: var(--pc-text);
+	opacity: 0;
+	position-area: block-end span-inline-start;
+	transition:
+		opacity var(--pc-fast) var(--pc-ease),
+		display var(--pc-fast) allow-discrete,
+		overlay var(--pc-fast) allow-discrete;
+}
+
+.pc-picker-list:open::picker(select) {
+	opacity: 1;
+}
+
+@starting-style {
+	.pc-picker-list:open::picker(select) {
+		opacity: 0;
+	}
+}
+
+.pc-picker-list option {
+	min-block-size: 2rem;
+	padding: 0.25rem 0.5rem;
+	border-radius: var(--pc-radius-s);
+}
+
+.pc-picker-list option:is(:hover, :focus-visible) {
+	background: color-mix(in oklab, var(--pc-text) 8%, transparent);
+}
+
+.pc-picker-list option:checked {
+	font-weight: 600;
+}
+
+.pc-picker-list option::checkmark {
+	order: 1;
+	margin-inline-start: auto;
+}
+
+@media (pointer: coarse) {
+	.pc-picker-list,
+	.pc-picker-list option {
+		min-block-size: 2.75rem;
+	}
+}
+
+@media print, (scripting: none) {
+	.pc-picker-list {
+		display: none;
+	}
+}

@@ -1,0 +1,143 @@
+.pc-files {
+	margin-block: 1.25rem;
+	padding: 0.75rem 1rem;
+	border: 1px solid var(--pc-border);
+	border-radius: var(--pc-radius-l);
+	background: var(--pc-raised);
+	font-size: 0.875rem;
+	overflow-wrap: anywhere;
+}
+
+.pc-files ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pc-files ul ul {
+	margin-inline-start: 0.95rem;
+	padding-inline-start: 0.6rem;
+	border-inline-start: 1px solid var(--pc-border);
+}
+
+.pc-files li {
+	margin: 0;
+}
+
+.pc-file {
+	display: flex;
+	gap: 0.45rem;
+	align-items: baseline;
+	padding: 0.15rem 0.4rem;
+	border-radius: var(--pc-radius-s);
+	list-style: none;
+}
+
+.pc-file::-webkit-details-marker {
+	display: none;
+}
+
+.pc-files summary {
+	cursor: pointer;
+}
+
+.pc-files li > .pc-file:not(summary) {
+	padding-inline-start: 1.7rem;
+}
+
+.pc-file .pc-icon {
+	width: 1rem;
+	height: 1rem;
+	color: var(--pc-muted);
+	vertical-align: 0;
+	translate: 0 0.15rem;
+}
+
+.pc-file .pc-chevron {
+	width: 0.85rem;
+	margin-inline-end: -0.05rem;
+}
+
+.pc-files details:not([open]) > summary .pc-file-open,
+.pc-files details[open] > summary .pc-file-closed {
+	display: none;
+}
+
+.pc-file-name {
+	font-family: var(--pc-font-mono);
+	font-size: 0.95em;
+}
+
+.pc-file-copy {
+	display: inline-flex;
+	gap: 0.45rem;
+	align-items: baseline;
+	border-radius: var(--pc-radius-s);
+	text-align: start;
+}
+
+.pc-file-comment {
+	flex: 1;
+	min-width: 6rem;
+	margin-inline-start: 0.75rem;
+	color: var(--pc-muted);
+}
+
+.pc-file[data-marked] {
+	background: var(--pc-accent-soft);
+}
+
+.pc-file[data-marked] .pc-file-name {
+	font-weight: 600;
+}
+
+.pc-file-more {
+	color: var(--pc-muted);
+}
+
+.pc-file-copy[data-copied] .pc-file-name::after {
+	color: var(--pc-success-text);
+	font-family: var(--pc-font);
+	content: var(--copied);
+}
+
+@media (hover: hover) {
+	.pc-file:hover:not([data-marked], .pc-file-more) {
+		background: var(--pc-surface);
+	}
+}
+
+@container (max-width: 26rem) {
+	.pc-file {
+		flex-wrap: wrap;
+	}
+
+	.pc-file-comment {
+		flex-basis: 100%;
+		margin-inline-start: 1.45rem;
+	}
+
+	summary > .pc-file-comment {
+		margin-inline-start: 2.9rem;
+	}
+}
+
+@media (scripting: none) {
+	.pc-file-copy {
+		cursor: text;
+	}
+}
+
+@media print {
+	.pc-files details::details-content {
+		display: block;
+		content-visibility: visible;
+	}
+}
+
+@media (pointer: coarse) {
+	.pc-file-copy {
+		align-items: center;
+		min-block-size: 2.25rem;
+	}
+}

@@ -1,0 +1,14 @@
+.pc-columns {
+	display: grid;
+	grid-template-columns: repeat(
+		auto-fit,
+		minmax(min(100%, max(14rem, (100% - (var(--pc-columns) - 1) * var(--pc-space-6)) / var(--pc-columns))), 1fr)
+	);
+	gap: var(--pc-space-4) var(--pc-space-6);
+	margin-block: 1.25rem;
+}
+
+.pc-column {
+	container-type: inline-size;
+	min-width: 0;
+}

@@ -1,0 +1,28 @@
+{
+	"label": "Material for MkDocs 9.8",
+	"pages": "docs",
+	"build": [
+		".venv/bin/mkdocs",
+		"build",
+		"--quiet"
+	],
+	"dev": [
+		".venv/bin/mkdocs",
+		"serve",
+		"--quiet",
+		"--dev-addr",
+		"localhost:4620"
+	],
+	"out": "site",
+	"caches": [],
+	"slow": true,
+	"env": {
+		"NO_MKDOCS_2_WARNING": "1"
+	},
+	"makes": "Search, sidebar",
+	"search": {
+		"open": ".md-search__input",
+		"result": ".md-search-result__link"
+	},
+	"config": "mkdocs.yml"
+}

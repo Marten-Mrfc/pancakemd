@@ -1,0 +1,207 @@
+@property --pc-compare-at {
+	syntax: "<number>";
+	inherits: true;
+	initial-value: 50;
+}
+
+.pc-compare {
+	--pc-compare-at: var(--pc-compare-start);
+	position: relative;
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+	gap: var(--pc-space-3);
+	margin: var(--pc-space-6) 0;
+}
+
+.pc-compare-side {
+	position: relative;
+	min-width: 0;
+}
+
+.pc-compare-side img {
+	display: block;
+	width: 100%;
+	border-radius: var(--pc-radius-l);
+}
+
+.pc-compare-label {
+	display: block;
+	margin-block-end: var(--pc-space-1);
+	font-size: var(--pc-text-sm);
+	font-weight: 600;
+}
+
+.pc-compare-range,
+.pc-compare-handle {
+	display: none;
+}
+
+/* Both sides share one cell. The first lies on top and is cut off at the handle. Left and right are physical here. */
+@media screen and (scripting: enabled) {
+	.pc-compare {
+		--pc-compare-edge: calc(var(--pc-compare-at) * 1%);
+		direction: ltr;
+		grid-template-columns: minmax(0, 1fr);
+		border-radius: var(--pc-radius-l);
+		overflow: clip;
+		transition: --pc-compare-at var(--pc-fast) var(--pc-ease);
+	}
+
+	.pc-compare[data-kind="images"] {
+		border: 1px solid var(--pc-border);
+		cursor: ew-resize;
+		touch-action: pan-y;
+		user-select: none;
+	}
+
+	.pc-compare[data-kind="images"][data-orientation="vertical"] {
+		cursor: ns-resize;
+		touch-action: pan-x;
+	}
+
+	.pc-compare[data-dragging] {
+		transition: none;
+	}
+
+	.pc-compare-side {
+		grid-area: 1 / 1;
+	}
+
+	.pc-compare[data-kind="images"] .pc-compare-side {
+		aspect-ratio: var(--pc-compare-ratio);
+		background: var(--pc-inset);
+	}
+
+	.pc-compare[data-kind="images"] .pc-compare-side img {
+		height: 100%;
+		border-radius: 0;
+		object-fit: contain;
+		pointer-events: none;
+	}
+
+	.pc-compare[data-kind="blocks"] .pc-compare-side {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		padding-block-start: var(--pc-space-10);
+		background: var(--pc-bg);
+	}
+
+	.pc-compare[data-kind="blocks"] .pc-compare-side > :last-child {
+		margin-block: 0;
+	}
+
+	.pc-compare-before {
+		z-index: 1;
+		clip-path: inset(0 calc(100% - var(--pc-compare-edge)) 0 0);
+	}
+
+	.pc-compare[data-orientation="vertical"] .pc-compare-before {
+		clip-path: inset(0 0 calc(100% - var(--pc-compare-edge)) 0);
+	}
+
+	.pc-compare-label {
+		position: absolute;
+		inset-block-start: var(--pc-space-2);
+		left: var(--pc-space-2);
+		z-index: 1;
+		max-width: calc(50% - var(--pc-space-6));
+		margin: 0;
+		padding: 0.1rem var(--pc-space-2);
+		border: 1px solid var(--pc-bg);
+		border-radius: var(--pc-radius-s);
+		background: var(--pc-text);
+		color: var(--pc-bg);
+		overflow: hidden;
+		font-size: var(--pc-text-xs);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		opacity: clamp(0, (var(--pc-compare-at) - 6) / 12, 1);
+	}
+
+	.pc-compare-after > .pc-compare-label {
+		right: var(--pc-space-2);
+		left: auto;
+		opacity: clamp(0, (94 - var(--pc-compare-at)) / 12, 1);
+	}
+
+	.pc-compare[data-orientation="vertical"] .pc-compare-after > .pc-compare-label {
+		inset-block: auto var(--pc-space-2);
+	}
+
+	/* The real control, for the keyboard and screen readers. The pointer works on the whole image. */
+	.pc-compare-range {
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+		display: block;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	/* As large as the whole, and moved with translate, so that it never causes a layout shift. */
+	.pc-compare-handle {
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+		display: grid;
+		align-items: center;
+		justify-items: start;
+		pointer-events: none;
+		translate: var(--pc-compare-edge) 0;
+	}
+
+	.pc-compare-handle::before {
+		position: absolute;
+		inset-block: 0;
+		left: -1px;
+		width: 2px;
+		background: var(--pc-bg);
+		content: "";
+	}
+
+	.pc-compare[data-kind="blocks"] > .pc-compare-handle::before {
+		background: var(--pc-border-strong);
+	}
+
+	.pc-compare-knob {
+		position: relative;
+		display: grid;
+		place-items: center;
+		width: 2.25rem;
+		height: 2.25rem;
+		border: 2px solid var(--pc-bg);
+		border-radius: 50%;
+		background: var(--pc-text);
+		color: var(--pc-bg);
+		cursor: ew-resize;
+		pointer-events: auto;
+		touch-action: pan-y;
+		translate: -50% 0;
+	}
+
+	.pc-compare[data-orientation="vertical"] .pc-compare-handle {
+		align-items: start;
+		justify-items: center;
+		translate: 0 var(--pc-compare-edge);
+	}
+
+	.pc-compare[data-orientation="vertical"] .pc-compare-handle::before {
+		inset: -1px 0 auto;
+		width: auto;
+		height: 2px;
+	}
+
+	.pc-compare[data-orientation="vertical"] .pc-compare-knob {
+		cursor: ns-resize;
+		touch-action: pan-x;
+		translate: 0 -50%;
+	}
+
+	.pc-compare:has(> .pc-compare-range:focus-visible) {
+		outline: 2px solid var(--pc-focus);
+		outline-offset: 2px;
+	}
+}

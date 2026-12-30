@@ -1,0 +1,142 @@
+.pc-skip {
+	position: fixed;
+	inset-block-start: 0.5rem;
+	inset-inline-start: 0.5rem;
+	z-index: 30;
+	padding: 0.6rem 1rem;
+	border-radius: var(--pc-radius);
+	background: var(--pc-text);
+	color: var(--pc-bg);
+	font-weight: 600;
+	text-decoration: none;
+	transform: translateY(-200%);
+	transition: transform var(--pc-normal) var(--pc-ease);
+}
+
+.pc-skip:focus {
+	transform: none;
+}
+
+.pc-icon-button {
+	display: inline-grid;
+	flex: none;
+	place-items: center;
+	inline-size: 2.25rem;
+	block-size: 2.25rem;
+	border-radius: var(--pc-radius);
+	color: var(--pc-muted);
+	font-size: 1.15rem;
+	transition:
+		background-color var(--pc-fast) var(--pc-ease),
+		color var(--pc-fast) var(--pc-ease);
+}
+
+.pc-icon-button:hover {
+	background: var(--pc-surface);
+	color: var(--pc-text);
+}
+
+@media (pointer: coarse) {
+	.pc-icon-button {
+		inline-size: 2.75rem;
+		block-size: 2.75rem;
+	}
+}
+
+/* The state of the page's own scrolling, for what gets out of the way while the reader scrolls down. */
+:root {
+	container: pc-root / scroll-state;
+}
+
+/* On a phone on its side, the edges leave room for the camera. */
+.pc-shell,
+.pc-header-inner,
+.pc-footer-inner {
+	--gutter: max(clamp(1rem, 4vw, 2rem), env(safe-area-inset-left), env(safe-area-inset-right));
+	--column-gap: clamp(2rem, 4vw, 4rem);
+
+	inline-size: 100%;
+	max-inline-size: var(--pc-page-width);
+	margin-inline: auto;
+	padding-inline: var(--gutter);
+}
+
+.pc-shell {
+	display: grid;
+	flex: 1 0 auto;
+	grid-template-columns: var(--pc-sidebar-width) minmax(0, 1fr);
+	column-gap: var(--column-gap);
+}
+
+.pc-shell:has(.pc-sidebar:empty) {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.pc-sidebar-slot:has(.pc-sidebar:empty) {
+	display: none;
+}
+
+.pc-page {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) var(--pc-toc-width);
+	column-gap: var(--column-gap);
+}
+
+/* The text starts at the same line as the sections in the header. */
+.pc-main {
+	grid-area: 1 / 1;
+	inline-size: 100%;
+	min-inline-size: 0;
+	max-inline-size: var(--pc-content-width);
+	padding-block: 2.75rem 5rem;
+}
+
+.pc-main:focus {
+	outline: none;
+}
+
+.pc-shell:has(.pc-sidebar:empty) .pc-page:has(.pc-toc:empty),
+[data-pc-layout="wide"] .pc-page {
+	display: block;
+}
+
+.pc-shell:has(.pc-sidebar:empty) .pc-main {
+	margin-inline: auto;
+}
+
+[data-pc-layout="wide"] .pc-main {
+	max-inline-size: 70rem;
+}
+
+@media (max-width: 75rem) {
+	.pc-page {
+		display: block;
+	}
+
+	/* Without a table of contents beside it, the text may use that space. */
+	.pc-main {
+		max-inline-size: max(var(--pc-content-width), 48rem);
+		padding-block-start: 1.75rem;
+	}
+}
+
+@media (max-width: 56rem) {
+	.pc-shell {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.pc-sidebar-slot {
+		order: 1;
+	}
+
+	.pc-main {
+		margin-inline: auto;
+	}
+}
+
+@media (max-width: 40rem) {
+	.pc-main {
+		padding-block: 1.25rem 3.5rem;
+	}
+}

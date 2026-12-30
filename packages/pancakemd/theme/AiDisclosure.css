@@ -1,0 +1,57 @@
+.pc-ai {
+	display: flex;
+}
+
+.pc-ai-label {
+	display: inline-flex;
+	gap: 0.55rem;
+	align-items: center;
+	min-block-size: 1.75rem;
+	color: var(--pc-muted);
+	font-size: var(--pc-text-sm);
+	anchor-name: --pc-ai;
+}
+
+.pc-ai-label:hover {
+	color: var(--pc-text);
+}
+
+.pc-ai-meter {
+	display: flex;
+	gap: 2px;
+	align-items: center;
+}
+
+.pc-ai-meter > span {
+	inline-size: 3px;
+	block-size: 0.7rem;
+	border-radius: 1px;
+	background: var(--pc-border-strong);
+	opacity: 0.45;
+}
+
+.pc-ai-meter > .pc-ai-on {
+	background: var(--pc-text);
+	opacity: 1;
+}
+
+.pc-ai-text {
+	max-inline-size: 20rem;
+	padding: 0.75rem 1rem;
+	border: 1px solid var(--pc-border);
+	border-radius: var(--pc-radius);
+	background: var(--pc-overlay);
+	color: var(--pc-text);
+	font-size: var(--pc-text-sm);
+	box-shadow: var(--pc-shadow-2);
+}
+
+@supports (position-area: block-end) {
+	.pc-ai-text {
+		inset: auto;
+		margin: 0.4rem 0 0;
+		position-anchor: --pc-ai;
+		position-area: block-end span-inline-end;
+		position-try-fallbacks: flip-block, flip-inline;
+	}
+}

@@ -1,0 +1,91 @@
+.pc-search-open {
+	display: flex;
+	flex: none;
+	gap: 0.5rem;
+	align-items: center;
+	min-block-size: 2.25rem;
+	margin-inline-start: auto;
+	padding-inline: 0.7rem 0.4rem;
+	border: 1px solid var(--pc-border);
+	border-radius: var(--pc-radius);
+	background: var(--pc-surface);
+	color: var(--pc-muted);
+	font-size: var(--pc-text-sm);
+	transition:
+		border-color var(--pc-fast) var(--pc-ease),
+		color var(--pc-fast) var(--pc-ease);
+}
+
+.pc-search-open:hover {
+	border-color: var(--pc-border-strong);
+	color: var(--pc-text);
+}
+
+.pc-search-open-label {
+	margin-inline-end: 1.5rem;
+}
+
+.pc-search-shortcut {
+	padding: 0 0.3rem;
+	border: 0;
+	background: none;
+	color: var(--pc-faint);
+	font-family: var(--pc-font);
+	font-size: var(--pc-text-xs);
+	line-height: 1.4;
+}
+
+@media (max-width: 56rem) {
+	.pc-search-open {
+		min-block-size: 2.75rem;
+	}
+
+	.pc-search-shortcut {
+		display: none;
+	}
+
+	.pc-search-open-label {
+		margin-inline-end: 0.3rem;
+	}
+}
+
+/* On the smallest phones the name of the site needs the room more. */
+@media (max-width: 24rem) {
+	.pc-search-open {
+		justify-content: center;
+		min-inline-size: 2.75rem;
+		padding-inline: 0;
+	}
+
+	.pc-search-open-label {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		margin: 0;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+}
+
+/* Without something in front, the browser works this out for every element of every page. */
+.pc-search-preview ::highlight(pc-search-preview),
+:root[data-pc-search-arrival] ::highlight(pc-search-arrival) {
+	background-color: color-mix(in oklab, var(--pc-accent) 24%, transparent);
+	color: inherit;
+}
+
+:root[data-pc-search-arrival="fading"] ::highlight(pc-search-arrival) {
+	background-color: color-mix(in oklab, var(--pc-accent) 9%, transparent);
+}
+
+.pc-keys-mac {
+	display: none;
+}
+
+[data-pc-os="mac"] .pc-keys-mac {
+	display: inline;
+}
+
+[data-pc-os="mac"] .pc-keys-other {
+	display: none;
+}

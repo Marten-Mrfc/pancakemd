@@ -1,0 +1,74 @@
+{
+	"name": "nginx",
+	"scopeName": "source.nginx",
+	"patterns": [{ "include": "#comment" }, { "include": "#lua" }, { "include": "#block" }, { "include": "#directive" }],
+	"repository": {
+		"comment": { "match": "#.*$", "name": "comment.line.number-sign.nginx" },
+		"lua": {
+			"begin": "(\\w+_by_lua_block)\\s*(\\{)",
+			"beginCaptures": { "1": { "name": "keyword.other.directive.nginx" }, "2": { "name": "punctuation.section.block.nginx" } },
+			"end": "\\}",
+			"endCaptures": { "0": { "name": "punctuation.section.block.nginx" } },
+			"contentName": "meta.embedded.block.lua",
+			"patterns": [{ "include": "#lua-braces" }, { "include": "source.lua" }]
+		},
+		"lua-braces": {
+			"begin": "\\{",
+			"beginCaptures": { "0": { "name": "punctuation.section.table.lua" } },
+			"end": "\\}",
+			"endCaptures": { "0": { "name": "punctuation.section.table.lua" } },
+			"patterns": [{ "include": "#lua-braces" }, { "include": "source.lua" }]
+		},
+		"block": {
+			"begin": "\\{",
+			"beginCaptures": { "0": { "name": "punctuation.section.block.nginx" } },
+			"end": "\\}",
+			"endCaptures": { "0": { "name": "punctuation.section.block.nginx" } },
+			"patterns": [{ "include": "$self" }]
+		},
+		"directive": {
+			"begin": "(?:\\b(events|geo|http|if|limit_except|location|mail|map|match|server|split_clients|stream|types|upstream)\\b|([A-Za-z_][\\w.-]*)|(\"[^\"]*\"|'[^']*'|[^\\s;{}#]+))",
+			"beginCaptures": {
+				"1": { "name": "storage.type.context.nginx" },
+				"2": { "name": "keyword.other.directive.nginx" },
+				"3": { "name": "string.unquoted.nginx" }
+			},
+			"end": "(;)|(?=[{}])",
+			"endCaptures": { "1": { "name": "punctuation.terminator.nginx" } },
+			"patterns": [
+				{ "include": "#comment" },
+				{ "include": "#text" },
+				{ "include": "#variable" },
+				{
+					"match": "(?<=\\s)(!?=)\\s+([^\\s;{}()\"'$]*)",
+					"captures": { "1": { "name": "keyword.operator.match.nginx" }, "2": { "name": "string.unquoted.nginx" } }
+				},
+				{
+					"match": "(?<=\\s)(!?~\\*?|\\^~)\\s+((?:\\\\.|\\$(?![A-Za-z{])|[^\\s;{}\"'$\\\\]|\\{[0-9,]+\\})*)",
+					"captures": { "1": { "name": "keyword.operator.match.nginx" }, "2": { "name": "string.regexp.nginx" } }
+				},
+				{ "match": "(?<=\\s)(on|off|default|any|none|last|break|redirect|permanent|always)(?=[\\s;])", "name": "constant.language.nginx" },
+				{ "match": "(?<=[\\s=])\\d+(?:\\.\\d+)?(?:ms|[kKmMgGsdhwy])?(?=[\\s;])", "name": "constant.numeric.nginx" },
+				{ "match": "\\b(?:https?|wss?|fastcgi|unix|grpcs?):[^\\s;$]*", "name": "string.unquoted.url.nginx" },
+				{ "match": "(\\w+)(=)", "captures": { "1": { "name": "variable.parameter.nginx" }, "2": { "name": "keyword.operator.assignment.nginx" } } }
+			]
+		},
+		"text": {
+			"patterns": [
+				{
+					"begin": "\"",
+					"end": "\"",
+					"name": "string.quoted.double.nginx",
+					"patterns": [{ "match": "\\\\.", "name": "constant.character.escape.nginx" }, { "include": "#variable" }]
+				},
+				{
+					"begin": "'",
+					"end": "'",
+					"name": "string.quoted.single.nginx",
+					"patterns": [{ "match": "\\\\.", "name": "constant.character.escape.nginx" }, { "include": "#variable" }]
+				}
+			]
+		},
+		"variable": { "match": "\\$(?:\\w+|\\{\\w+\\})", "name": "variable.other.nginx" }
+	}
+}

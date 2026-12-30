@@ -1,0 +1,40 @@
+.pc-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1.5rem;
+	align-items: center;
+	margin-block-start: 2.75rem;
+	color: var(--pc-muted);
+	font-size: var(--pc-text-sm);
+}
+
+.pc-meta a {
+	display: inline-flex;
+	gap: 0.45rem;
+	align-items: center;
+	padding-block: 0.35rem;
+	color: inherit;
+	text-decoration-color: transparent;
+}
+
+.pc-meta a:hover {
+	color: var(--pc-text);
+	text-decoration-color: currentColor;
+}
+
+.pc-updated {
+	margin: 0;
+	margin-inline-start: auto;
+}
+
+.pc-contributors {
+	flex-basis: 100%;
+	margin: 0;
+}
+
+@media (max-width: 36rem) {
+	.pc-updated {
+		flex-basis: 100%;
+		margin-inline-start: 0;
+	}
+}

@@ -1,0 +1,17 @@
+name: Something is wrong
+description: A page looks or works differently from what you wrote
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: The smallest page that shows it
+      render: markdown
+  - type: textarea
+    attributes:
+      label: Output of `npx pancakemd doctor`
+      render: text

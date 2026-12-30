@@ -1,0 +1,105 @@
+/*
+ * The page has nothing beside it, so it stands in the middle, with the number as its picture. It fills the window: the
+ * script adds pages below the text, and the footer would move where readers see it.
+ */
+.pc-main:has(.pc-not-found) {
+	min-block-size: 100vh;
+	max-inline-size: 36rem;
+	margin-inline: auto;
+	text-align: center;
+}
+
+.pc-page:has(.pc-not-found) {
+	display: block;
+}
+
+.pc-page-head:has(+ .pc-content > .pc-not-found) {
+	display: block;
+	margin-block-end: 0.75rem;
+}
+
+.pc-page-head:has(+ .pc-content > .pc-not-found)::before {
+	content: "404" / "";
+	display: block;
+	margin-block-end: 1.25rem;
+	color: var(--pc-accent-text);
+	font-family: var(--pc-font-heading);
+	font-size: clamp(6rem, 26vw, 11rem);
+	font-weight: 800;
+	font-variant-numeric: tabular-nums;
+	line-height: 0.85;
+	letter-spacing: -0.03em;
+}
+
+.pc-not-found-text {
+	margin-block: 0;
+	color: var(--pc-muted);
+	font-size: var(--pc-text-lg);
+	text-wrap: balance;
+}
+
+.pc-not-found .pc-search-field {
+	max-inline-size: none;
+	margin-block: 2rem 0;
+}
+
+.pc-not-found-close {
+	margin-block-start: 2.5rem;
+	text-align: start;
+}
+
+.pc-not-found-close[hidden] {
+	display: none;
+}
+
+.pc-content .pc-not-found-close h2 {
+	margin: 0 0 0.75rem;
+	padding: 0;
+	border: 0;
+	font-size: var(--pc-text-md);
+}
+
+.pc-content .pc-not-found-close ul {
+	display: grid;
+	gap: 0.5rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pc-content .pc-not-found-close li {
+	margin: 0;
+}
+
+.pc-content .pc-not-found-close a {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.15rem 1rem;
+	align-items: baseline;
+	justify-content: space-between;
+	padding: 0.8rem 1rem;
+	border: 1px solid var(--pc-border);
+	border-radius: var(--pc-radius-l);
+	background: var(--pc-raised);
+	text-decoration: none;
+	transition: border-color var(--pc-fast) var(--pc-ease);
+}
+
+.pc-content .pc-not-found-close a:hover {
+	border-color: var(--pc-accent);
+}
+
+.pc-not-found-close strong {
+	color: var(--pc-strong);
+}
+
+.pc-not-found-close span {
+	color: var(--pc-muted);
+	font-family: var(--pc-font-mono);
+	font-size: var(--pc-text-sm);
+	overflow-wrap: anywhere;
+}
+
+.pc-not-found-home {
+	margin-block: 1.25rem 0;
+}

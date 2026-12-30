@@ -1,0 +1,30 @@
+/* Like a printed manual: ink on white, serif headings, square corners, lines in place of shadows. */
+:root {
+	--pc-accent: light-dark(#a8321c, #ff9a82);
+
+	--pc-bg: light-dark(#fff, #0e0e10);
+	--pc-surface: light-dark(#f6f6f6, #17171a);
+	--pc-raised: var(--pc-bg);
+	--pc-overlay: var(--pc-bg);
+	--pc-inset: light-dark(#f2f2f2, #08080a);
+	--pc-strong: light-dark(#000, #fff);
+	--pc-text: light-dark(#111, #ededed);
+	--pc-border: light-dark(#cfcfcf, #3a3a40);
+	--pc-border-strong: light-dark(#767676, #8a8a92);
+
+	--pc-font-heading: "Iowan Old Style", "Palatino Linotype", Palatino, "URW Palladio L", P052, "Book Antiqua", Georgia, serif;
+	--pc-heading-weight: 600;
+	--pc-text-xl: 1.4rem;
+	--pc-text-2xl: 1.85rem;
+	--pc-text-3xl: 2.6rem;
+	--pc-leading: 1.6;
+
+	--pc-radius-s: 0px;
+	--pc-radius: 0px;
+	--pc-radius-l: 0px;
+	--pc-shadow-1: none;
+	--pc-shadow-2: 0 0 0 1px var(--pc-border-strong);
+	--pc-shadow-3: 0 0 0 1px var(--pc-text);
+
+	--pc-content-width: 41rem;
+}

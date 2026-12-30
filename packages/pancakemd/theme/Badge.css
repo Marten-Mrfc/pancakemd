@@ -1,0 +1,41 @@
+.pc-badge {
+	display: inline-block;
+	padding: 0.1em 0.45em;
+	border-radius: var(--pc-radius-s);
+	background: color-mix(in oklab, var(--pc-text) 7%, transparent);
+	color: var(--pc-text);
+	font-size: 0.75em;
+	font-weight: 600;
+	line-height: 1.5;
+	vertical-align: 0.1em;
+	white-space: nowrap;
+}
+
+/* In a sentence a long one breaks off like the words around it, instead of making a small screen wider. */
+.pc-badge:is(.pc-content :is(p, li) > *) {
+	white-space: normal;
+}
+
+.pc-badge[data-pc-tone] {
+	background: var(--tone-soft);
+	color: var(--tone-text);
+}
+
+.pc-badge .pc-icon {
+	margin-inline-end: 0.3em;
+}
+
+/* In a list of links, and where many stand together such as GET and POST, only the colour is left. */
+.pc-sidebar .pc-badge,
+.pc-badge[data-plain] {
+	padding: 0;
+	background: none;
+}
+
+.pc-badge[data-plain] {
+	font-family: var(--pc-font-mono);
+}
+
+.pc-content .pc-badge[data-plain] {
+	font-size: 0.875em;
+}

@@ -1,0 +1,37 @@
+.team {
+	display: grid;
+	gap: var(--pc-space-8) var(--pc-space-6);
+	grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+	list-style: none;
+	padding: 0;
+}
+
+.team li {
+	border-block-start: 2px solid var(--pc-accent);
+	margin: 0;
+	padding-block-start: var(--pc-space-3);
+}
+
+.team p {
+	margin: 0;
+}
+
+.team-name {
+	color: var(--pc-strong);
+	font-weight: 700;
+}
+
+.team-role {
+	color: var(--pc-muted);
+}
+
+.team-days {
+	display: flex;
+	font-size: var(--pc-text-sm);
+	gap: var(--pc-space-2);
+	padding-block-start: var(--pc-space-2);
+}
+
+.team-days s {
+	color: var(--pc-faint);
+}

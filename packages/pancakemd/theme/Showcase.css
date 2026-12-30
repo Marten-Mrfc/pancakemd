@@ -1,0 +1,114 @@
+.pc-showcase {
+	margin-block: 2.5rem;
+	container-type: inline-size;
+}
+
+.pc-showcase-parts {
+	display: grid;
+	gap: 2.5rem;
+}
+
+.pc-showcase-part {
+	display: grid;
+	gap: 1.25rem;
+}
+
+.pc-showcase-text > :first-child {
+	margin-block-start: 0;
+}
+
+.pc-showcase-text > :last-child {
+	margin-block-end: 0;
+}
+
+.pc-showcase-visual > * {
+	margin: 0;
+}
+
+.pc-showcase-visual :is(img, video) {
+	display: block;
+	max-inline-size: 100%;
+	block-size: auto;
+	border-radius: var(--pc-radius);
+}
+
+@container (min-width: 44rem) {
+	.pc-showcase-part {
+		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+		gap: 3rem;
+		align-items: center;
+	}
+}
+
+/* On a wide screen all visuals share one place and only the chosen one shows. Choosing takes a script. */
+@media screen and (scripting: enabled) {
+	@container (min-width: 44rem) {
+		.pc-showcase-parts {
+			grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+			gap: 0 3rem;
+			align-items: start;
+		}
+
+		.pc-showcase-parts .pc-showcase-part {
+			display: contents;
+		}
+
+		.pc-showcase-parts .pc-showcase-text {
+			grid-column: 1;
+			padding-block: 1rem 1.5rem;
+			border-block-start: 1px solid var(--pc-border);
+			transition: border-color var(--pc-normal) var(--pc-ease);
+		}
+
+		.pc-showcase-parts .pc-showcase-text > * {
+			transition: color var(--pc-normal) var(--pc-ease);
+		}
+
+		.pc-showcase-parts .pc-showcase-part:not([data-active]) .pc-showcase-text > * {
+			color: var(--pc-muted);
+		}
+
+		.pc-showcase-parts [data-active] .pc-showcase-text {
+			border-color: var(--pc-text);
+		}
+
+		.pc-showcase[data-pc-showcase="pick"] .pc-showcase-text {
+			cursor: pointer;
+		}
+
+		.pc-showcase-parts .pc-anchor::after {
+			content: none;
+		}
+
+		.pc-showcase-parts .pc-showcase-visual {
+			position: sticky;
+			inset-block-start: calc(var(--pc-header-height) + 2rem);
+			grid-row: 1 / span var(--parts);
+			grid-column: 2;
+			visibility: hidden;
+			opacity: 0;
+			transform: translateY(0.75rem);
+			transition:
+				opacity var(--pc-normal) var(--pc-ease),
+				transform var(--pc-slow) var(--pc-ease),
+				visibility var(--pc-normal);
+		}
+
+		.pc-showcase-parts [data-active] .pc-showcase-visual {
+			visibility: visible;
+			opacity: 1;
+			transform: none;
+		}
+
+		.pc-showcase[data-pc-showcase="scroll"] .pc-showcase-text {
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			min-block-size: 60vh;
+		}
+
+		.pc-showcase[data-pc-showcase="scroll"] .pc-showcase-visual {
+			inset-block-start: max(calc(var(--pc-header-height) + 2rem), 22vh);
+		}
+	}
+}

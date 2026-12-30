@@ -1,0 +1,145 @@
+.pc-header {
+	position: sticky;
+	inset-block-start: 0;
+	z-index: 20;
+	/* Grows only when a very long name needs it, so that the name is never cut. */
+	min-block-size: var(--pc-header-height);
+	border-block-end: 1px solid var(--pc-border);
+	background: var(--pc-bg);
+}
+
+/* A slow page can be painted while half of the header has arrived, and its buttons would move when the rest does. */
+.pc-header:not(:has(+ *)) {
+	visibility: hidden;
+}
+
+:root:not([data-pc-switching]) .pc-header {
+	view-transition-name: pc-header;
+}
+
+/* Without a sidebar, the line under the header appears once the page has moved under it. */
+@supports (animation-timeline: scroll()) {
+	.pc-header:not([data-pc-sidebar]) {
+		border-color: transparent;
+		animation: pc-header-line linear both;
+		animation-timeline: scroll(root);
+		animation-range: 0 2rem;
+	}
+
+	@keyframes pc-header-line {
+		to {
+			border-color: var(--pc-border);
+		}
+	}
+}
+
+.pc-header-inner {
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+	min-block-size: calc(var(--pc-header-height) - 1px);
+}
+
+.pc-header-start {
+	display: flex;
+	flex: none;
+	gap: 0.5rem;
+	align-items: center;
+	min-inline-size: 0;
+}
+
+.pc-header-nav {
+	flex: 1;
+	align-self: stretch;
+	min-inline-size: 0;
+	margin-inline-start: 1rem;
+}
+
+/* The brand stands above the sidebar and the sections above the text, on every page. */
+@media (min-width: 75.01rem) {
+	.pc-header-start {
+		inline-size: var(--pc-sidebar-width);
+	}
+
+	.pc-header-nav {
+		margin-inline-start: calc(var(--column-gap) - 1.2rem);
+	}
+}
+
+.pc-site-links {
+	display: flex;
+	gap: 0.25rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pc-header-inner > .pc-site-links > li > a,
+.pc-menu .pc-site-links > li > a {
+	display: grid;
+	place-items: center;
+	min-inline-size: 2.25rem;
+	min-block-size: 2.25rem;
+	padding-inline: 0.5rem;
+	border-radius: var(--pc-radius);
+	color: var(--pc-muted);
+	font-size: var(--pc-text-sm);
+	text-decoration: none;
+	transition:
+		background-color var(--pc-fast) var(--pc-ease),
+		color var(--pc-fast) var(--pc-ease);
+}
+
+.pc-header-inner > .pc-site-links > li > a:hover {
+	background: var(--pc-surface);
+	color: var(--pc-text);
+}
+
+.pc-site-links .pc-icon {
+	font-size: 1.15rem;
+}
+
+.pc-site-links .pc-switch-open {
+	padding-inline: 0.5rem 0.35rem;
+	font-weight: inherit;
+}
+
+.pc-site-links .pc-switch-list a > .pc-icon {
+	color: var(--pc-muted);
+	font-size: 1rem;
+}
+
+.pc-site-links a > .pc-icon:last-child:not(:first-child) {
+	margin-inline-start: auto;
+	font-size: 0.85em;
+}
+
+@media (max-width: 56rem) {
+	.pc-header-start {
+		flex: 0 1 auto;
+	}
+
+	.pc-header-inner > .pc-site-links,
+	:root[data-pc-js] .pc-header-nav > * {
+		display: none;
+	}
+
+	/* Scrolling down gives the text the whole screen, and scrolling up brings the header back. */
+	.pc-header {
+		transition: translate var(--pc-normal) var(--pc-ease);
+	}
+
+	@container pc-root scroll-state(scrolled: block-end) {
+		.pc-header:not(:focus-within) {
+			translate: 0 -100%;
+		}
+	}
+}
+
+/* On the narrowest screens the name of the site needs the room between the buttons. */
+@media (max-width: 20rem) {
+	.pc-header-inner,
+	.pc-header-start {
+		gap: 0.25rem;
+	}
+}

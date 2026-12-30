@@ -1,0 +1,74 @@
+.pc-choose {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem 0.75rem;
+	align-items: center;
+	margin: 1.25rem 0;
+	padding: 0;
+	border: 0;
+}
+
+.pc-choose legend {
+	float: inline-start;
+	padding: 0;
+	font-weight: 600;
+}
+
+/* One switch with a place for every answer. */
+.pc-choose-options {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 2px;
+	padding: 2px;
+	border-radius: calc(var(--pc-radius) + 2px);
+	background: color-mix(in oklab, var(--pc-text) 8%, transparent);
+}
+
+.pc-choose label {
+	position: relative;
+	padding: 0.25rem 0.8rem;
+	border: 1px solid transparent;
+	border-radius: var(--pc-radius);
+	color: var(--pc-text);
+	font-size: 0.925em;
+	font-weight: 550;
+	cursor: pointer;
+	transition:
+		background-color var(--pc-fast),
+		color var(--pc-fast);
+}
+
+.pc-choose label:hover {
+	background: color-mix(in oklab, var(--pc-text) 7%, transparent);
+}
+
+.pc-choose label:has(:checked) {
+	border-color: var(--pc-accent-text);
+	background: var(--pc-bg);
+	color: var(--pc-accent-text);
+}
+
+.pc-choose input {
+	position: absolute;
+	inset: 0;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.pc-choose label:has(:focus-visible) {
+	outline: 2px solid var(--pc-focus);
+	outline-offset: 1px;
+}
+
+@media (forced-colors: active) {
+	.pc-choose label:has(:checked) {
+		border-color: Highlight;
+	}
+}
+
+@media print, (scripting: none) {
+	.pc-choose {
+		display: none;
+	}
+}

@@ -1,0 +1,15 @@
+target/
+node_modules/
+dist/
+bench/.site/
+*.node
+packages/pancakemd/compiled/
+npm/
+artifacts/
+tests/.tmp/
+tests/.shots/
+tests/.results/
+bench/.compare/
+bench/.installed/
+bench/.compare-tools/
+.wrangler/

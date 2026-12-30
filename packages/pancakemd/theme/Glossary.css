@@ -1,0 +1,167 @@
+.pc-glossary-tools {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--pc-space-3) var(--pc-space-4);
+	margin-block: var(--pc-space-6) var(--pc-space-2);
+}
+
+.pc-glossary-filter {
+	display: none;
+	align-items: center;
+	flex: 1 1 14rem;
+	gap: var(--pc-space-2);
+	min-width: 0;
+	padding-inline: var(--pc-space-3);
+	border: 1px solid var(--pc-border-strong);
+	border-radius: var(--pc-radius);
+	background: var(--pc-raised);
+	color: var(--pc-muted);
+}
+
+@media (scripting: enabled) {
+	.pc-glossary-filter {
+		display: flex;
+	}
+}
+
+.pc-glossary-filter:focus-within {
+	border-color: var(--pc-focus);
+	box-shadow: 0 0 0 1px var(--pc-focus);
+}
+
+.pc-glossary-filter > input {
+	flex: 1;
+	min-width: 0;
+	height: 2.4rem;
+	padding: 0;
+	border: 0;
+	outline: 0;
+	background: none;
+	color: var(--pc-text);
+}
+
+.pc-glossary-letters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--pc-space-1);
+}
+
+.pc-glossary-letters > a {
+	min-width: 1.75rem;
+	padding: 0 var(--pc-space-1);
+	border-radius: var(--pc-radius-s);
+	font-weight: 600;
+	text-align: center;
+	text-decoration: none;
+}
+
+.pc-glossary-letters > a:hover {
+	text-decoration: underline;
+}
+
+.pc-glossary-letters > a[data-empty] {
+	color: var(--pc-faint);
+	pointer-events: none;
+}
+
+.pc-glossary-count {
+	min-height: 1.5rem;
+	margin: 0;
+	color: var(--pc-muted);
+	font-size: var(--pc-text-sm);
+}
+
+.pc-glossary-group {
+	display: grid;
+	grid-template-columns: 2.5rem minmax(0, 1fr);
+	border-block-start: 1px solid var(--pc-border);
+	padding-block: var(--pc-space-4);
+	scroll-margin-block-start: calc(var(--pc-header-height) + var(--pc-space-4));
+}
+
+.pc-glossary-group[hidden] {
+	display: none;
+}
+
+.pc-glossary-letter {
+	margin: 0;
+	color: var(--pc-strong);
+	font-size: var(--pc-text-xl);
+	font-weight: 650;
+	line-height: 1.3;
+}
+
+.pc-glossary-group > dl {
+	display: grid;
+	gap: var(--pc-space-4);
+	margin: 0;
+}
+
+.pc-glossary-entry {
+	position: relative;
+	scroll-margin-block-start: calc(var(--pc-header-height) + var(--pc-space-4));
+}
+
+/* The term that a reader came for, from a card in the text or from the search. */
+.pc-glossary-entry:target::before {
+	position: absolute;
+	inset-block: 0;
+	inset-inline-start: calc(-1 * var(--pc-space-3));
+	width: 2px;
+	background: var(--pc-accent);
+	content: "";
+}
+
+.pc-glossary-entry > dt {
+	color: var(--pc-strong);
+	font-weight: 650;
+}
+
+.pc-glossary-entry > dt > a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.pc-glossary-entry > dt > a:hover {
+	text-decoration: underline;
+}
+
+.pc-glossary-aliases {
+	margin-inline-start: var(--pc-space-2);
+	color: var(--pc-muted);
+	font-size: var(--pc-text-sm);
+	font-weight: 400;
+}
+
+.pc-glossary-entry > dd {
+	margin: 0;
+}
+
+.pc-glossary-uses {
+	margin: var(--pc-space-1) 0 0;
+	color: var(--pc-muted);
+	font-size: var(--pc-text-sm);
+}
+
+.pc-glossary-uses > a {
+	color: inherit;
+}
+
+@media (width < 30rem) {
+	.pc-glossary-group {
+		grid-template-columns: minmax(0, 1fr);
+		row-gap: var(--pc-space-2);
+	}
+
+	.pc-glossary-letter {
+		color: var(--pc-muted);
+		font-size: var(--pc-text-sm);
+	}
+}
+
+@media print {
+	.pc-glossary-tools {
+		display: none;
+	}
+}

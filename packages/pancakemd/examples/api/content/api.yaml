@@ -1,0 +1,197 @@
+openapi: 3.1.0
+info:
+  title: Parcelroute
+  version: "1.4"
+  description: |
+    Book couriers and follow parcels. All times are in UTC.
+
+    New here? [Your first shipment](../first-shipment.md) takes five minutes.
+  contact:
+    name: Help for developers
+    email: api@parcelroute.example
+servers:
+  - url: https://test.parcelroute.example/v1
+    description: Test
+  - url: https://api.parcelroute.example/v1
+    description: Live
+security:
+  - key: []
+tags:
+  - name: Shipments
+    description: A parcel from the moment you book it until it arrives.
+  - name: Rates
+    description: What a parcel costs, before you book it.
+paths:
+  /shipments:
+    get:
+      tags: [Shipments]
+      operationId: listShipments
+      summary: List shipments
+      description: Your shipments of the last 90 days.
+      parameters:
+        - name: status
+          in: query
+          description: Only shipments with this status.
+          schema: { $ref: "#/components/schemas/Status" }
+        - name: limit
+          in: query
+          description: Shipments in one answer.
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+        - name: before
+          in: query
+          description: The id of the last shipment that you have, to get the ones after it.
+          schema: { type: string }
+        - name: state
+          in: query
+          deprecated: true
+          description: The old name of `status`. Works until 1 July 2027.
+          schema: { $ref: "#/components/schemas/Status" }
+      responses:
+        "200":
+          description: Newest first.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Shipment" }
+    post:
+      tags: [Shipments]
+      operationId: createShipment
+      summary: Create a shipment
+      description: Books a courier. In test mode nobody comes.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          description: A text of your own. A second request with the same key gives the first shipment again.
+          schema: { type: string, examples: [order-1042] }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewShipment" }
+      responses:
+        "201":
+          description: The courier is booked.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Shipment" }
+        "400": { $ref: "#/components/responses/Error" }
+  /shipments/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, examples: [shp_8K2m] }
+    get:
+      tags: [Shipments]
+      operationId: getShipment
+      summary: Get a shipment
+      responses:
+        "200":
+          description: The shipment.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Shipment" }
+        "404": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [Shipments]
+      operationId: cancelShipment
+      summary: Cancel a shipment
+      description: Possible until the courier has the parcel.
+      responses:
+        "204":
+          description: Cancelled.
+        "409": { $ref: "#/components/responses/Error" }
+  /rates:
+    post:
+      tags: [Rates]
+      operationId: compareRates
+      summary: Compare rates
+      description: Prices of all couriers that can bring this parcel, the cheapest first. A price holds for one hour.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewShipment" }
+      responses:
+        "200":
+          description: One rate per courier.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Rate" }
+              example:
+                - { courier: fietskoerier, price: 640, currency: EUR, hours: 4 }
+                - { courier: nightvan, price: 895, currency: EUR, hours: 14 }
+        "400": { $ref: "#/components/responses/Error" }
+webhooks:
+  delivered:
+    post:
+      summary: A parcel was delivered
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Shipment" }
+      responses:
+        "200":
+          description: Answer within ten seconds, or the call is sent again.
+components:
+  securitySchemes:
+    key:
+      type: http
+      scheme: bearer
+      description: A key from Settings → API keys.
+  responses:
+    Error:
+      description: Something is wrong with the request.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [code, message]
+            properties:
+              code: { type: string, examples: [address_not_found] }
+              message: { type: string, examples: [No courier delivers to this postcode.] }
+  schemas:
+    Status:
+      type: string
+      enum: [booked, collected, waiting, delivered, returned, cancelled]
+    Address:
+      type: object
+      required: [name, street, postcode, city]
+      properties:
+        name: { type: string, examples: [Ada Jansen] }
+        street: { type: string, examples: [Oosterdokskade 143] }
+        postcode: { type: string, examples: [1011 DL] }
+        city: { type: string, examples: [Amsterdam] }
+    NewShipment:
+      type: object
+      required: [from, to, weight]
+      properties:
+        from: { $ref: "#/components/schemas/Address" }
+        to:
+          $ref: "#/components/schemas/Address"
+          examples:
+            - { name: Noor de Vries, street: IJpromenade 1, postcode: 1031 KT, city: Amsterdam }
+        courier: { type: string, description: From a rate. Without it we take the cheapest., examples: [fietskoerier] }
+        weight: { type: integer, description: In grams., minimum: 1, maximum: 30000, examples: [1200] }
+        note: { type: string, description: Read by the courier., examples: [Ring twice] }
+    Rate:
+      type: object
+      required: [courier, price, currency, hours]
+      properties:
+        courier: { type: string, description: Name to send along when you book. }
+        price: { type: integer, description: In cents. }
+        currency: { type: string, description: ISO 4217 code. }
+        hours: { type: integer, description: Longest time from booking to delivery. }
+    Shipment:
+      allOf:
+        - $ref: "#/components/schemas/NewShipment"
+        - type: object
+          required: [id, status]
+          properties:
+            id: { type: string, examples: [shp_8K2m] }
+            status: { $ref: "#/components/schemas/Status" }
+            track: { type: string, format: uri, description: Page for the receiver to follow the parcel. }
+            collectedAt: { type: string, format: date-time }

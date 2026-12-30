@@ -1,0 +1,75 @@
+#!/usr/bin/env bun
+/**
+ * Runs commands and keeps what they print, with its colours, for the pages of the documentation that show it.
+ * Needed when the output of a command changes: `bun tests/terminal-output.ts`
+ */
+import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+
+const ROOT = join(import.meta.dir, "..");
+const PACKAGE = join(ROOT, "packages/pancakemd");
+const OUT = join(ROOT, "docs/content/_terminal");
+const CLI = join(PACKAGE, "src/cli.ts");
+
+/** A small site with one mistake of each kind that the documentation tells about. */
+const LANTERN = {
+	"package.json": '{ "name": "lantern" }\n',
+	"content/index.md": "---\ntitle: Lantern\ndescripton: Light that follows your day.\n---\n\nStart with [the install page](./guide/instal.md).\n",
+	"content/guide/install.md": "# Install\n\n:::tpi\nOne command is enough.\n:::\n\nRead [what it needs](./schedules.md#requirements) first.\n",
+	"content/guide/schedules.md": "# Schedules\n\n#### At sunset\n\nLamps go on when it gets dark.\n",
+};
+
+const work = mkdtempSync(join(tmpdir(), "terminal-"));
+const lantern = join(work, "lantern");
+for (const [path, text] of Object.entries(LANTERN)) {
+	mkdirSync(dirname(join(lantern, path)), { recursive: true });
+	writeFileSync(join(lantern, path), text);
+}
+const library = join(work, "kettle-docs");
+cpSync(join(PACKAGE, "examples/library"), library, { recursive: true });
+mkdirSync(join(library, "node_modules"));
+symlinkSync(PACKAGE, join(library, "node_modules/pancakemd"), "junction");
+
+const { CI: _ci, GITHUB_ACTIONS: _actions, NO_COLOR: _color, ...own } = process.env;
+const env = { ...own, FORCE_COLOR: "1", FORCE_HYPERLINK: "0", TERM: "xterm-256color" };
+
+/** Without the pancake at the top, which takes three lines and says nothing new, and without the folder of this run. */
+function save(name: string, text: string): void {
+	const lines = text.replaceAll("\r", "").replaceAll(`${work}/`, "").split("\n");
+	const start = lines.findIndex((line) => line.includes("PancakeMD"));
+	const body = lines.slice(start + 2).join("\n").replace(/^\s*\n/, "").trimEnd();
+	writeFileSync(join(OUT, `${name}.ansi`), `${body}\n`);
+	console.log(`${body}\n`);
+}
+
+function run(name: string, cwd: string, ...args: string[]): void {
+	const { stdout } = Bun.spawnSync(["sh", "-c", 'exec "$@" 2>&1', "sh", process.execPath, CLI, ...args], { cwd, env: { ...env, COLUMNS: "84" } });
+	save(name, stdout.toString());
+}
+
+/** `dev` shows its keys only in a real terminal. */
+async function runDev(cwd: string): Promise<void> {
+	let screen = "";
+	const decoder = new TextDecoder();
+	const dev = Bun.spawn([process.execPath, CLI, "dev"], {
+		cwd,
+		env,
+		terminal: { cols: 84, rows: 40, data: (_terminal, data) => void (screen += decoder.decode(data, { stream: true })) },
+	});
+	for (let i = 0; i < 200 && !screen.includes("quit"); i++) {
+		await Bun.sleep(25);
+	}
+	const shown = screen;
+	dev.terminal?.write("q");
+	await dev.exited;
+	save("dev", shown.replace(/\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b\[\?\d+[hl]/g, ""));
+}
+
+mkdirSync(OUT, { recursive: true });
+run("check", lantern, "check");
+run("fix", lantern, "check", "--fix");
+run("build", library, "build");
+run("sizes", library, "build", "--sizes");
+await runDev(library);
+rmSync(work, { recursive: true, force: true });

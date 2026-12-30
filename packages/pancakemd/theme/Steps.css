@@ -1,0 +1,164 @@
+.pc-steps {
+	--marker: 1.25rem;
+	--gap: 0.75rem;
+	--between: 1rem;
+
+	position: relative;
+	margin-block: 1.5rem;
+	counter-reset: pc-step var(--pc-steps-start, 0);
+}
+
+.pc-steps > ol {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pc-steps > ol > li {
+	position: relative;
+	margin: 0;
+	padding-block: 0.1rem var(--between);
+	padding-inline-start: calc(var(--marker) + var(--gap));
+	overflow-wrap: anywhere;
+}
+
+.pc-steps > ol > li:last-child {
+	padding-block-end: 0;
+}
+
+.pc-steps > ol > li > :first-child {
+	margin-block-start: 0;
+}
+
+.pc-steps > ol > li > :last-child {
+	margin-block-end: 0;
+}
+
+.pc-steps > ol > li::before,
+.pc-steps:not(:has(> ol)) > :is(h2, h3, h4)::before {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-start: 0;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+
+.pc-steps > ol > li::before {
+	inset-block-start: 0.1rem;
+	content: counter(list-item);
+}
+
+.pc-steps:not(:has(> ol)) {
+	padding-inline-start: calc(var(--marker) + var(--gap));
+}
+
+.pc-steps:not(:has(> ol)) > :is(h2, h3, h4) {
+	position: relative;
+	margin-block: 2rem 0.5rem;
+	counter-increment: pc-step;
+}
+
+.pc-steps:not(:has(> ol)) > :is(h2, h3, h4):first-child {
+	margin-block-start: 0;
+}
+
+.pc-steps:not(:has(> ol)) > :is(h2, h3, h4)::before {
+	inset-inline-start: calc(-1 * (var(--marker) + var(--gap)));
+	content: counter(pc-step);
+}
+
+/* Only steps that can be ticked look like something to click. */
+.pc-steps[data-pc-steps] {
+	--marker: 1.75rem;
+	--gap: 1rem;
+	--between: 1.5rem;
+}
+
+.pc-steps > ol > li:has(> .pc-step-check)::before {
+	content: none;
+}
+
+.pc-step-check {
+	position: absolute;
+	z-index: 1;
+	inset-block-start: 0;
+	inset-inline-start: 0;
+	display: grid;
+	place-items: center;
+	width: var(--marker);
+	height: var(--marker);
+	padding: 0;
+	border: 1px solid var(--pc-border-strong);
+	border-radius: 50%;
+	background: var(--pc-bg);
+	color: var(--pc-text);
+	font-size: 0.8125rem;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	line-height: 1;
+	cursor: pointer;
+	transition:
+		background-color var(--pc-fast),
+		border-color var(--pc-fast),
+		color var(--pc-fast);
+}
+
+.pc-step-check:hover {
+	border-color: var(--pc-text);
+}
+
+.pc-step-check:focus-visible {
+	outline: 2px solid var(--pc-focus);
+	outline-offset: 2px;
+}
+
+.pc-step-check svg {
+	width: 1rem;
+	height: 1rem;
+	fill: none;
+	stroke: currentColor;
+	stroke-dasharray: 24;
+	stroke-dashoffset: 24;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 2.5;
+}
+
+.pc-step-check > * {
+	grid-area: 1 / 1;
+}
+
+.pc-step-check[aria-pressed="true"] {
+	border-color: var(--pc-accent-solid);
+	background: var(--pc-accent-solid);
+	color: var(--pc-on-accent);
+}
+
+.pc-step-check[aria-pressed="true"] span {
+	opacity: 0;
+}
+
+.pc-step-check[aria-pressed="true"] svg {
+	stroke-dashoffset: 0;
+	transition: stroke-dashoffset var(--pc-normal) var(--pc-ease-out);
+}
+
+.pc-steps[data-pc-steps] > ol > li:not(:last-child)::after {
+	position: absolute;
+	inset-block: calc(var(--marker) + 0.35rem) 0.25rem;
+	inset-inline-start: calc(var(--marker) / 2);
+	width: 1px;
+	background: linear-gradient(var(--pc-accent-text) 0 0) 0 0 / 100% 0 no-repeat var(--pc-border);
+	content: "";
+	transition: background-size var(--pc-slow) var(--pc-ease);
+}
+
+.pc-steps[data-pc-steps] > ol > li[data-done]:not(:last-child)::after {
+	background-size: 100% 100%;
+}
+
+@media print {
+	.pc-steps > ol > li {
+		break-inside: avoid;
+	}
+}

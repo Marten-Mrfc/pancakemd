@@ -1,0 +1,22 @@
+---
+title: Video
+description: Short clips and longer videos.
+---
+import { VideoPlayer } from "pancakemd/components";
+
+A clip without sound plays while it is in view and loops.
+
+<VideoPlayer src="../images/dimmer.webm" alt="A lamp getting brighter and darker again" />
+
+## Options
+
+With sound the video waits for the reader, and can have captions and chapters.
+
+<VideoPlayer src="../images/dimmer-sound.webm" alt="A lamp getting brighter and darker, with a soft tone" 
+	captions="../images/dimmer-sound.vtt" chapters={["0:00 First round", "0:03 Second round", "0:09 Last round"]} audio />
+
+An address on YouTube or Vimeo contacts that site only after a click.
+
+<VideoPlayer src="https://www.youtube.com/watch?v=aqz-KE-bpKQ&t=30s" alt="Big Buck Bunny" />
+
+<VideoPlayer src="https://vimeo.com/1084537" alt="The same film with a picture" poster="../images/panel.png" />

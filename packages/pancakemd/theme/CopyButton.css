@@ -1,0 +1,96 @@
+.pc-copy {
+	display: grid;
+	place-items: center;
+	width: 1.875rem;
+	height: 1.875rem;
+	border-radius: var(--pc-radius-s);
+	color: var(--pc-muted);
+	transition:
+		color var(--pc-fast) var(--pc-ease),
+		background-color var(--pc-fast) var(--pc-ease),
+		opacity var(--pc-fast) var(--pc-ease),
+		scale var(--pc-fast) var(--pc-ease);
+}
+
+.pc-copy:hover {
+	color: var(--pc-text);
+	background: color-mix(in oklab, var(--pc-text) 8%, transparent);
+}
+
+.pc-copy:active {
+	scale: 0.92;
+}
+
+/* Drawn here instead of in the page, because a page can have dozens of these buttons. */
+.pc-copy::before,
+.pc-copy::after {
+	content: "";
+	grid-area: 1 / 1;
+	width: 1rem;
+	height: 1rem;
+	background: currentColor;
+	mask: var(--pc-copy-icon) center / contain no-repeat;
+	transition:
+		opacity var(--pc-fast) var(--pc-ease),
+		scale var(--pc-normal) var(--pc-ease-out);
+}
+
+.pc-copy::before {
+	--pc-copy-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='14' height='14' x='8' y='8' rx='2'/%3E%3Cpath d='M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2'/%3E%3C/svg%3E");
+}
+
+.pc-copy::after {
+	--pc-copy-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+	background: var(--pc-success-text);
+	opacity: 0;
+	scale: 0.5;
+}
+
+.pc-copy[data-copied]::before {
+	opacity: 0;
+	scale: 0.5;
+}
+
+.pc-copy[data-copied]::after {
+	opacity: 1;
+	scale: 1;
+}
+
+.pc-copy[data-copy-failed] {
+	color: var(--pc-danger-text);
+}
+
+.pc-wrap::before {
+	--pc-copy-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16M4 12h13a3.5 3.5 0 0 1 0 7h-4M15 16l-3 3 3 3M4 19h4'/%3E%3C/svg%3E");
+}
+
+.pc-wrap[aria-pressed="true"] {
+	color: var(--pc-text);
+}
+
+@media (forced-colors: active) {
+	.pc-copy::before,
+	.pc-copy::after {
+		forced-color-adjust: none;
+		background: ButtonText;
+	}
+}
+
+@media (scripting: none) {
+	.pc-copy {
+		display: none;
+	}
+}
+
+@media (pointer: coarse) {
+	.pc-copy {
+		width: 2.5rem;
+		height: 2.5rem;
+	}
+}
+
+@media print {
+	.pc-copy {
+		display: none;
+	}
+}

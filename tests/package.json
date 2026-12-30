@@ -1,0 +1,16 @@
+{
+	"name": "pancakemd-tests",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"browser": "playwright test --project=chromium",
+		"engines": "playwright test --project=firefox --project=webkit",
+		"shots": "bun shots.ts"
+	},
+	"devDependencies": {
+		"@axe-core/playwright": "^4.14.1",
+		"@playwright/test": "1.63.0",
+		"commonmark-spec": "0.31.2",
+		"pancakemd": "workspace:*"
+	}
+}

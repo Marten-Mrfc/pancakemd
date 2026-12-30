@@ -1,0 +1,30 @@
+{
+	"label": "Hugo 0.172 with Hextra",
+	"pages": "content",
+	"build": [
+		"node_modules/.bin/hugo",
+		"--quiet"
+	],
+	"dev": [
+		"node_modules/.bin/hugo",
+		"server",
+		"--port",
+		"4620",
+		"--baseURL",
+		"http://localhost:4620/"
+	],
+	"out": "public",
+	"caches": [
+		"resources",
+		".hugo_build.lock"
+	],
+	"index": "_index.md",
+	"keeps": true,
+	"slow": true,
+	"makes": "Search, sidebar",
+	"search": {
+		"open": ".hextra-search-trigger",
+		"result": "#hextra-search-dialog a"
+	},
+	"config": "hugo.yaml"
+}

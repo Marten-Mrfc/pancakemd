@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["host"],
+  "properties": {
+    "host": { "type": "string", "format": "hostname", "description": "Address of the hub.", "examples": ["hub.local"] },
+    "port": { "type": "integer", "default": 8080, "minimum": 1, "maximum": 65535 },
+    "retry": {
+      "type": "object",
+      "description": "When a lamp does not answer.",
+      "properties": {
+        "times": { "type": "integer", "default": 3 },
+        "wait": { "type": "string", "pattern": "^[0-9]+(ms|s)$", "default": "200ms", "description": "Pause between two tries." }
+      }
+    }
+  }
+}

@@ -1,0 +1,51 @@
+.pc-cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, max(11.5rem, (100% - (var(--pc-cards) - 1) * var(--pc-space-6)) / var(--pc-cards))), 1fr));
+	gap: var(--pc-space-4);
+	margin-block: 1.5rem;
+}
+
+/* Without columns it is an index on one sheet: names on one side, what they are on the other. A wide page has room for real cards. */
+@container (max-width: 55.99rem) {
+	.pc-cards-list {
+		display: block;
+		overflow: clip;
+		border: 1px solid var(--pc-border);
+		border-radius: var(--pc-radius-l);
+		background: var(--pc-raised);
+	}
+
+	.pc-cards-list > .pc-card {
+		flex-direction: row;
+		align-items: baseline;
+		padding: 0.8rem 1.125rem;
+		border-width: 1px 0 0;
+		border-radius: 0;
+	}
+
+	.pc-cards-list > .pc-card:first-child {
+		border-block-start: 0;
+	}
+
+	.pc-cards-list > .pc-card:has(:focus-visible) {
+		outline-offset: -2px;
+	}
+
+	.pc-cards-list > [data-pc-card]:hover {
+		border-color: var(--pc-border);
+		background: var(--pc-accent-soft);
+	}
+}
+
+@container (34rem <= width < 56rem) {
+	.pc-cards-list .pc-card-text {
+		display: grid;
+		grid-template-columns: minmax(12rem, 36%) minmax(0, 1fr);
+		gap: 0 var(--pc-space-5);
+		align-items: baseline;
+	}
+
+	.pc-cards-list .pc-card-body:only-child {
+		grid-column: 1 / -1;
+	}
+}

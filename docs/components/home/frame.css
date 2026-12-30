@@ -1,0 +1,13 @@
+/* What the home page changes outside itself. It is in the head, because the browser shows the header before it has read the page: the edges would jump. */
+/* Links, buttons and charts take the blue of the poster, so that the page has one. */
+:root { --pc-accent: light-dark(#1746c9, #5b80ff); --poster: #1746c9; }
+.pc-shell[data-pc-layout="home"] { max-inline-size: none; padding-inline: 0; }
+[data-pc-layout="home"] .pc-main { padding-block: 0; }
+.pc-footer { margin-block-start: 0; }
+
+/* A larger screen shows the page a little larger, and a very wide one puts more beside each other: see "Wide screens" in home.css. */
+@property --scale { syntax: "<number>"; inherits: true; initial-value: 1; }
+:root { --wide: 84rem; --scale: clamp(1, 1 + (min(100vw, 185svh) / 96rem - 1) * 0.7, 1.6); }
+@media (min-width: 140rem) { :root { --wide: 150rem; --scale: clamp(1, 1 + (min(100vw / 150rem, 100svh / 56rem) - 1) * 0.7, 1.6); } }
+/* The logo and the footer start where the page starts. */
+.pc-header-inner, .pc-footer-inner { max-inline-size: calc(var(--wide) * var(--scale)); padding-inline: calc(var(--gutter) * var(--scale)); }

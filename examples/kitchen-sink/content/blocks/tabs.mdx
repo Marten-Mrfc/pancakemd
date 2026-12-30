@@ -1,0 +1,128 @@
+---
+title: Tabs
+description: Alternatives for different readers in the same place.
+---
+import { Tabs, Tab } from "pancakemd/components";
+
+<Tabs>
+  <Tab label="npm">Run `npm install lantern`.</Tab>
+  <Tab label="pnpm">Run `pnpm add lantern`.</Tab>
+  <Tab label="Bun">Run `bun add lantern`.</Tab>
+</Tabs>
+
+## Options
+
+### Synced groups
+
+Both groups share a key, so a choice in one applies to the other.
+
+<Tabs syncKey="os">
+  <Tab label="Linux">Unpack the archive in `/opt`.</Tab>
+  <Tab label="macOS">Drag the app to Applications.</Tab>
+  <Tab label="Windows">Run the installer.</Tab>
+</Tabs>
+
+<Tabs syncKey="os">
+  <Tab label="Linux">Start it with `systemctl start lantern`.</Tab>
+  <Tab label="macOS">Open it from Launchpad.</Tab>
+  <Tab label="Windows">Open it from the Start menu.</Tab>
+</Tabs>
+
+The choice is kept for every page with the same key. `?os=macos` in the address picks a tab, and tabs named after an operating system start on the reader's own.
+
+### Icons, and the directive form
+
+The directive works in `.md` files as well.
+
+::::tabs
+:::tab[Cloud]{icon=cloud}
+Nothing to install.
+:::
+:::tab[Own server]{icon=server}
+Needs 200 MB of memory.
+:::
+::::
+
+## Awkward cases
+
+### Nested groups
+
+<Tabs>
+<Tab label="Server">
+
+The server panel has its own tabs.
+
+<Tabs>
+<Tab label="Docker">
+
+```sh
+docker run lantern
+```
+
+</Tab>
+<Tab label="Binary">
+
+```sh
+./lantern
+```
+
+</Tab>
+</Tabs>
+
+</Tab>
+<Tab label="Client">
+
+The client has one way to install.
+
+</Tab>
+</Tabs>
+
+### Quotes and equal labels
+
+<Tabs>
+<Tab label='The "stable" one'>First panel.</Tab>
+<Tab label="Same">Second panel.</Tab>
+<Tab label="Same">Third panel.</Tab>
+</Tabs>
+
+### One tab
+
+<Tabs>
+<Tab label="Only">A group with a single tab.</Tab>
+</Tabs>
+
+### Many tabs
+
+<Tabs>
+<Tab label="January">Month 1.</Tab>
+<Tab label="February">Month 2.</Tab>
+<Tab label="March">Month 3.</Tab>
+<Tab label="April">Month 4.</Tab>
+<Tab label="May">Month 5.</Tab>
+<Tab label="June">Month 6.</Tab>
+<Tab label="July">Month 7.</Tab>
+<Tab label="August">Month 8.</Tab>
+<Tab label="September">Month 9.</Tab>
+<Tab label="October">Month 10.</Tab>
+<Tab label="November">Month 11.</Tab>
+<Tab label="December">Month 12.</Tab>
+</Tabs>
+
+### A heading inside a closed tab
+
+[Jump to the hidden heading](#inside-the-second-tab)
+
+<Tabs>
+<Tab label="First">
+
+Nothing to see here.
+
+</Tab>
+<Tab label="Second">
+
+#### Inside the second tab
+
+The link above opens this tab.
+
+</Tab>
+</Tabs>

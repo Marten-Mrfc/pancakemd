@@ -1,0 +1,26 @@
+Switches the lamps in a building.
+
+Usage: lantern <COMMAND> [OPTIONS]
+       lantern --version
+
+Commands:
+  serve, s   Start the server
+  pair       Pair a new lamp
+  help       Print this message
+
+Options:
+  -p, --port <PORT>      Port to listen on [env: LANTERN_PORT=] [default: 8080]
+      --color[=<WHEN>]   When to use colours [possible values: auto, always,
+                         never]
+  -r, --room string      Only lamps in this room (required)
+  -v, --verbose...       Show more. Repeat it for even more
+
+      --config FILE
+          Read another config file.
+
+          A folder works too:
+
+              lantern serve --config /etc/lantern
+
+Examples:
+  -p 80   This line is not an option

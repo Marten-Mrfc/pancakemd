@@ -1,0 +1,16 @@
+.pc-peek > span {
+	display: block;
+}
+
+.pc-peek-page {
+	color: var(--pc-muted);
+	font-size: var(--pc-text-xs);
+}
+
+.pc-peek-title {
+	font-weight: 650;
+}
+
+.pc-peek-text {
+	margin-top: var(--pc-space-1);
+}

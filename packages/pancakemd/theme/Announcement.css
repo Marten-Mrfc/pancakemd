@@ -1,0 +1,51 @@
+.pc-announcement {
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+	padding-inline: 3rem 0.5rem;
+	background: var(--pc-text);
+	color: var(--pc-bg);
+	font-size: var(--pc-text-sm);
+	font-weight: 550;
+}
+
+.pc-announcement[hidden] {
+	display: none;
+}
+
+.pc-announcement p {
+	flex: 1;
+	margin: 0;
+	padding-block: 0.55rem;
+	text-align: center;
+	text-wrap: balance;
+}
+
+.pc-announcement a {
+	color: inherit;
+}
+
+.pc-announcement :focus-visible {
+	outline-color: currentColor;
+}
+
+.pc-announcement-close {
+	display: grid;
+	flex: none;
+	place-items: center;
+	inline-size: 2rem;
+	block-size: 2rem;
+	border-radius: var(--pc-radius);
+	font-size: 1rem;
+}
+
+:root:not([data-pc-js]) .pc-announcement-close {
+	display: none;
+}
+
+@media (pointer: coarse) {
+	.pc-announcement-close {
+		inline-size: 2.75rem;
+		block-size: 2.75rem;
+	}
+}

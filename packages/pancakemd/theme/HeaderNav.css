@@ -1,0 +1,134 @@
+.pc-categories {
+	position: relative;
+	timeline-scope: --pc-categories;
+}
+
+.pc-categories,
+.pc-categories ul {
+	block-size: 100%;
+}
+
+.pc-categories ul {
+	display: flex;
+	gap: 0.25rem;
+	margin: 0;
+	padding: 0;
+	overflow-x: auto;
+	scroll-timeline: --pc-categories inline;
+	scrollbar-width: none;
+	list-style: none;
+}
+
+/* A row that does not fit fades out where there is more, with a button there that brings it into view. */
+@supports (animation-timeline: scroll()) {
+	.pc-header .pc-categories ul {
+		mask-image: linear-gradient(to right, transparent calc(var(--fade-start) / 2), #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent calc(100% - var(--fade-end) / 2));
+		animation: pc-fade-edges linear both;
+		animation-timeline: scroll(self inline);
+		scroll-padding-inline: 3rem;
+	}
+
+	[dir="rtl"] .pc-header .pc-categories ul {
+		mask-image: linear-gradient(to left, transparent calc(var(--fade-start) / 2), #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent calc(100% - var(--fade-end) / 2));
+	}
+}
+
+.pc-categories-back,
+.pc-categories-on {
+	--arrow: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>');
+
+	position: absolute;
+	inset-block: 0;
+	inline-size: 1.75rem;
+	background: var(--pc-text);
+	mask: var(--arrow) center / 1.1rem no-repeat;
+	visibility: hidden;
+	animation: pc-categories-on linear both;
+	animation-timeline: --pc-categories;
+}
+
+.pc-categories-on {
+	inset-inline-end: 0;
+}
+
+.pc-categories-back {
+	inset-inline-start: 0;
+	animation-name: pc-categories-back;
+}
+
+:is(.pc-categories-back, [dir="rtl"] .pc-categories-on) {
+	scale: -1 1;
+}
+
+[dir="rtl"] .pc-categories-back {
+	scale: none;
+}
+
+@keyframes pc-categories-on {
+	0%,
+	98% {
+		visibility: visible;
+	}
+}
+
+@keyframes pc-categories-back {
+	2%,
+	100% {
+		visibility: visible;
+	}
+}
+
+.pc-header .pc-categories a[aria-current] {
+	scroll-initial-target: nearest;
+}
+
+.pc-categories a {
+	position: relative;
+	display: flex;
+	gap: 0.45rem;
+	align-items: center;
+	block-size: 100%;
+	padding-inline: 0.7rem;
+	color: var(--pc-muted);
+	font-size: var(--pc-text-sm);
+	font-weight: 500;
+	text-decoration: none;
+	white-space: nowrap;
+	transition: color var(--pc-fast) var(--pc-ease);
+}
+
+.pc-categories a:focus-visible {
+	outline-offset: -4px;
+	border-radius: var(--pc-radius);
+}
+
+.pc-categories a:hover {
+	color: var(--pc-text);
+}
+
+.pc-categories a[aria-current] {
+	color: var(--pc-strong);
+}
+
+.pc-categories a[aria-current]::after {
+	position: absolute;
+	inset-block-end: 0;
+	inset-inline: 0.7rem;
+	block-size: 2px;
+	background: var(--pc-accent-text);
+	content: "";
+}
+
+@media (forced-colors: active) {
+	.pc-categories a[aria-current]::after {
+		background: Highlight;
+	}
+}
+
+:root:not([data-pc-switching], :active-view-transition-type(pc-home)) .pc-header .pc-categories a[aria-current]::after {
+	view-transition-name: pc-category;
+}
+
+::view-transition-group(pc-category) {
+	z-index: 1;
+}

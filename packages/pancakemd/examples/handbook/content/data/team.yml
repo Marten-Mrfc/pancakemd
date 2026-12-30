@@ -1,0 +1,20 @@
+- name: Jonas Weber
+  role: Founder, money and first calls
+  ask: Contracts, insurance, working from abroad
+  days: [Mon, Tue, Wed, Thu]
+- name: Priya Nair
+  role: Projects
+  ask: Planning, proposals, a client who is unhappy
+  days: [Mon, Tue, Thu, Fri]
+- name: Sam Okafor
+  role: Office
+  ask: Key cards, laptops, chairs, lunch
+  days: [Mon, Wed, Thu]
+- name: Lotte Bakker
+  role: Design lead
+  ask: Reviews, fonts, the design library
+  days: [Mon, Tue, Wed, Thu, Fri]
+- name: Emre Kaya
+  role: Tech lead
+  ask: Hosting, access, anything that is down
+  days: [Tue, Wed, Thu, Fri]

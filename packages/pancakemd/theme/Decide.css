@@ -1,0 +1,74 @@
+.pc-decide-questions {
+	display: grid;
+	gap: 0.6rem;
+}
+
+.pc-decide .pc-choose {
+	margin: 0;
+}
+
+.pc-decide .pc-choose legend {
+	min-width: 8rem;
+	font-size: 0.925em;
+}
+
+@container (max-width: 34rem) {
+	.pc-decide .pc-choose legend {
+		flex-basis: 100%;
+	}
+}
+
+.pc-decide .pc-choose label[data-out] {
+	color: var(--pc-faint);
+	text-decoration: line-through;
+}
+
+.pc-decide-result {
+	display: flex;
+	gap: 0.75rem;
+	align-items: baseline;
+	min-height: 1lh;
+	margin: 0.15rem 0 0;
+	font-size: 0.925em;
+	font-weight: 600;
+}
+
+.pc-decide .pc-table {
+	margin-block: 0.5rem;
+}
+
+.pc-decide tbody td {
+	transition:
+		background-color var(--pc-normal),
+		color var(--pc-normal);
+}
+
+.pc-decide tbody tr:last-child td {
+	border-block-end: 0;
+}
+
+.pc-decide tr[data-out] td {
+	color: var(--pc-faint);
+}
+
+.pc-decide tr[data-match] td {
+	background: var(--pc-accent-soft);
+}
+
+.pc-decide tbody td:first-child {
+	padding-inline-start: 0.75rem;
+}
+
+.pc-decide thead :is(th, td):first-child {
+	padding-inline-start: 0.75rem;
+}
+
+.pc-decide td:last-child {
+	font-weight: 600;
+}
+
+@media print, (scripting: none) {
+	.pc-decide-questions {
+		display: none;
+	}
+}

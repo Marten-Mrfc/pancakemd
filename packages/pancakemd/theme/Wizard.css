@@ -1,0 +1,159 @@
+.pc-wizard-box {
+	display: none;
+}
+
+@media (scripting: enabled) {
+	.pc-wizard-box {
+		display: block;
+	}
+}
+
+.pc-wizard-status {
+	display: flex;
+	align-items: center;
+	gap: var(--pc-space-3);
+	min-height: 2.25rem;
+	color: var(--pc-muted);
+	font-size: var(--pc-text-sm);
+}
+
+.pc-wizard-progress {
+	flex: none;
+	font-variant-numeric: tabular-nums;
+}
+
+.pc-wizard-trail {
+	display: flex;
+	gap: var(--pc-space-1);
+	min-width: 0;
+	margin: 0;
+	padding: 3px;
+	list-style: none;
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+
+.pc-wizard-trail > li {
+	flex: none;
+	margin: 0;
+}
+
+.pc-wizard-trail > li + li::before {
+	content: "/ ";
+	color: var(--pc-faint);
+}
+
+.pc-wizard-crumb {
+	max-width: 11rem;
+	overflow: hidden;
+	color: var(--pc-text);
+	text-decoration: underline;
+	text-decoration-color: var(--pc-border-strong);
+	text-overflow: ellipsis;
+	text-underline-offset: 0.2em;
+	vertical-align: bottom;
+	white-space: nowrap;
+}
+
+/* All steps share one grid cell, so the box is always as high as its highest step. */
+.pc-wizard-stage {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	margin-block: var(--pc-space-2) var(--pc-space-3);
+}
+
+.pc-wizard-step {
+	grid-area: 1 / 1;
+	min-width: 0;
+	border-radius: var(--pc-radius);
+	transition: opacity var(--pc-normal) var(--pc-ease);
+}
+
+.pc-wizard-step:focus-visible {
+	outline-offset: 5px;
+}
+
+.pc-wizard-step[data-leaving] {
+	opacity: 0;
+	transition: none;
+	pointer-events: none;
+}
+
+.pc-wizard-step:not([data-state="current"], [data-leaving]) {
+	visibility: hidden;
+	opacity: 0;
+	transition: none;
+}
+
+.pc-wizard-question {
+	margin-block-end: var(--pc-space-2);
+	font-weight: 600;
+}
+
+.pc-wizard-answer {
+	justify-content: space-between;
+}
+
+.pc-wizard-answer[data-last] {
+	font-weight: 600;
+}
+
+.pc-wizard-answer:dir(rtl) > .pc-icon {
+	scale: -1 1;
+}
+
+.pc-wizard-result {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-content: start;
+	gap: var(--pc-space-3);
+}
+
+.pc-wizard-check {
+	width: 1.5rem;
+	height: 1.5rem;
+	margin-block-start: 0.1rem;
+	color: var(--pc-success-text);
+}
+
+.pc-wizard-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--pc-space-1) var(--pc-space-4);
+}
+
+.pc-wizard-actions > button:disabled {
+	visibility: hidden;
+	opacity: 0;
+}
+
+.pc-wizard-back {
+	margin-inline-end: auto;
+}
+
+@media print {
+	.pc-wizard-stage {
+		display: block;
+	}
+
+	.pc-wizard-step:not([data-state="current"]) {
+		visibility: visible;
+		opacity: 1;
+	}
+
+	.pc-wizard-step {
+		margin-block-end: var(--pc-space-4);
+	}
+
+	.pc-wizard-step:not([data-trail=""])::before {
+		grid-column: 1 / -1;
+		content: attr(data-trail);
+		color: var(--pc-muted);
+		font-size: var(--pc-text-sm);
+	}
+
+	.pc-wizard-status,
+	.pc-wizard-actions {
+		display: none;
+	}
+}

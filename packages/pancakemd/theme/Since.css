@@ -1,0 +1,5 @@
+.pc-since {
+	color: var(--pc-muted);
+	font-size: 0.875em;
+	white-space: nowrap;
+}

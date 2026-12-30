@@ -1,0 +1,270 @@
+name: Release
+
+# A v* tag makes a release on GitHub. npm is a separate choice: run the workflow by hand on the tag, with "Also publish to npm".
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Also publish to npm
+        type: boolean
+        default: false
+      version:
+        description: Version to pack instead of the one in package.json, for a test such as 0.0.1
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: The tag is the version of the package
+        if: github.ref_type == 'tag'
+        run: test "$GITHUB_REF_NAME" = "v$(jq -r .version packages/pancakemd/package.json)"
+
+  native:
+    needs: version
+    name: Build ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x64-gnu, triple: x86_64-unknown-linux-gnu, runner: ubuntu-22.04, trained: true }
+          - { name: linux-arm64-gnu, triple: aarch64-unknown-linux-gnu, runner: ubuntu-22.04-arm, trained: true }
+          - { name: linux-x64-musl, triple: x86_64-unknown-linux-musl, runner: ubuntu-22.04 }
+          - { name: linux-arm64-musl, triple: aarch64-unknown-linux-musl, runner: ubuntu-22.04-arm }
+          - { name: darwin-x64, triple: x86_64-apple-darwin, runner: macos-latest }
+          - { name: darwin-arm64, triple: aarch64-apple-darwin, runner: macos-latest, trained: true }
+          - { name: win32-x64-msvc, triple: x86_64-pc-windows-msvc, runner: windows-latest }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Install Rust
+        run: rustup update stable && rustup default stable && rustup target add ${{ matrix.triple }}
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          key: ${{ matrix.triple }}
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      # Builds sites with a first version, so it only works for the system that it runs on.
+      - name: Build
+        if: ${{ !endsWith(matrix.name, 'musl') }}
+        run: ${{ matrix.trained && 'bun scripts/fast-engine.ts' || 'cargo build --release -p pancakemd-node' }} --target ${{ matrix.triple }}
+
+      - name: Build on Alpine
+        if: endsWith(matrix.name, 'musl')
+        run: scripts/alpine.sh "cargo build --release -p pancakemd-node --target ${{ matrix.triple }}"
+
+      - name: Collect
+        run: bun scripts/copy-native.ts --target ${{ matrix.triple }} --out artifacts/${{ matrix.name }}/pancakemd.node
+
+      - name: Collect the licences
+        run: bun scripts/notices.ts ${{ matrix.triple }} artifacts/${{ matrix.name }}/THIRD_PARTY.md
+
+      # Bun cannot make it for another system than its own, and the Mac here has an Apple processor.
+      - name: Compile to machine code
+        if: matrix.name != 'darwin-x64' && !endsWith(matrix.name, 'musl')
+        run: |
+          bun scripts/compile.ts --machine-code artifacts/${{ matrix.name }}
+          bun scripts/compile.ts --program artifacts/${{ matrix.name }}
+
+      - name: Compile to machine code on Alpine
+        if: endsWith(matrix.name, 'musl')
+        run: |
+          scripts/alpine.sh "NAME=${{ matrix.name }}; $(cat scripts/alpine-machine-code.sh)"
+
+      - name: Smoke test
+        if: matrix.name != 'darwin-x64' && !endsWith(matrix.name, 'musl')
+        shell: bash
+        run: |
+          bun scripts/copy-native.ts --target ${{ matrix.triple }}
+          cd examples/kitchen-sink && bun run build
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: native-${{ matrix.name }}
+          path: artifacts/${{ matrix.name }}
+          if-no-files-found: error
+
+  test:
+    needs: native
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: native-linux-x64-gnu
+          path: packages/pancakemd/native
+
+      - run: bun install --frozen-lockfile
+
+      - run: bun test
+
+  package:
+    needs: native
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          path: artifacts
+          pattern: native-*
+
+      - name: Arrange artifacts
+        run: for dir in artifacts/native-*; do mv "$dir" "artifacts/${dir#artifacts/native-}"; done
+
+      - name: Take the version of a test
+        if: inputs.version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: npm pkg set "version=$VERSION" --prefix packages/pancakemd
+
+      - name: Pack the file for a release on GitHub
+        run: bun scripts/release-package.ts artifacts release
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release
+          path: release
+
+      - name: Prepare the packages for npm
+        run: bun scripts/npm-packages.ts artifacts
+
+      - name: Pack the packages for npm
+        run: |
+          mkdir packed
+          npm pack --silent --pack-destination packed ./npm/*/ ./packages/pancakemd
+
+      - name: Install the packages for npm and build a site
+        run: scripts/install-test.sh packed/pancakemd-linux-x64-gnu-*.tgz packed/pancakemd-[0-9]*.tgz
+
+      - name: Publish without sending anything
+        run: bun scripts/publish.ts packed --dry-run
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: npm
+          path: packed
+
+  install:
+    needs: package
+    name: Install on ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-latest, name: linux-x64-gnu }
+          - { runner: ubuntu-22.04-arm, name: linux-arm64-gnu }
+          - { runner: macos-latest, name: darwin-arm64 }
+          - { runner: windows-latest, name: win32-x64-msvc }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release
+          path: release
+
+      - name: Install the file and build a site
+        shell: bash
+        run: scripts/install-test.sh release/*.tgz
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: npm
+          path: packed
+
+      - name: Install the packages for npm and build a site
+        shell: bash
+        run: scripts/install-test.sh packed/pancakemd-${{ matrix.name }}-*.tgz packed/pancakemd-[0-9]*.tgz
+
+      - name: The same on Alpine
+        if: matrix.name == 'linux-x64-gnu'
+        run: scripts/alpine.sh "scripts/install-test.sh packed/pancakemd-linux-x64-musl-*.tgz packed/pancakemd-[0-9]*.tgz"
+
+  github:
+    needs: [test, install]
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release
+          path: release
+
+      - name: Make the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v version="[$version]" '/^## /{ shown = ($2 == version); next } /^\[[^]]*\]: /{ next } shown' CHANGELOG.md > notes.md
+          test -s notes.md
+          sed "s/VERSION/$version/g" .github/release-notes.md >> notes.md
+          title="PancakeMD ${GITHUB_REF_NAME#v}"
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" release/*.tgz --clobber
+            gh release edit "$GITHUB_REF_NAME" --title "$title" --notes-file notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" release/*.tgz --verify-tag --title "$title" --notes-file notes.md
+          fi
+
+  publish:
+    needs: [test, install]
+    if: inputs.publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+
+      # Signing in to npm without a token needs npm 11.5.1, which comes with Node 24.
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: npm
+          path: packed
+
+      # npm trusts this workflow by its file name, and knows it by the id-token permission.
+      - name: Publish
+        run: bun scripts/publish.ts packed

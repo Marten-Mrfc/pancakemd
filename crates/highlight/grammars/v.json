@@ -1,0 +1,70 @@
+{
+	"name": "v",
+	"scopeName": "source.v",
+	"patterns": [{ "include": "#all" }],
+	"repository": {
+		"all": {
+			"patterns": [
+				{ "match": "//.*$", "name": "comment.line.double-slash.v" },
+				{ "include": "#comment" },
+				{ "include": "#text" },
+				{ "match": "@?\\[[a-z_]+(?::[^\\]]*)?\\](?=\\s*$)", "name": "entity.other.attribute-name.v" },
+				{
+					"match": "^\\s*(module|import)\\s+([\\w.]+)",
+					"captures": { "1": { "name": "keyword.control.import.v" }, "2": { "name": "entity.name.namespace.v" } }
+				},
+				{
+					"match": "\\b(fn)\\b(?:\\s*(\\()([^)]*)(\\)))?(?:\\s+([A-Za-z_][\\w.]*))?",
+					"captures": {
+						"1": { "name": "storage.type.function.v" },
+						"2": { "name": "punctuation.v" },
+						"3": { "patterns": [{ "include": "#all" }] },
+						"4": { "name": "punctuation.v" },
+						"5": { "name": "entity.name.function.v" }
+					}
+				},
+				{
+					"match": "\\b(struct|enum|interface|union|type)\\s+([A-Z]\\w*)",
+					"captures": { "1": { "name": "storage.type.v" }, "2": { "name": "entity.name.type.v" } }
+				},
+				{ "match": "\\b(?:true|false|none|nil|it|err)\\b", "name": "constant.language.v" },
+				{
+					"match": "\\b(?:as|asm|assert|atomic|break|const|continue|defer|else|enum|for|global|go|goto|if|in|interface|is|lock|match|mut|or|pub|return|rlock|select|shared|sizeof|spawn|static|struct|type|typeof|union|unsafe|volatile)\\b",
+					"name": "keyword.control.v"
+				},
+				{ "match": "\\b(?:bool|string|rune|voidptr|any|int|isize|usize|[iu](?:8|16|32|64|128)|f32|f64|byte|chan|map|thread)\\b", "name": "storage.type.v" },
+				{ "match": "\\b(?:C|JS)\\b(?=\\.)", "name": "entity.name.namespace.v" },
+				{ "match": "\\b[A-Z]\\w*\\b", "name": "entity.name.type.v" },
+				{ "match": "\\b[a-z_]\\w*(?=\\()", "name": "entity.name.function.v" },
+				{ "match": "\\b[a-z_]\\w*(?=\\s*:(?![=:]))", "name": "variable.other.property.v" },
+				{ "match": "\\b(?:0[xX][\\da-fA-F_]+|0[oO][0-7_]+|0[bB][01_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d+)?)\\b", "name": "constant.numeric.v" },
+				{ "match": ":=|<-|\\.\\.\\.?|[-+*/%&|^=<>!?~]+", "name": "keyword.operator.v" },
+				{ "match": "[\\[\\](){},;:.]", "name": "punctuation.v" }
+			]
+		},
+		"comment": { "begin": "/\\*", "end": "\\*/", "name": "comment.block.v", "patterns": [{ "include": "#comment" }] },
+		"text": {
+			"patterns": [
+				{ "match": "\\br(?:'[^']*'|\"[^\"]*\")", "name": "string.quoted.raw.v" },
+				{ "match": "`(?:\\\\.[^`]*|[^`\\\\]+)`", "name": "string.quoted.rune.v" },
+				{ "begin": "\\bc?'", "end": "'", "name": "string.quoted.single.v", "patterns": [{ "include": "#inside" }] },
+				{ "begin": "'", "end": "'", "name": "string.quoted.single.v", "patterns": [{ "include": "#inside" }] },
+				{ "begin": "\"", "end": "\"", "name": "string.quoted.double.v", "patterns": [{ "include": "#inside" }] }
+			]
+		},
+		"inside": {
+			"patterns": [
+				{ "match": "\\\\.", "name": "constant.character.escape.v" },
+				{
+					"begin": "\\$\\{",
+					"beginCaptures": { "0": { "name": "punctuation.definition.template-expression.begin.v" } },
+					"end": "\\}",
+					"endCaptures": { "0": { "name": "punctuation.definition.template-expression.end.v" } },
+					"contentName": "meta.embedded.v",
+					"patterns": [{ "include": "#all" }]
+				},
+				{ "match": "\\$[a-z_][\\w.]*", "name": "variable.other.v" }
+			]
+		}
+	}
+}

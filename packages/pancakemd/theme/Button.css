@@ -1,0 +1,6 @@
+/* The space comes after a button, so that one that wraps starts at the edge. Rows of buttons have a gap of their own. */
+.pc-content .pc-button:not(:is(.pc-buttons, .pc-not-found-actions) > *) {
+	margin-block: 0.25rem;
+	margin-inline-end: 0.75rem;
+	vertical-align: middle;
+}

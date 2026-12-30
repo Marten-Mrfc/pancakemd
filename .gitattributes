@@ -1,0 +1,2 @@
+# Windows would change line endings on checkout, also in files that PancakeMD reads or publishes.
+* text=auto eol=lf

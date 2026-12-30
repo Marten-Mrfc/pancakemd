@@ -1,0 +1,33 @@
+[package]
+name = "pancakemd-core"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Parser and site engine for the pancakemd docs framework"
+
+[dependencies]
+aho-corasick = "1.1.5"
+base64 = "0.23.1"
+emojis = "0.9.1"
+fancy-regex = "0.20.2"
+fast_image_resize = { version = "6.2.0", features = ["only_u8x4"] }
+flate2 = { version = "1.2", default-features = false, features = ["zlib-rs"] }
+imagesize = "0.15.0"
+libwebp-sys = { path = "../webp" }
+math-core = "0.9.1"
+memchr = "2"
+moxcms = { version = "0.9.3", default-features = false, features = ["sse", "neon"] }
+png = "0.18.1"
+pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
+rayon = "1.12.0"
+resvg = { version = "0.51.0", default-features = false, features = ["memmap-fonts", "raster-images", "system-fonts", "text"] }
+rustc-hash = "2.1.5"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+serde_norway = "0.9.42"
+toml = { version = "1.2.3", default-features = false, features = ["parse", "serde", "std"] }
+pancakemd-highlight = { path = "../highlight" }
+unicode-normalization = "0.1.24"
+xxhash-rust = { version = "0.8", features = ["xxh3"] }
+zune-jpeg = "0.5.19"

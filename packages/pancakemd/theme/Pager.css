@@ -1,0 +1,70 @@
+.pc-pager {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 1rem;
+	margin-block-start: 1.25rem;
+}
+
+.pc-pager a {
+	display: flex;
+	gap: 0.9rem;
+	align-items: center;
+	padding: 0.85rem 1.125rem;
+	border: 1px solid var(--pc-border);
+	border-radius: var(--pc-radius-l);
+	background: var(--pc-raised);
+	color: var(--pc-strong);
+	font-weight: 600;
+	line-height: 1.4;
+	text-decoration: none;
+	transition: border-color var(--pc-fast) var(--pc-ease);
+}
+
+.pc-pager a:hover {
+	border-color: color-mix(in oklab, var(--pc-accent) 55%, var(--pc-border));
+	color: var(--pc-accent-text);
+}
+
+.pc-pager span {
+	flex: 1;
+	min-inline-size: 0;
+}
+
+.pc-pager small {
+	display: block;
+	color: var(--pc-muted);
+	font-size: var(--pc-text-sm);
+	font-weight: 400;
+}
+
+.pc-pager .pc-icon {
+	flex: none;
+	color: var(--pc-faint);
+}
+
+.pc-pager .pc-icon:dir(rtl) {
+	scale: -1 1;
+}
+
+.pc-pager .pc-pager-next {
+	flex-direction: row-reverse;
+	text-align: end;
+}
+
+.pc-pager-next:only-child {
+	grid-column: 2;
+}
+
+/* On a phone, two rows that start at the same edge. */
+@media (max-width: 36rem) {
+	.pc-pager {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.75rem;
+	}
+
+	.pc-pager .pc-pager-next {
+		grid-column: 1;
+		flex-direction: row;
+		text-align: start;
+	}
+}

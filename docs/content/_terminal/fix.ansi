@@ -1,0 +1,17 @@
+  [32m✓[39m Repaired 3 problems in 3 files
+
+    [2mcontent/[22mindex.md
+    [2m6 │[22m [31m./guide/instal.md[39m [2m→[22m [32m./guide/install.md[39m
+
+    [2mcontent/guide/[22minstall.md
+    [2m3 │[22m [31m:tpi[39m [2m→[22m [32m:tip[39m
+
+    [2mcontent/guide/[22mschedules.md
+    [2m3 │[22m [31m#### At sunset[39m [2m→[22m [32m## At sunset[39m
+
+  [33m▲[39m [1mlinks to ./schedules.md#requirements, but guide/schedules.md has no heading or id #requirements[22m  [2mlink/missing-anchor[22m
+    [94mcontent/guide/install.md:7:22[39m
+    [2m7 │[22m Read [what it needs](./schedules.md#requirements) first.
+    [2m  ╵[22m                      [33m━━━━━━━━━━━━━━━━━━━━━━━━━━━[39m
+
+  [33m▲[39m Checked 3 pages in 108 ms: [1m1 warning[22m

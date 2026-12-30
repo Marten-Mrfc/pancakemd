@@ -1,0 +1,24 @@
+/* The links of the sections stand in a box that is wider on one page than on the other. They keep their size on the way. */
+:root:active-view-transition-type(pc-home)::view-transition-new(pc-categories) {
+	inline-size: auto;
+	block-size: auto;
+}
+
+/* The header of our home page is wider than that of the docs. Its parts glide to their next place. */
+:root:active-view-transition-type(pc-home) .pc-header {
+	.pc-header-start > .pc-brand {
+		view-transition-name: pc-brand;
+	}
+
+	.pc-header-nav .pc-categories {
+		view-transition-name: pc-categories;
+	}
+
+	.pc-search-open {
+		view-transition-name: pc-search;
+	}
+
+	.pc-header-inner > .pc-theme {
+		view-transition-name: pc-theme;
+	}
+}

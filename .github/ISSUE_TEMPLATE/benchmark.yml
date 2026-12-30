@@ -1,0 +1,19 @@
+name: A benchmark is unfair or wrong
+description: A tool on the Benchmarks page is set up wrong, or a figure cannot be right
+labels: [benchmark]
+body:
+  - type: input
+    attributes:
+      label: Which tool, and which table?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What is wrong, and how should it be?
+      description: The settings are in `bench/compare/tools`. A link to the documentation of the tool helps.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Your own figures, if you have them
+      description: With the command, the computer and the versions

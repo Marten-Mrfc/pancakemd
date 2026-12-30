@@ -1,0 +1,120 @@
+.pc-update {
+	display: grid;
+	grid-template-columns: 10rem minmax(0, 1fr);
+	gap: 0 var(--pc-space-8);
+	padding-block: var(--pc-space-8);
+	border-block-start: 1px solid var(--pc-border);
+}
+
+.pc-update[hidden] {
+	display: none;
+}
+
+.pc-update-side {
+	position: sticky;
+	inset-block-start: calc(var(--pc-header-height) + var(--pc-space-5));
+	align-self: start;
+}
+
+.pc-update-side h2 {
+	margin: 0;
+	font-size: var(--pc-text-xl);
+	overflow-wrap: anywhere;
+	scroll-margin-block-start: calc(var(--pc-header-height) + var(--pc-space-5));
+}
+
+.pc-update-side h2 a {
+	color: var(--pc-strong);
+	text-decoration: none;
+}
+
+.pc-update-side h2 a:hover {
+	text-decoration: underline;
+}
+
+.pc-update-side time {
+	display: block;
+	margin-block-start: 0.15rem;
+	color: var(--pc-muted);
+	font-size: var(--pc-text-sm);
+}
+
+.pc-update-tags {
+	margin: 0.5rem 0 0;
+}
+
+/* A tag may be in small letters in the source, as the names of a changelog are. */
+.pc-update-tags .pc-badge::first-letter,
+.pc-update-filter button::first-letter {
+	text-transform: uppercase;
+}
+
+.pc-update-compare {
+	display: inline-block;
+	margin-block-start: 0.5rem;
+	color: var(--pc-muted);
+	font-size: var(--pc-text-sm);
+}
+
+.pc-update-filter {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 var(--pc-space-5);
+	margin-block-start: 1.25rem;
+	font-size: var(--pc-text-sm);
+}
+
+.pc-update-filter button {
+	margin-block-end: -1px;
+	padding-block: 0.4rem;
+	border-block-end: 2px solid transparent;
+	color: var(--pc-muted);
+}
+
+.pc-update-filter button:hover {
+	color: var(--pc-text);
+}
+
+.pc-update-filter [aria-pressed="true"] {
+	border-color: var(--pc-accent);
+	color: var(--pc-text);
+	font-weight: 600;
+}
+
+@media (forced-colors: active) {
+	.pc-update-filter button {
+		border-color: Canvas;
+	}
+
+	.pc-update-filter [aria-pressed="true"] {
+		border-color: Highlight;
+	}
+}
+
+@container (max-width: 34rem) {
+	.pc-update {
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--pc-space-4);
+	}
+
+	.pc-update-side {
+		position: static;
+	}
+}
+
+@media print, (scripting: none) {
+	.pc-update-filter {
+		display: none;
+	}
+}
+
+@media (pointer: coarse) {
+	.pc-update-filter button {
+		min-inline-size: 2.75rem;
+		min-block-size: 2.75rem;
+	}
+
+	.pc-update-compare {
+		padding-block: 0.75rem;
+	}
+}

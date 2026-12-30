@@ -1,0 +1,35 @@
+.pc-breadcrumbs {
+	margin-block-end: 0.75rem;
+	color: var(--pc-muted);
+	font-size: var(--pc-text-sm);
+}
+
+.pc-breadcrumbs ol {
+	display: flex;
+	flex-wrap: wrap;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pc-breadcrumbs li + li::before {
+	margin-inline: 0.5rem;
+	color: var(--pc-faint);
+	content: "/" / "";
+}
+
+.pc-breadcrumbs a {
+	color: inherit;
+	text-decoration-color: transparent;
+}
+
+.pc-breadcrumbs a:hover {
+	color: var(--pc-text);
+	text-decoration-color: currentColor;
+}
+
+@media (min-width: 56.01rem) {
+	.pc-breadcrumbs-short {
+		display: none;
+	}
+}

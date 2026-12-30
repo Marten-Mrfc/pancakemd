@@ -1,0 +1,28 @@
+{
+	"label": "Starlight 0.43",
+	"pages": "src/content/docs",
+	"build": [
+		"node_modules/.bin/astro",
+		"build"
+	],
+	"dev": [
+		"node_modules/.bin/astro",
+		"dev",
+		"--port",
+		"4620"
+	],
+	"out": "dist",
+	"caches": [
+		".astro",
+		"node_modules/.astro",
+		"node_modules/.vite"
+	],
+	"slow": true,
+	"keeps": true,
+	"makes": "Search, sidebar",
+	"search": {
+		"open": "button[data-open-modal]",
+		"result": ".pagefind-ui__result-link"
+	},
+	"config": "astro.config.mjs"
+}

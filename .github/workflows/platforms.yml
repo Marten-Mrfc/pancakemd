@@ -1,0 +1,82 @@
+name: Platforms
+
+# Started by hand, because macOS and Windows machines count for more minutes: GitHub, Actions, Platforms, Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      system:
+        description: Where to test
+        type: choice
+        options: [all, windows, macos, alpine]
+        default: all
+      dev:
+        description: Also measure "pancakemd dev", and use it for a long time
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    name: ${{ matrix.runner }}
+    if: inputs.system != 'alpine'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: ${{ fromJSON(inputs.system == 'all' && '["macos-latest", "windows-latest"]' || format('["{0}-latest"]', inputs.system)) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Rust
+        run: rustup update stable && rustup default stable
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Build native engine
+        run: bun run build:native
+
+      - name: Install the package and build a site with it
+        if: ${{ !cancelled() }}
+        run: bun test tests/site/packed.test.ts
+
+      - name: Unit and site tests
+        if: ${{ !cancelled() }}
+        run: bun test --timeout 30000
+
+      - name: Build the documentation
+        if: ${{ !cancelled() }}
+        run: bun packages/pancakemd/src/cli.ts build docs --strict
+
+      - name: Measure dev, and make random edits in it
+        if: ${{ !cancelled() && inputs.dev }}
+        shell: bash
+        run: |
+          bun run --cwd bench playwright install chromium
+          bun bench/dev.ts 50 --runs 12
+          bun bench/dev.ts 1000
+          bun tests/soak.ts 60 1
+          bun tests/soak.ts 60 2
+
+  alpine:
+    if: inputs.system == 'all' || inputs.system == 'alpine'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Build, install and make a site without Bun
+        run: scripts/alpine.sh "$(cat scripts/alpine-test.sh)"

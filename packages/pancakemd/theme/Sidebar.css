@@ -1,0 +1,264 @@
+.pc-sidebar {
+	font-size: var(--pc-text-sm);
+	line-height: 1.4;
+}
+
+.pc-sidebar-slot > .pc-sidebar {
+	position: sticky;
+	inset-block-start: var(--pc-header-height);
+	max-block-size: calc(100dvh - var(--pc-header-height));
+	margin-inline-start: -0.75rem;
+	padding-block: 2.5rem 3rem;
+	padding-inline-end: 1rem;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+	scrollbar-color: transparent transparent;
+}
+
+/* A list that goes on fades out at that side. */
+@supports (animation-timeline: scroll()) {
+	.pc-sidebar-slot > .pc-sidebar {
+		mask-image: linear-gradient(transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+		animation: pc-fade-edges linear both;
+		animation-timeline: scroll(self block);
+	}
+}
+
+.pc-sidebar-slot > .pc-sidebar:is(:hover, :focus-within) {
+	scrollbar-color: var(--pc-border) transparent;
+}
+
+:root:not([data-pc-switching]) .pc-sidebar-slot > .pc-sidebar {
+	view-transition-name: pc-sidebar;
+}
+
+/* Under the landing page while that lifts: part of the page below it. */
+:root:active-view-transition-type(pc-home) .pc-sidebar-slot > .pc-sidebar {
+	&,
+	a[aria-current]::before {
+		view-transition-name: none;
+	}
+}
+
+.pc-sidebar ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pc-sidebar li {
+	position: relative;
+}
+
+.pc-sidebar a,
+.pc-sidebar .pc-nav-title {
+	position: relative;
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+	padding: 0.4rem 0.75rem;
+	border-radius: var(--pc-radius);
+	color: var(--pc-muted);
+	text-decoration: none;
+	transition:
+		background-color var(--pc-fast) var(--pc-ease),
+		color var(--pc-fast) var(--pc-ease);
+}
+
+.pc-sidebar .pc-nav-title {
+	padding-inline-end: 2.25rem;
+	color: var(--pc-strong);
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.pc-sidebar :is(a, .pc-nav-title):hover {
+	background: color-mix(in oklab, var(--pc-text) 6%, transparent);
+	color: var(--pc-text);
+}
+
+.pc-sidebar :is(a, summary):focus-visible {
+	outline-offset: -2px;
+}
+
+/* The page the reader is on: a filled row that starts with a bar, which in a group lies on the line of that group. */
+.pc-sidebar a[aria-current] {
+	background: color-mix(in oklab, var(--pc-accent) 13%, transparent);
+	color: var(--pc-strong);
+	font-weight: 600;
+}
+
+/* A long list opens at the current page, without a script that asks for its place. */
+.pc-sidebar-slot > .pc-sidebar a[aria-current] {
+	scroll-initial-target: nearest;
+	scroll-snap-align: center;
+}
+
+.pc-sidebar a[aria-current]::before {
+	position: absolute;
+	inset-block: 0;
+	inset-inline-start: 0;
+	inline-size: 3px;
+	background: var(--pc-accent-text);
+	content: "";
+}
+
+.pc-sidebar details a[aria-current]::before {
+	inset-inline-start: -1px;
+}
+
+.pc-sidebar :is(a, .pc-nav-title) > span:not([class]) {
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+}
+
+.pc-sidebar .pc-nav-more a {
+	color: var(--pc-text);
+	font-weight: 500;
+}
+
+.pc-sidebar .pc-badge {
+	flex: none;
+	margin-inline-start: auto;
+}
+
+/* A long run of top-level groups reads as chapters. */
+.pc-sidebar > ul > li:has(> details) {
+	margin-block: 1rem;
+}
+
+.pc-sidebar > ul > li:first-child {
+	margin-block-start: 0;
+}
+
+.pc-sidebar details > ul {
+	margin-inline-start: 0.75rem;
+	padding-block: 0.15rem 0.35rem;
+	border-inline-start: 1px solid var(--pc-border);
+}
+
+.pc-sidebar details > ul > li > :is(a, details > summary, .pc-nav-title) {
+	padding-inline-start: 1.25rem;
+	border-start-start-radius: 0;
+	border-end-start-radius: 0;
+}
+
+.pc-sidebar summary {
+	list-style: none;
+}
+
+.pc-sidebar summary::-webkit-details-marker {
+	display: none;
+}
+
+.pc-sidebar summary::after {
+	position: absolute;
+	inset-block-start: 0.95rem;
+	inset-inline-end: 0.95rem;
+	inline-size: 0.4rem;
+	block-size: 0.4rem;
+	border: solid var(--pc-faint);
+	border-width: 0 1.5px 1.5px 0;
+	content: "";
+	transform: translateY(-50%) rotate(-45deg);
+	transition: transform var(--pc-normal) var(--pc-ease);
+}
+
+.pc-sidebar summary:dir(rtl)::after {
+	transform: translateY(-50%) rotate(135deg);
+}
+
+.pc-sidebar details[open] > summary::after {
+	transform: translateY(-70%) rotate(45deg);
+}
+
+/* Beside a group that is also a page, the arrow is a button of its own. */
+.pc-sidebar .pc-nav-toggle {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-end: 0;
+	inline-size: 2.25rem;
+	block-size: 1.9rem;
+	border-radius: var(--pc-radius);
+	cursor: pointer;
+}
+
+.pc-sidebar .pc-nav-toggle:hover {
+	background: var(--pc-inset);
+}
+
+@supports (interpolate-size: allow-keywords) {
+	.pc-sidebar details {
+		interpolate-size: allow-keywords;
+	}
+
+	.pc-sidebar details::details-content {
+		block-size: 0;
+		overflow: clip;
+		opacity: 0;
+		transition:
+			block-size var(--pc-normal) var(--pc-ease),
+			opacity var(--pc-normal) var(--pc-ease),
+			content-visibility var(--pc-normal) allow-discrete;
+	}
+
+	.pc-sidebar details[open]::details-content {
+		block-size: auto;
+		opacity: 1;
+	}
+}
+
+/* A tablet shows the sidebar, and a finger needs higher rows than a pointer. */
+@media (min-width: 56.01rem) and (pointer: coarse) {
+	.pc-sidebar a,
+	.pc-sidebar .pc-nav-title,
+	.pc-sidebar .pc-nav-toggle {
+		min-block-size: 2.5rem;
+	}
+
+	.pc-sidebar .pc-nav-toggle {
+		inline-size: 2.5rem;
+	}
+
+	.pc-sidebar summary::after {
+		inset-block-start: 1.25rem;
+	}
+}
+
+@media (max-width: 56rem) {
+	.pc-sidebar-slot > .pc-sidebar {
+		position: static;
+		max-block-size: none;
+		padding-block-end: 4rem;
+		border-block-start: 1px solid var(--pc-border);
+	}
+
+	.pc-sidebar-slot > .pc-sidebar:empty,
+	:root[data-pc-js] .pc-sidebar-slot {
+		display: none;
+	}
+
+	.pc-sidebar {
+		font-size: var(--pc-text-md);
+	}
+
+	.pc-sidebar a,
+	.pc-sidebar .pc-nav-title,
+	.pc-sidebar .pc-nav-toggle {
+		min-block-size: 2.75rem;
+	}
+
+	.pc-sidebar .pc-nav-toggle {
+		inline-size: 2.75rem;
+	}
+
+	.pc-sidebar .pc-nav-title {
+		padding-inline-end: 3rem;
+	}
+
+	.pc-sidebar summary::after {
+		inset-block-start: 1.375rem;
+		inset-inline-end: 1.2rem;
+	}
+}

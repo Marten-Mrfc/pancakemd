@@ -1,0 +1,56 @@
+.pc-print-section {
+	margin-block: var(--pc-space-5) var(--pc-space-1);
+	font-weight: 650;
+}
+
+.pc-print ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pc-print a:not(:hover) {
+	color: var(--pc-text);
+	text-decoration-color: var(--pc-border);
+}
+
+.pc-print li {
+	padding-inline-start: calc(var(--pc-depth) * 1.25rem);
+}
+
+.pc-print-part {
+	margin-block-start: 5rem;
+	padding-block-start: 3rem;
+	border-block-start: 2px solid var(--pc-text);
+}
+
+/* A whole site on one page: what is far away is laid out when the reader gets there. */
+@media screen {
+	.pc-print-part {
+		content-visibility: auto;
+		contain-intrinsic-block-size: auto 100rem;
+	}
+}
+
+@media print {
+	.pc-print-button {
+		display: none;
+	}
+
+	.pc-print nav {
+		columns: 2;
+		column-gap: 2.5rem;
+		font-size: 0.85em;
+	}
+
+	.pc-print-section {
+		break-after: avoid;
+	}
+
+	.pc-print-part {
+		break-before: page;
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
+}

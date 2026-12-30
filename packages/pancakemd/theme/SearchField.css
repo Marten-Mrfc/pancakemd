@@ -1,0 +1,52 @@
+.pc-search-field {
+	display: flex;
+	gap: 0.75rem;
+	align-items: center;
+	inline-size: 100%;
+	max-inline-size: 36rem;
+	min-block-size: 3.25rem;
+	margin-block: 1.25rem;
+	padding: 0.5rem 1rem;
+	border: 1px solid var(--pc-border-strong);
+	border-radius: var(--pc-radius-l);
+	background: var(--pc-raised);
+	color: var(--pc-muted);
+	font-size: var(--pc-text-body);
+	line-height: 1.4;
+	text-align: start;
+	cursor: text;
+	transition: border-color var(--pc-fast) var(--pc-ease);
+}
+
+.pc-search-field:hover {
+	border-color: var(--pc-accent);
+}
+
+.pc-search-field .pc-icon {
+	flex: none;
+	inline-size: 1.25rem;
+	block-size: 1.25rem;
+}
+
+.pc-search-field kbd {
+	margin-inline-start: auto;
+}
+
+/* In the opening of a landing page it has a row of its own, above the buttons. */
+.pc-search-field:is(.pc-hero-start > *) {
+	flex: 0 0 100%;
+	margin: 0;
+}
+
+/* Fingers have no key to press, and without scripts there is nothing to open. */
+@media (pointer: coarse) {
+	.pc-search-field kbd {
+		display: none;
+	}
+}
+
+@media print, (scripting: none) {
+	.pc-search-field {
+		display: none;
+	}
+}

@@ -1,0 +1,25 @@
+.pc-requires {
+	margin-block: 1.25rem;
+	font-size: 0.925em;
+}
+
+.pc-requires-needs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	align-items: center;
+	margin: 0;
+}
+
+.pc-requires-needs > .pc-icon {
+	color: var(--pc-muted);
+}
+
+.pc-requires-body {
+	margin-block-start: 0.4rem;
+	color: var(--pc-muted);
+}
+
+.pc-requires-body > * {
+	margin-block: 0;
+}

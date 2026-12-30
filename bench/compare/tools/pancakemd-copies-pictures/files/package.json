@@ -1,0 +1,7 @@
+{
+	"name": "bench-pancakemd",
+	"private": true,
+	"dependencies": {
+		"pancakemd": "0.1.0"
+	}
+}

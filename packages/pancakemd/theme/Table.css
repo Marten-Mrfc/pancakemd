@@ -1,0 +1,136 @@
+.pc-table {
+	margin-block: 1.25rem;
+	overflow-x: auto;
+	scrollbar-width: thin;
+}
+
+.pc-table:focus-visible {
+	border-radius: var(--pc-radius-s);
+	outline: 2px solid var(--pc-focus);
+	outline-offset: 4px;
+}
+
+@media print {
+	.pc-table {
+		overflow: visible;
+		mask-image: none;
+	}
+}
+
+/* The name of a row looks like the other cells. */
+.pc-table tbody th {
+	color: inherit;
+	font-weight: inherit;
+}
+
+.pc-table caption {
+	padding-block-end: 0.5rem;
+	color: var(--pc-muted);
+	font-size: 0.95em;
+	text-align: start;
+}
+
+.pc-table-extra[data-sticky] .pc-table {
+	max-height: var(--pc-table-height);
+	overflow-y: auto;
+}
+
+.pc-table-extra[data-sticky] thead :is(th, td) {
+	position: sticky;
+	z-index: 1;
+	inset-block-start: 0;
+	border-block-end: 0;
+	background: var(--pc-bg);
+	box-shadow: inset 0 -1px var(--pc-border-strong);
+}
+
+.pc-table-extra[data-compare] :is(th, td):first-child {
+	position: sticky;
+	z-index: 1;
+	inset-inline-start: 0;
+	min-width: 7rem;
+	background: var(--pc-bg);
+	font-weight: 550;
+}
+
+.pc-table-extra[data-compare] :is(th, td):not(:first-child) {
+	text-align: center;
+}
+
+.pc-table-extra[data-compare] .pc-table {
+	mask-image: none;
+}
+
+.pc-table-mark {
+	color: var(--tone-text);
+	font-size: 1.05em;
+}
+
+.pc-table-sort {
+	display: inline-flex;
+	gap: 0.3em;
+	align-items: center;
+	min-block-size: 1.5rem;
+	font-weight: inherit;
+}
+
+/* A title that is a link stays a link, with a button of its own beside it. */
+.pc-table-sort:empty {
+	justify-content: center;
+	min-inline-size: 1.5rem;
+	vertical-align: middle;
+}
+
+.pc-table-sort::after {
+	width: 0.45em;
+	height: 0.7em;
+	background: currentColor;
+	clip-path: polygon(50% 0, 100% 40%, 0 40%, 0 60%, 100% 60%, 50% 100%, 0 60%, 0 40%);
+	opacity: 0.6;
+	content: "";
+}
+
+/* Keeps the room of the arrow until the script puts it there, so the columns do not move. */
+@media (scripting: enabled) {
+	[data-pc-sortable] thead th:not(:has(> .pc-table-sort))::after {
+		display: inline-block;
+		width: 0.75em;
+		height: 1.5rem;
+		vertical-align: middle;
+		content: "";
+	}
+}
+
+[aria-sort] > .pc-table-sort::after {
+	clip-path: polygon(50% 15%, 100% 65%, 0 65%);
+	color: var(--pc-accent-text);
+	opacity: 1;
+	transition: rotate var(--pc-normal) var(--pc-ease);
+}
+
+[aria-sort="descending"] > .pc-table-sort::after {
+	rotate: 180deg;
+}
+
+@media (forced-colors: active) {
+	.pc-table-sort::after {
+		background: ButtonText;
+		opacity: 1;
+	}
+}
+
+@media print {
+	.pc-table-extra[data-sticky] .pc-table {
+		max-height: none;
+	}
+}
+
+@media (pointer: coarse) {
+	.pc-table-sort {
+		min-block-size: 2.75rem;
+	}
+
+	[data-pc-sortable] thead th:not(:has(> .pc-table-sort))::after {
+		height: 2.75rem;
+	}
+}

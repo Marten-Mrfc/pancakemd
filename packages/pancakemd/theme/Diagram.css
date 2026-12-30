@@ -1,0 +1,120 @@
+.pc-diagram {
+	position: relative;
+	margin: var(--pc-space-5) 0;
+}
+
+.pc-diagram-canvas {
+	overflow-x: auto;
+	border-radius: var(--pc-radius-s);
+	scrollbar-width: thin;
+}
+
+.pc-aside .pc-diagram-canvas {
+	padding: var(--pc-space-4);
+	background: var(--pc-bg);
+}
+
+/* Large drawings shrink to fit, until their text would be too small to read. */
+.pc-diagram-canvas > svg {
+	display: block;
+	min-width: calc(var(--pc-drawn) * 0.65);
+	max-width: 100%;
+	height: auto;
+	margin-inline: auto;
+}
+
+.pc-diagram > figcaption {
+	margin-block-start: var(--pc-space-2);
+	font-size: var(--pc-text-sm);
+	text-align: center;
+	color: var(--pc-muted);
+}
+
+.pc-diagram-open {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-end: 0;
+	display: grid;
+	place-items: center;
+	width: 1.875rem;
+	height: 1.875rem;
+	border: 0;
+	border-radius: var(--pc-radius-s);
+	background: var(--pc-bg);
+	color: var(--pc-muted);
+	cursor: pointer;
+	transition:
+		opacity var(--pc-fast) var(--pc-ease),
+		color var(--pc-fast) var(--pc-ease);
+}
+
+.pc-diagram-open:hover {
+	color: var(--pc-text);
+	background: var(--pc-surface);
+}
+
+.pc-diagram-open .pc-icon {
+	width: 1rem;
+	height: 1rem;
+}
+
+@media (hover: hover) {
+	.pc-diagram:not(:hover, :focus-within) .pc-diagram-open {
+		opacity: 0;
+	}
+}
+
+/* A finger cannot make it come and go, so there it stands below the drawing instead of over it. */
+@media (hover: none) {
+	.pc-diagram > .pc-diagram-open {
+		position: static;
+		margin-inline-start: auto;
+	}
+}
+
+@media print, (scripting: none) {
+	.pc-diagram-open {
+		display: none;
+	}
+}
+
+.pc-diagram-view {
+	width: 100vw;
+	max-width: none;
+	height: 100dvh;
+	max-height: none;
+	padding: 0;
+	border: 0;
+	background: var(--pc-bg);
+	color: var(--pc-text);
+	overflow: auto;
+	transition: opacity var(--pc-normal) var(--pc-ease);
+}
+
+.pc-diagram-view[open] {
+	display: grid;
+	place-items: safe center;
+}
+
+@starting-style {
+	.pc-diagram-view[open] {
+		opacity: 0;
+	}
+}
+
+.pc-diagram-view > svg {
+	display: block;
+	margin: 3.5rem 1.5rem 1.5rem;
+}
+
+.pc-diagram-view .pc-diagram-open {
+	position: fixed;
+	inset: var(--pc-space-3) var(--pc-space-3) auto auto;
+	width: 2.5rem;
+	height: 2.5rem;
+	border: 1px solid var(--pc-border);
+	border-radius: 50%;
+	font-size: 1.4rem;
+	line-height: 1;
+	opacity: 1;
+}

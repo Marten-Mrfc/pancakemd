@@ -1,0 +1,368 @@
+:root {
+	font-family: var(--pc-font);
+	line-height: var(--pc-leading);
+	background: var(--pc-bg);
+	color: var(--pc-text);
+	accent-color: var(--pc-accent-solid);
+	scrollbar-color: var(--pc-border-strong) transparent;
+}
+
+/* A page without a scrollbar is as wide as one that has it, so nothing moves sideways between them. */
+@media (width > 56rem) {
+	:root {
+		scrollbar-gutter: stable;
+	}
+}
+
+/* The sidebar and the footer reach the end of the window on a page that is shorter than it. */
+body {
+	display: flex;
+	flex-direction: column;
+	min-height: 100dvh;
+	overflow-wrap: break-word;
+}
+
+/*
+ * A browser may paint a page it has read only half of. The block it is still reading then moves as the rest arrives:
+ * a table gets other columns, a footer rises. So a block shows once something follows it. [data-pc-ends] has an empty last child for that.
+ * :last-child would not do: it matches nothing until the parent is read to its end.
+ */
+.pc-content[data-pc-ends] > :not(:has(+ *)),
+[data-pc-ends] > :is(.pc-meta, .pc-pager, .pc-footer):not(:has(+ *)),
+.pc-hero:not(:has(+ *)) {
+	visibility: hidden;
+}
+
+/* Not on the root as well: with a colour for selected text there, Chrome works out the styles of the whole page again on every change of the root, also twice for each step to another page. */
+body ::selection {
+	background: color-mix(in oklab, var(--pc-accent) 28%, transparent);
+}
+
+:focus-visible {
+	outline: 2px solid var(--pc-focus);
+	outline-offset: 2px;
+}
+
+:where(h1, h2, h3, h4, h5, h6) {
+	color: var(--pc-strong);
+	font-family: var(--pc-font-heading);
+	font-weight: var(--pc-heading-weight);
+	line-height: 1.25;
+	text-wrap: balance;
+}
+
+:where(h1) {
+	font-size: var(--pc-text-3xl);
+	letter-spacing: -0.022em;
+	line-height: 1.15;
+}
+
+:where(h2) {
+	font-size: var(--pc-text-2xl);
+	letter-spacing: -0.016em;
+}
+
+:where(h3) {
+	font-size: var(--pc-text-xl);
+	letter-spacing: -0.01em;
+}
+
+:where(h4) {
+	font-size: var(--pc-text-body);
+}
+
+:where(h5) {
+	font-size: var(--pc-text-md);
+}
+
+:where(h6) {
+	font-size: var(--pc-text-sm);
+	color: var(--pc-muted);
+}
+
+:where(p, li, dd) {
+	text-wrap: pretty;
+}
+
+:where(a) {
+	color: var(--pc-accent-text);
+	text-decoration: underline 1px color-mix(in oklab, currentColor 45%, transparent);
+	text-underline-offset: 0.22em;
+}
+
+:where(a:hover) {
+	text-decoration-color: currentColor;
+}
+
+:where(strong, b, dt, th) {
+	color: var(--pc-strong);
+}
+
+:where(h1, h2, h3, h4, h5, h6) :where(strong, b) {
+	font-weight: inherit;
+}
+
+:where(code, kbd, samp, pre) {
+	font-family: var(--pc-font-mono);
+	font-variant-ligatures: none;
+}
+
+kbd {
+	padding: 0.05rem 0.35rem;
+	border: 1px solid var(--pc-border);
+	border-bottom-width: 2px;
+	border-radius: var(--pc-radius-s);
+	font-size: 0.85em;
+}
+
+.pc-content img {
+	max-width: 100%;
+	height: auto;
+}
+
+/* The sticky bars never cover a heading or a focused element that was scrolled to. */
+html {
+	scroll-padding-block: calc(var(--pc-header-height) + 1.25rem) 2rem;
+}
+
+@media (max-width: 75rem) {
+	html:has(.pc-toc-nav) {
+		scroll-padding-block-start: calc(var(--pc-header-height) + 4rem);
+	}
+}
+
+:where(h1, h2, h3, h4, h5, h6):target {
+	border-radius: var(--pc-radius-s);
+	animation: pc-arrive 1.6s var(--pc-ease-out);
+}
+
+@keyframes pc-arrive {
+	0%,
+	30% {
+		background: var(--pc-accent-soft);
+		box-shadow: 0 0 0 0.4rem var(--pc-accent-soft);
+	}
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+	animation-duration: var(--pc-normal);
+	animation-timing-function: var(--pc-ease);
+}
+
+/* The page stays usable while a transition runs. */
+::view-transition {
+	background: var(--pc-bg);
+	pointer-events: none;
+}
+
+/*
+ * Between pages the new page comes over the old one, which stays whole below it. Fading one out before the other
+ * is there leaves an empty screen for a moment, which is a black flash in the dark theme.
+ */
+:root:active-view-transition-type(pc-page) {
+	&::view-transition-new(*) {
+		animation: none;
+		mix-blend-mode: normal;
+	}
+
+	/* What is on both pages: the new one takes over at once. */
+	&::view-transition-old(*) {
+		display: none;
+	}
+
+	&::view-transition-old(root),
+	&::view-transition-old(*):only-child {
+		display: block;
+		animation: none;
+		mix-blend-mode: normal;
+	}
+
+	&::view-transition-new(root),
+	&::view-transition-new(*):only-child {
+		animation: pc-page-in 120ms linear both;
+	}
+
+	&::view-transition-old(*):only-child {
+		animation: pc-page-in 120ms linear reverse both;
+	}
+}
+
+/*
+ * The landing page is a sheet over the docs. It lifts off them, and comes back down over them. Both pages are solid all
+ * the time: they look so different that one fading into the other would be a blur. See home-lift.ts for the names.
+ */
+:root:active-view-transition-type(pc-home) {
+	&::view-transition-group(*) {
+		animation-duration: 420ms;
+		animation-timing-function: cubic-bezier(0.4, 0, 0.1, 1);
+	}
+
+	/* Only the sheet moves, and without a soft shadow: drawing that again for each frame is slow on a large screen. */
+	&::view-transition-old(root) {
+		animation: none;
+	}
+
+	&::view-transition-new(root) {
+		z-index: 1;
+		outline: 1px solid var(--pc-border);
+		animation: pc-sheet 420ms cubic-bezier(0.4, 0, 0.1, 1) both;
+	}
+}
+
+:root:active-view-transition-type(pc-lift) {
+	&::view-transition-old(root) {
+		z-index: 2;
+		outline: 1px solid var(--pc-border);
+		animation: pc-sheet 420ms cubic-bezier(0.9, 0, 0.6, 1) reverse both;
+	}
+
+	&::view-transition-new(root) {
+		animation: none;
+	}
+}
+
+/* The bar beside the current page slides to the next one, and stays inside the sidebar when that is scrolled. */
+:root:not([data-pc-switching]) .pc-sidebar-slot > .pc-sidebar {
+	view-transition-group: contain;
+}
+
+:root:not([data-pc-switching]) .pc-sidebar-slot > .pc-sidebar a[aria-current]::before {
+	view-transition-name: pc-here;
+}
+
+::view-transition-group-children(pc-sidebar) {
+	overflow: clip;
+}
+
+@keyframes pc-sheet {
+	from {
+		transform: translateY(-100%);
+	}
+}
+
+@keyframes pc-page-in {
+	from {
+		opacity: 0;
+	}
+}
+
+.pc-anchor {
+	position: relative;
+	color: inherit;
+	text-decoration: none;
+}
+
+/* A chain link, drawn as a mask so that it takes the text colour. It becomes a check once the address is copied. */
+.pc-anchor::after {
+	--link: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2.2" stroke-linecap="round"><path d="M9.5 14.5l5-5M8 11l-2.5 2.5a4 4 0 0 0 5.5 5.5L13.5 16.5M16 13l2.5-2.5a4 4 0 0 0-5.5-5.5L10.5 7.5"/></svg>');
+
+	display: inline-block;
+	inline-size: 0.7em;
+	block-size: 0.7em;
+	margin-inline-start: 0.4em;
+	background: var(--pc-faint);
+	content: "";
+	opacity: 0;
+	mask: var(--link) center / contain no-repeat;
+	transition: opacity var(--pc-fast) var(--pc-ease);
+}
+
+.pc-anchor:is(:hover, :focus-visible, [data-copied])::after {
+	opacity: 1;
+}
+
+.pc-anchor[data-copied]::after {
+	--link: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>');
+
+	background: var(--pc-success-text);
+}
+
+@media (hover: none) {
+	.pc-anchor::after {
+		opacity: 0.55;
+	}
+}
+
+/* A sideways scroller fades at the side where there is more. */
+@supports (animation-timeline: scroll()) {
+	.pc-tablist,
+	.pc-table,
+	.pc-diagram-canvas,
+	.pc-pre:not([data-wrap]) {
+		mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+		animation: pc-fade-edges linear both;
+		animation-timeline: scroll(self inline);
+	}
+
+	[dir="rtl"] :is(.pc-tablist, .pc-table) {
+		mask-image: linear-gradient(to left, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+	}
+}
+
+@property --fade-start {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0;
+}
+
+@property --fade-end {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0;
+}
+
+@keyframes pc-fade-edges {
+	0% {
+		--fade-start: 0px;
+		--fade-end: 3rem;
+	}
+
+	12%,
+	88% {
+		--fade-start: 3rem;
+		--fade-end: 3rem;
+	}
+
+	100% {
+		--fade-start: 3rem;
+		--fade-end: 0px;
+	}
+}
+
+/* The card of a term or a link in the text. */
+.pc-hover-card {
+	position: fixed;
+	inset: auto;
+	width: max-content;
+	max-width: min(21rem, 100vw - 1.5rem);
+	margin: 0;
+	padding: var(--pc-space-3) var(--pc-space-4);
+	border: 1px solid var(--pc-border);
+	border-radius: var(--pc-radius);
+	background: var(--pc-overlay);
+	box-shadow: var(--pc-shadow-3);
+	color: var(--pc-text);
+	font-family: var(--pc-font);
+	font-size: var(--pc-text-sm);
+	font-style: normal;
+	font-weight: 400;
+	letter-spacing: normal;
+	line-height: 1.5;
+	text-align: start;
+	text-transform: none;
+	white-space: normal;
+}
+
+/* A bridge for the pointer between a link and its card. */
+.pc-hover-card::before {
+	position: absolute;
+	inset: -0.6rem 0;
+	z-index: -1;
+	content: "";
+}
+
+.pc-hover-card:popover-open {
+	overflow: visible;
+}

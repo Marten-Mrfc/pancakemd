@@ -1,0 +1,10 @@
+.pc-color-swatch {
+	display: inline-block;
+	width: 0.95em;
+	height: 0.95em;
+	margin-inline-end: 0.4em;
+	border: 1px solid color-mix(in oklab, var(--pc-text) 25%, transparent);
+	border-radius: min(0.25em, var(--pc-radius-s));
+	background: linear-gradient(var(--color) 0 0), repeating-conic-gradient(var(--pc-border) 0 25%, transparent 0 50%) 0 0 / 0.5em 0.5em;
+	vertical-align: -0.12em;
+}

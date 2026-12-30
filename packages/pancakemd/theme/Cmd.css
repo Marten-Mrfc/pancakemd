@@ -1,0 +1,85 @@
+.pc-cmd {
+	display: inline;
+	max-width: 100%;
+	margin: 0;
+	padding: 0.05em 0.45em;
+	border-radius: min(0.4em, var(--pc-radius-s));
+	background: color-mix(in oklab, var(--pc-text) 7%, transparent);
+	color: var(--pc-text);
+	font-family: var(--pc-font-mono);
+	font-size: 0.875em;
+	line-height: 1.5;
+	text-align: start;
+	overflow-wrap: anywhere;
+	box-decoration-break: clone;
+}
+
+.pc-cmd code {
+	padding: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+}
+
+.pc-cmd[data-copy] {
+	cursor: pointer;
+	transition: background-color var(--pc-fast);
+}
+
+.pc-cmd[data-copy]:hover {
+	background: color-mix(in oklab, var(--pc-text) 13%, transparent);
+}
+
+.pc-cmd-icon {
+	display: inline-grid;
+	margin-inline-start: 0.45em;
+	color: var(--pc-muted);
+	font-size: 0.85em;
+	vertical-align: -0.12em;
+}
+
+.pc-cmd-icon .pc-icon {
+	grid-area: 1 / 1;
+	vertical-align: 0;
+	transition:
+		opacity var(--pc-fast),
+		scale var(--pc-fast);
+}
+
+.pc-cmd-icon .pc-icon:last-child {
+	color: var(--pc-success-text);
+	stroke-dasharray: 24;
+	stroke-dashoffset: 24;
+}
+
+[data-copied] > .pc-cmd-icon .pc-icon:first-child {
+	opacity: 0;
+	scale: 0.7;
+}
+
+[data-copied] > .pc-cmd-icon .pc-icon:last-child {
+	stroke-dashoffset: 0;
+	transition: stroke-dashoffset var(--pc-normal) var(--pc-ease-out) 60ms;
+}
+
+.pc-cmd[data-copy-failed] {
+	outline: 1px solid var(--pc-danger);
+}
+
+@media (scripting: none) {
+	.pc-cmd-icon {
+		display: none;
+	}
+}
+
+@media print {
+	.pc-cmd-icon {
+		display: none;
+	}
+}
+
+@media (pointer: coarse) {
+	button.pc-cmd {
+		min-block-size: 2rem;
+	}
+}

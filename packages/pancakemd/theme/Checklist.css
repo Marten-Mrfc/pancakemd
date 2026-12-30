@@ -1,0 +1,73 @@
+.pc-checklist-head {
+	display: flex;
+	gap: var(--pc-space-4);
+	align-items: baseline;
+}
+
+.pc-checklist-head > .pc-tool-title {
+	margin: 0;
+}
+
+.pc-checklist-count {
+	margin-inline-start: auto;
+	color: var(--pc-muted);
+	font-size: var(--pc-text-sm);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.pc-checklist-bar {
+	height: 3px;
+	margin-block: 0.6rem 0.8rem;
+	background: linear-gradient(var(--pc-accent-text) 0 0) 0 0 / calc(var(--done) * 100%) 100% no-repeat var(--pc-border);
+	transition: background-size var(--pc-slow) var(--pc-ease);
+}
+
+.pc-checklist ul,
+.pc-checklist ol {
+	margin-block: 0;
+}
+
+.pc-checklist li {
+	margin-inline-start: 0;
+	list-style: none;
+}
+
+.pc-checklist > :is(ul, ol) {
+	padding-inline-start: 0;
+}
+
+.pc-checklist p {
+	margin-block: 0;
+}
+
+.pc-checklist label {
+	display: flex;
+	cursor: pointer;
+}
+
+.pc-checklist input {
+	flex: none;
+	cursor: pointer;
+}
+
+.pc-checklist label input {
+	margin-block-start: 0.3em;
+}
+
+.pc-checklist label:has(:checked) {
+	color: var(--pc-muted);
+	text-decoration: line-through;
+	text-decoration-color: color-mix(in oklab, currentColor 50%, transparent);
+}
+
+.pc-checklist[data-complete] .pc-checklist-bar {
+	background-color: var(--pc-success);
+	background-image: linear-gradient(var(--pc-success) 0 0);
+}
+
+@media print, (scripting: none) {
+	.pc-checklist-head button {
+		display: none;
+	}
+}

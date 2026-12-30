@@ -1,0 +1,7 @@
+{
+	"name": "bench-hugo-bare",
+	"private": true,
+	"dependencies": {
+		"hugo-extended": "0.172.2"
+	}
+}

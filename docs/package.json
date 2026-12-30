@@ -1,0 +1,17 @@
+{
+	"name": "pancakemd-docs",
+	"private": true,
+	"type": "module",
+	"description": "Documentation sites from a folder of Markdown.",
+	"scripts": {
+		"dev": "pancakemd dev",
+		"build": "pancakemd build",
+		"preview": "pancakemd preview"
+	},
+	"dependencies": {
+		"pancakemd": "workspace:*"
+	},
+	"devDependencies": {
+		"@mermanjs/node": "0.13.1"
+	}
+}

@@ -1,0 +1,158 @@
+.pc-spoiler {
+	--pc-spoiler-tone: var(--pc-note);
+	--pc-spoiler-text: var(--pc-note-text);
+	--pc-bg: var(--pc-surface);
+	position: relative;
+	margin-block: var(--pc-space-6);
+	border-radius: var(--pc-radius);
+	background: var(--pc-surface);
+	overflow: clip;
+}
+
+.pc-spoiler-info {
+	--pc-spoiler-tone: var(--pc-info);
+	--pc-spoiler-text: var(--pc-info-text);
+}
+
+.pc-spoiler-warning {
+	--pc-spoiler-tone: var(--pc-warning);
+	--pc-spoiler-text: var(--pc-warning-text);
+}
+
+.pc-spoiler-danger {
+	--pc-spoiler-tone: var(--pc-danger);
+	--pc-spoiler-text: var(--pc-danger-text);
+}
+
+.pc-spoiler-gate {
+	position: relative;
+	z-index: 1;
+	display: grid;
+	justify-items: start;
+	gap: var(--pc-space-1);
+	padding: var(--pc-space-5);
+	list-style: none;
+	cursor: pointer;
+}
+
+/* Keeps the text on the card readable over the blurred preview. */
+.pc-spoiler:not([open]) > .pc-spoiler-gate::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: color-mix(in oklab, var(--pc-bg) 82%, transparent);
+}
+
+.pc-spoiler-gate::-webkit-details-marker {
+	display: none;
+}
+
+.pc-spoiler-gate:focus-visible {
+	outline-offset: -4px;
+}
+
+.pc-spoiler-icon {
+	width: 1.5rem;
+	height: 1.5rem;
+	color: var(--pc-spoiler-text);
+}
+
+.pc-spoiler-title {
+	font-weight: 650;
+}
+
+.pc-spoiler-reason {
+	max-width: 34rem;
+	color: var(--pc-text);
+	font-size: var(--pc-text-sm);
+}
+
+.pc-spoiler-size {
+	color: var(--pc-muted);
+	font-size: var(--pc-text-xs);
+}
+
+.pc-spoiler-button {
+	margin-block-start: var(--pc-space-2);
+	padding: 0.35rem 0.9rem;
+	border: 1px solid var(--pc-border-strong);
+	border-radius: var(--pc-radius);
+	background: var(--pc-raised);
+	font-size: var(--pc-text-sm);
+	font-weight: 550;
+}
+
+.pc-spoiler-gate:hover .pc-spoiler-button {
+	border-color: var(--pc-text);
+}
+
+.pc-spoiler-hide,
+.pc-spoiler[open] > .pc-spoiler-gate > :is(.pc-spoiler-show, .pc-spoiler-reason, .pc-spoiler-size) {
+	display: none;
+}
+
+.pc-spoiler[open] > .pc-spoiler-gate {
+	position: sticky;
+	inset-block-start: calc(var(--pc-header-height) - 1px);
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+	justify-items: start;
+	gap: var(--pc-space-2);
+	padding-block: var(--pc-space-2);
+	padding-inline: var(--pc-space-5) var(--pc-space-2);
+	border-block-end: 1px solid var(--pc-border);
+	background: color-mix(in oklab, var(--pc-spoiler-tone) 8%, var(--pc-bg));
+}
+
+.pc-spoiler[open] > .pc-spoiler-gate .pc-spoiler-icon {
+	width: 1.15rem;
+	height: 1.15rem;
+}
+
+.pc-spoiler[open] > .pc-spoiler-gate > .pc-spoiler-title {
+	font-size: var(--pc-text-sm);
+}
+
+.pc-spoiler[open] > .pc-spoiler-gate > .pc-spoiler-hide {
+	display: block;
+	margin: 0;
+	padding: 0.15rem 0.6rem;
+	border-color: transparent;
+	background: none;
+}
+
+.pc-spoiler-body {
+	display: flow-root;
+	padding-inline: var(--pc-space-5);
+	padding-block-end: var(--pc-space-1);
+}
+
+.pc-spoiler-preview {
+	position: absolute;
+	inset: 0;
+	z-index: -2;
+	padding-inline: var(--pc-space-5);
+	overflow: clip;
+	font-weight: 400;
+	filter: blur(7px);
+	opacity: 0.75;
+	user-select: none;
+	pointer-events: none;
+}
+
+.pc-spoiler[open] > .pc-spoiler-gate > .pc-spoiler-preview {
+	display: none;
+}
+
+@media print {
+	.pc-spoiler::details-content {
+		content-visibility: visible;
+	}
+
+	.pc-spoiler-button,
+	.pc-spoiler-size,
+	.pc-spoiler-preview {
+		display: none;
+	}
+}

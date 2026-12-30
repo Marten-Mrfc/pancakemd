@@ -1,0 +1,81 @@
+/* Names with a type in a code block with `types`. The line under them shows once a reader turns to the block. */
+.pc-type {
+	border-radius: 2px;
+	text-decoration: underline dotted 1px transparent;
+	text-underline-offset: 0.3em;
+}
+
+.pc-code:is(:hover, :focus-within) .pc-type {
+	cursor: help;
+	text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
+}
+
+.pc-code .pc-type:is(:hover, :focus-visible) {
+	text-decoration: underline solid 1px currentColor;
+}
+
+@media (hover: none) {
+	.pc-type {
+		text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
+	}
+}
+
+.pc-type-card {
+	max-width: min(34rem, 100vw - 1.5rem);
+	color: var(--pc-text-muted);
+}
+
+.pc-type-card > * {
+	margin: 0;
+}
+
+.pc-type-card > :where(:not(:first-child)) {
+	margin-top: var(--pc-space-2);
+}
+
+.pc-type-code {
+	direction: ltr;
+	max-height: 16rem;
+	overflow: auto;
+	color: var(--pc-code-text);
+	font-family: var(--pc-font-mono);
+	font-size: 0.8125rem;
+	font-variant-ligatures: none;
+	line-height: 1.6;
+	overflow-wrap: anywhere;
+	tab-size: 2;
+	text-align: left;
+	white-space: pre-wrap;
+}
+
+.pc-type-card dl {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	align-items: baseline;
+	gap: 0.15rem var(--pc-space-3);
+}
+
+.pc-type-card dl > div {
+	display: contents;
+}
+
+.pc-type-card :is(dt, dd) {
+	margin: 0;
+}
+
+.pc-type-card :is(dt, p code, dd code) {
+	color: var(--pc-text);
+	font-family: var(--pc-font-mono);
+	font-size: 0.8125rem;
+}
+
+.pc-type-keys {
+	display: block;
+	font-size: var(--pc-text-xs);
+}
+
+@media print {
+	.pc-type {
+		text-decoration: none;
+	}
+}

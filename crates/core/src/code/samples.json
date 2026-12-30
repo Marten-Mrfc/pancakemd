@@ -1,0 +1,11 @@
+{
+	"roles": ["text", "comment", "punctuation", "keyword", "string", "constant", "function", "type", "property", "attribute", "error"],
+	"code": [
+		["ts", "// Turns a lamp on\nimport { Lamp } from \"lantern\";\nexport async function dim(lamp: Lamp, by = 10): Promise<void> {\n\tconst level = Math.max(0, lamp.level - by);\n\tif (level === null) return;\n\tawait lamp.set({ level: level, name: 'porch', on: true });\n}\nclass Porch extends Light {}\n"],
+		["rust", "/// A lamp.\npub struct Lamp { level: u8 }\nimpl Lamp {\n    pub fn on(&mut self) -> Option<String> { let n = 5; format(\"on\") }\n}\n"],
+		["py", "# Lamps\nclass Lamp(Light):\n    def dim(self, by: int = 10) -> None:\n        return max(0, len(\"porch\"))\n"],
+		["html", "<!-- A lamp -->\n<a class=\"lamp\" href=\"/porch\" hidden>On</a>\n"],
+		["json", "{ \"level\": 80, \"name\": \"porch\", \"on\": true }\n"],
+		["diff", "- removed line of code\n"]
+	]
+}
