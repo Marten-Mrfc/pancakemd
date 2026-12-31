@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: [self-hosted, crowned]
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -53,7 +53,7 @@ jobs:
   publish:
     needs: build
     if: vars.GITHUB_PAGES == 'true'
-    runs-on: [self-hosted, crowned]
+    runs-on: ubuntu-latest
     permissions:
       pages: write
       id-token: write
@@ -66,7 +66,7 @@ jobs:
 
   cloudflare:
     needs: build
-    runs-on: [self-hosted, crowned]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
       published: ${{ steps.token.outputs.present }}
@@ -105,7 +105,7 @@ jobs:
   indexnow:
     needs: [publish, cloudflare]
     if: ${{ !cancelled() && (needs.publish.result == 'success' || (needs.cloudflare.result == 'success' && needs.cloudflare.outputs.published == 'true')) }}
-    runs-on: [self-hosted, crowned]
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
