@@ -96,6 +96,7 @@ It reports broken links, missing files, unknown components, skipped heading leve
 | `-f`, `--fix` | Repairs what has one clear answer, and reports the rest. See [below](#repairs) |
 | `--only <paths>` | Reports only about these files and folders: `--only guide,blog/new.md`. Paths start in the current folder or in the content folder |
 | `--external` | Also asks other websites whether links to them still work. Good links are remembered for a day |
+| `--outdated` | Also reports pages that fell behind. See [below](#what-fell-behind) |
 | `--skip <codes>` | Leaves out problems by the code printed with them, or by the part before the `/`: `--skip image/no-alt,heading` |
 | `--json` | Prints the problems as JSON |
 
@@ -115,13 +116,29 @@ A problem with "can be repaired" beside its place has one clear answer. `--fix` 
 
 When two names are equally close, or only a number differs, PancakeMD does not guess and leaves the problem to you. It never changes files outside your site. Commit your work first, so that you can look at the changes with `git diff`.
 
+### What fell behind
+
+```sh
+npx pancakemd check --outdated
+```
+
+This compares the dates in git, and also reports:
+
+- pages that show code or types from a file that changed after the page, through `file=` or `::options`. The code on the page is new by itself, but the text around it may not be
+- translations whose original changed after them
+- pages that a language does not have yet
+
+When you have read such a page and nothing has to change, write the day in its frontmatter: `reviewed: 2026-12-31`. The page then counts as edited on that day, and a translation no longer says that its original has changed.
+
+The dates need the whole history, so use `fetch-depth: 0` in GitHub Actions. Changes that you did not commit yet count as made today.
+
 ## New
 
 ```sh
 npx pancakemd new my-docs
 ```
 
-Makes `package.json` and `content/index.md`. It never changes a file that exists. Without a name, `pancakemd new` asks where the site goes and what it starts with, and can install and start it.
+Makes `package.json`, `content/index.md` and a `.gitignore`. It never changes a file that exists. Without a name, `pancakemd new` asks where the site goes and what it starts with, and can install and start it.
 
 `--example library`, `api`, `helpcenter` or `handbook` copies a [whole example site](../examples/index.md) instead. It stops when one of its files is already there.
 

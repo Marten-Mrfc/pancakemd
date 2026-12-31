@@ -44,18 +44,20 @@ You can publish before everything is translated. A page that is not in `nl/` sho
 | "This page is not translated yet" | There is no file in the folder of the language |
 | "The original has changed since it was translated" | Git has a newer commit for the original than for the translation |
 
+`npx pancakemd check --outdated` [lists both kinds](../reference/03-commands.md#what-fell-behind).
+
 Images need no copy. A translation uses the original image, unless `nl/` has a file with the same path.
 
 ## Words of the interface
 
-"On this page", "Search" and all other words come in English, Dutch, German, French and Spanish. Change one, or add another language, with `text`:
+"On this page", "Search" and all other words come in English, Chinese (simplified), Dutch, French, German, Italian, Japanese, Portuguese (Brazilian) and Spanish. Native speakers have not read all of them, so [tell us](https://github.com/Marten-Mrfc/pancakemd/issues) when something sounds wrong. Change a text, or add another language, with `text`:
 
 ```ts title="pancakemd.config.ts"
 export default defineConfig({
-	languages: ["en", { code: "it", title: "Lanterna" }],
+	languages: ["en", { code: "sv", title: "Lyktan" }],
 	text: {
 		en: { toc: "Contents" },
-		it: { toc: "In questa pagina", search: "Cerca", next: "Avanti" },
+		sv: { toc: "På den här sidan", search: "Sök", next: "Nästa" },
 	},
 });
 ```

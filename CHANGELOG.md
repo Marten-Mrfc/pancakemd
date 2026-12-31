@@ -7,6 +7,11 @@ All notable changes to PancakeMD are written here. The format is [Keep a Changel
 ### Added
 
 - `cloudflare` in the config makes a site ready for `npx wrangler deploy`, without a settings file. The site gets a search for AI agents at `/.well-known/search`, an MCP server at `/mcp`, videos that play in Safari, and lasting redirects to its pages. With `feedback: true` it also keeps the answers to "Was this page helpful?"
+- `pancakemd check --outdated` finds pages that show code which changed after them, translations that are behind their original, and pages that a language does not have. `reviewed: 2026-12-31` in the frontmatter says that a page is still right
+- A [skill for coding assistants](https://pancakemd.com/guide/ai/#an-assistant-that-writes-your-docs), which teaches them to write PancakeMD pages: `npx skills add Marten-Mrfc/pancakemd`
+- The menus, buttons and messages in Chinese (simplified), Italian, Japanese and Brazilian Portuguese
+- `pancakemd new` writes a `.gitignore`
+- The guide says how to [keep a site for some people only](https://pancakemd.com/guide/publishing/#only-for-some-people), and how to have [comments below a page](https://pancakemd.com/guide/print-offline/#comments-below-a-page)
 - `/.well-known/agent-skills/index.json`, where agents look for the skill that explains your docs
 
 ### Fixed

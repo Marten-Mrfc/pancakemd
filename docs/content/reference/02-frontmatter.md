@@ -34,6 +34,7 @@ badge: new
 | `autoTerms` | `true` | `false` marks no [glossary terms](../components/glossary.md) by itself on this page |
 | `aiDisclosure` | none | Says how AI was used, with a short explanation: `human`, `human-checked`, `human-assisted`, `ai-drafted-rewritten`, `ai-drafted-reviewed` or `ai-generated` |
 | `date` | none | Day of publication, as `2026-12-18`. Makes the page a [post](../guide/15-blog.md) and puts it in the [feed](../components/changelog.md#let-readers-follow-it) of its folder |
+| `reviewed` | none | Day on which you last read the page and found it right, as `2026-12-31`. For [`check --outdated`](./03-commands.md#what-fell-behind) |
 | `authors` | none | Who wrote the page, as names or as keys of `content/data/authors.yml`. `author` works too |
 | `tags` | none | Subjects of a post, as a list or with commas between them |
 | `feed` | `true` | `false` leaves out the feeds of a changelog or folder |

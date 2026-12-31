@@ -323,6 +323,13 @@ impl Engine {
             .collect()
     }
 
+    /// Files that a page takes code, texts or types from, as paths from the content folder.
+    pub fn used_files(&self, source: &str) -> Vec<&str> {
+        let page = self.pages.get(source);
+        page.map(|page| page.uses.includes.iter().map(String::as_str).collect())
+            .unwrap_or_default()
+    }
+
     /// Takes in changes to files or folders in the content folder: added, edited, renamed or removed. Many at once take
     /// little longer than one.
     pub fn update(&mut self, sources: &[impl AsRef<str>]) -> Update {
@@ -1116,7 +1123,12 @@ impl Engine {
         };
         page.last_updated = own.map(|edits| edits.last);
         page.contributors = own.map(|edits| edits.authors.clone()).unwrap_or_default();
-        page.original_updated = original.filter(|_| !page.fallback).map(|edits| edits.last);
+        let reviewed = page.frontmatter.get("reviewed").and_then(Value::as_str);
+        let reviewed = reviewed.filter(|day| changelog::is_date(day));
+        let is_reviewed = |last: i64| reviewed.is_some_and(|day| git::iso_date(last).as_str() <= day);
+        page.original_updated = original
+            .filter(|edits| !page.fallback && !is_reviewed(edits.last))
+            .map(|edits| edits.last);
     }
 
     /// About how many pages the site gets, without reading files.

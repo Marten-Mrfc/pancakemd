@@ -21,7 +21,8 @@ describe("translator", () => {
 
 test("built-in translations fill in the same values as the English text", () => {
 	const values = (text = "") => [...new Set(text.match(/\{\w+\}/g))].sort();
-	for (const language of resolveLanguages({ languages: ["de", "es", "fr", "nl"] })) {
+	for (const language of resolveLanguages({ languages: ["de", "es", "fr", "it", "ja", "nl", "pt", "zh"] })) {
+		expect({ code: language.code, missing: language.missing }).toEqual({ code: language.code, missing: [] });
 		for (const [key, text] of Object.entries(en)) {
 			expect({ code: language.code, key, values: values(language.text[key]) }).toEqual({ code: language.code, key, values: values(text) });
 		}
@@ -42,6 +43,11 @@ describe("resolveLanguages", () => {
 		expect(arabic?.text.toc).toBe("المحتويات");
 		expect(arabic?.text.next).toBe("Next");
 		expect(arabic?.missing).toContain("next");
+	});
+
+	test("has Chinese in simplified characters only", () => {
+		const texts = resolveLanguages({ languages: ["zh-CN", "zh-Hans", "zh-TW", "zh-Hant-HK", "pt-BR"] }).map(({ text }) => text.search);
+		expect(texts).toEqual(["搜索", "搜索", "Search", "Search", "Buscar"]);
 	});
 
 	test("explains mistakes", () => {

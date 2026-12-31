@@ -18,6 +18,8 @@ export interface NativeEngine {
 	rename(name: string): void;
 	/** Files outside of the content folder that pages take code from, as paths from that folder. */
 	outsideFiles(): string[];
+	/** Files that a page takes code, texts or types from, as paths from the content folder. */
+	usedFiles(source: string): string[];
 	diagnostics(): string;
 	/** The sidebars and the sections in the header, before `nav` in the config. */
 	navigation(): string;

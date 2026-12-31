@@ -20,7 +20,7 @@ Any version of [Node](https://nodejs.org) that still gets updates is fine, and [
 npx pancakemd new my-docs
 ```
 
-You get a folder with one page and a `package.json`. Without a name, `pancakemd new` asks where the site goes and what you start with, and can do the next step for you.
+You get a folder with one page, a `package.json` and a `.gitignore`. Without a name, `pancakemd new` asks where the site goes and what you start with, and can do the next step for you.
 
 ### Start it
 
@@ -99,7 +99,7 @@ Hello.
 :::
 
 :::details[Use it in a repository with git]
-Add `node_modules` and `dist` to your `.gitignore`. `npx pancakemd doctor --fix` does that for you.
+`npx pancakemd new` writes a `.gitignore` that leaves out `node_modules` and `dist`. In a site that has none, `npx pancakemd doctor --fix` does that for you.
 :::
 
 ## You have docs already

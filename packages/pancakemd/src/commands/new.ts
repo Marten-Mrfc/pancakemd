@@ -5,7 +5,7 @@ import { INSTALL_FROM, REQUIREMENT, banner, color, nextSteps, pathText, plural, 
 import { PACKAGE } from "../package-dir";
 import { displayPath, slashes } from "../paths";
 import { askChoice, askText, askYes } from "./ask";
-import { createSite, isEmptyFolder, packageCommands, projectFile } from "./starter.js";
+import { IGNORED, createSite, isEmptyFolder, packageCommands, projectFile } from "./starter.js";
 
 export const EXAMPLES = join(PACKAGE, "examples");
 
@@ -73,7 +73,6 @@ export function newSite(name: string | undefined, example?: string): void {
 	banner("new");
 	const { steps } = make(name ?? ".", example);
 	nextSteps(steps);
-	console.log(color.dim("  Using git? Add node_modules and dist to .gitignore.\n"));
 }
 
 function make(name: string, example?: string): { dir: string; steps: string[] } {
@@ -126,7 +125,11 @@ function copyExample(target: string, example: string): { dir: string; created: s
 	if (!hadPackage) {
 		writeFileSync(join(dir, "package.json"), projectFile(basename(dir), REQUIREMENT));
 	}
-	return { dir, created: [...(hadPackage ? [] : ["package.json"]), ...files.sort()], hadPackage };
+	const hadIgnore = existsSync(join(dir, ".gitignore"));
+	if (!hadIgnore) {
+		writeFileSync(join(dir, ".gitignore"), IGNORED);
+	}
+	return { dir, created: [...(hadPackage ? [] : ["package.json"]), ...files.sort(), ...(hadIgnore ? [] : [".gitignore"])], hadPackage };
 }
 
 function quoted(path: string): string {

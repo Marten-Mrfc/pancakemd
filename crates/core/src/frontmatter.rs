@@ -43,6 +43,7 @@ const FIELDS: &[(&str, Type)] = &[
     ("seoTitle", Type::Text),
     ("seoDescription", Type::Text),
     ("date", Type::Any),
+    ("reviewed", Type::Any),
     ("feed", Type::Flag),
     ("changelog", Type::Flag),
     ("tags", Type::Any),

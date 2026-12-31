@@ -114,7 +114,8 @@ describe("new", () => {
 		expect(made.code).toBe(0);
 		expect(made.output).toContain('cd "My Docs"');
 		const root = join(project.root, "My Docs");
-		expect(readdirSync(root).sort()).toEqual(["content", "package.json"]);
+		expect(readdirSync(root).sort()).toEqual([".gitignore", "content", "package.json"]);
+		expect(await project.read("My Docs/.gitignore")).toBe("node_modules\ndist\n");
 		expect(JSON.parse(await project.read("My Docs/package.json")).name).toBe("my-docs");
 		const built = await pancakemd(root, ["build", "--strict"]);
 		expect(built.output).toContain("Built 1 page");

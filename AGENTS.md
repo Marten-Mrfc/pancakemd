@@ -17,6 +17,7 @@ A fast docs framework. A Rust engine parses Markdown, directives and component t
 - `docs`: PancakeMD's own documentation, built with PancakeMD; update it when an option or component changes
 - `tests`: unit, site and browser tests, and screenshots; `tests/README.md` says how to add a component; `tests/readme-pictures.ts` takes the pictures of the README, `tests/pictures.ts` and `tests/terminal-output.ts` those and the command output in `docs`
 - `bench`: generates N pages and times build and dev mode; its README has the results
+- `skills/pancakemd`: what `npx skills add` gives a coding assistant, to write PancakeMD pages; change it with the syntax. `tests/site/skill.test.ts` checks its examples
 - `scripts`: native copy step and npm platform packages; `.github/workflows/release.yml` makes a GitHub release on `v*` tags, and publishes to npm only when asked
 
 ## Contracts

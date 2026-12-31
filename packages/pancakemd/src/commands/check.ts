@@ -14,10 +14,13 @@ import { RenderPool } from "../pool";
 import type { Diagnostic, Edit, Fragment, Heading, Page } from "../types";
 import { type ExternalLink, checkExternalLinks } from "./external-links";
 import { type Repair, repair } from "./fix";
+import { outdatedPages } from "./outdated";
 
 export interface CheckOptions {
 	/** Also request every link to another website. */
 	external?: boolean;
+	/** Also compare the dates in git: of pages with the code they show, and of translations with their originals. */
+	outdated?: boolean;
 	/** Codes to leave out, such as "image" or "image/no-alt". */
 	skip?: string[];
 	/** Files and folders to report about, from the current folder or from the content folder. */
@@ -80,7 +83,8 @@ interface Findings {
 }
 
 async function look(root: string, options: CheckOptions, talk: boolean): Promise<Findings> {
-	const config = await loadConfig(root);
+	const loaded = await loadConfig(root);
+	const config = options.outdated ? { ...loaded, lastUpdated: true } : loaded;
 	const isAsked = chosen(options.only, config);
 	const use = { images: false, drafts: true };
 	const editions = openEditions(config, false, config.problems)
@@ -116,6 +120,9 @@ async function look(root: string, options: CheckOptions, talk: boolean): Promise
 			clearProgress();
 		}
 		notes.push(`${plural(links.size, "link")} to other websites${result.unsure > 0 ? `, ${result.unsure} could not be checked` : ""}`);
+	}
+	if (options.outdated) {
+		found.push(...outdatedPages(config, editions));
 	}
 	const problems = uniqueDiagnostics(found)
 		.filter(({ code }) => !options.skip?.some((skip) => code === skip || code.startsWith(`${skip}/`)))

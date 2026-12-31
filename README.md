@@ -103,6 +103,8 @@ my-docs/
 
 [API pages](https://pancakemd.com/guide/api/) from an OpenAPI file, [versions](https://pancakemd.com/guide/versions/), [languages](https://pancakemd.com/guide/languages/) and a [blog](https://pancakemd.com/guide/blog/) are there when you need them. `npx pancakemd check` finds broken links, and `npx pancakemd migrate` [converts a site](https://pancakemd.com/guide/moving/) made with Docusaurus, VitePress, Starlight or MkDocs.
 
+Let a coding assistant write the pages? `npx skills add Marten-Mrfc/pancakemd` teaches it [how](https://pancakemd.com/guide/ai/#an-assistant-that-writes-your-docs).
+
 ## Change any part of it
 
 One line gives the site your colour, in the light and the dark theme:

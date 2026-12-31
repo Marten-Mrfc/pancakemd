@@ -9,8 +9,11 @@ This page is \`content/index.md\`. Save a change to it, and the browser shows it
 Every other Markdown file in \`content\` becomes a page too. Make \`content/guide/install.md\` to get a sidebar.
 `;
 
+/** What install and build make does not belong in git. */
+export const IGNORED = "node_modules\ndist\n";
+
 /**
- * Makes a new site: a package.json and one page. Never changes a file that is already there.
+ * Makes a new site: a package.json, one page and a .gitignore. Never changes a file that is already there.
  * @param {string} dir
  * @param {string} requirement the version of pancakemd, or the address of its package
  * @returns {{ dir: string, created: string[], hadPackage: boolean }}
@@ -28,6 +31,7 @@ export function createSite(dir, requirement) {
 	const files = {
 		"package.json": projectFile(name, requirement),
 		"content/index.md": HOME(words.charAt(0).toUpperCase() + words.slice(1)),
+		".gitignore": IGNORED,
 	};
 	const hadPackage = existsSync(join(root, "package.json"));
 	mkdirSync(join(root, "content"), { recursive: true });

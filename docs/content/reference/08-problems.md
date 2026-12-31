@@ -40,6 +40,7 @@ Each problem has a code, such as `link/missing-page`. In a terminal that knows l
 | Code | What it means | What to do |
 |---|---|---|
 | `page/same-title` | Two pages in one folder have the same title | Give each a title that tells them apart |
+| `page/code-changed` | The page shows code from a file that changed after the page. Only with `check --outdated` | Read the text around the code. Change it, or write `reviewed` with the day in the frontmatter |
 
 ## route
 
@@ -172,6 +173,15 @@ Each problem has a code, such as `link/missing-page`. In a terminal that knows l
 | Code | What it means | What to do |
 |---|---|---|
 | `version/missing` | The branch or tag of an older [version](../guide/14-versions.md) was not found | Correct its name, or fetch the whole git history |
+
+## translation
+
+Only with [`check --outdated`](./03-commands.md#what-fell-behind).
+
+| Code | What it means | What to do |
+|---|---|---|
+| `translation/missing` | A language does not have this page | Translate the file into the folder of that language |
+| `translation/outdated` | The original changed after the translation | Bring the translation up to date, or write `reviewed` with the day in its frontmatter |
 
 ## nav
 

@@ -137,6 +137,22 @@ Run `npx pancakemd build` and upload `dist/`. If your host lets you choose, show
 :::
 ::::
 
+## Only for some people
+
+A site of plain files cannot ask who somebody is, so the host has to. Turn it on there before the first publish, because the search index, `llms.txt` and the Markdown copies hold all of your text too. The host then protects those along with the pages.
+
+| Host | What it has | Where |
+|---|---|---|
+| Cloudflare | Sign in by email address, by email domain or as a member of your account | The **Access** tab of the Worker, with **All traffic**. [Cloudflare Access](https://developers.cloudflare.com/workers/configuration/cloudflare-access/) has to be set up once for your account |
+| Vercel | Sign in with a Vercel account that may open the project, on every plan. A password costs extra | **Settings**, **Deployment Protection**, **All Deployments**. [More](https://vercel.com/docs/deployment-protection) |
+| Netlify | One password for everybody, on a Pro plan | **Project configuration**, **General**, **Visitor access**. [More](https://docs.netlify.com/manage/security/secure-access-to-sites/password-protection/) |
+| GitHub Pages | Only for organizations with GitHub Enterprise Cloud. On other plans the site is public, also when the repository is private | **Settings**, **Pages**, **GitHub Pages visibility**. [More](https://docs.github.com/en/enterprise-cloud@latest/pages/getting-started-with-github-pages/changing-the-visibility-of-your-github-pages-site) |
+| Your own server | A password in the settings of the server, such as `auth_basic` in nginx | |
+
+Plans change, so check the page of your host. These are from 31 December 2026.
+
+Open an address such as `/llms-full.txt` in a private window afterwards. You should see a login page, and not your text. `noindex`, `unlisted` and `searchEngines: false` keep a page out of lists, but everybody with the address can still read it.
+
 ## Files at the root
 
 Everything in `content/public/` goes to the root of the site as it is, for example `content/public/CNAME` or a [`security.txt`](https://www.rfc-editor.org/rfc/rfc9116) in `content/public/.well-known/`. Your own `robots.txt` replaces the one from the build. Your own `_headers` and `_redirects` are added to it.

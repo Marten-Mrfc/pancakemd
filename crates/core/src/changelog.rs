@@ -216,7 +216,8 @@ fn is_version(name: &str) -> bool {
     core.contains('.') && parts == BTreeSet::from([true]) && !name.contains(char::is_whitespace)
 }
 
-fn is_date(text: &str) -> bool {
+/// Whether a text is a day such as `2026-12-18`.
+pub fn is_date(text: &str) -> bool {
     text.len() == 10
         && text.bytes().enumerate().all(|(i, byte)| match i {
             4 | 7 => byte == b'-',

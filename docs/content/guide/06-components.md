@@ -74,7 +74,7 @@ import type { LayoutProps } from "pancakemd";
 
 export default function Reviewed({ page }: LayoutProps) {
 	const { reviewed } = page.frontmatter;
-	return reviewed ? <p class="reviewed">Checked in {String(reviewed)}</p> : null;
+	return reviewed ? <p class="reviewed">Checked on {String(reviewed)}</p> : null;
 }
 ```
 

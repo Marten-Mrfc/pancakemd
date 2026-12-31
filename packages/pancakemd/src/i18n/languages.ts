@@ -8,8 +8,14 @@ const BUILT_IN: Record<string, () => Texts> = {
 	en: () => en,
 	es: () => (require("./es") as typeof import("./es")).es,
 	fr: () => (require("./fr") as typeof import("./fr")).fr,
+	it: () => (require("./it") as typeof import("./it")).it,
+	ja: () => (require("./ja") as typeof import("./ja")).ja,
 	nl: () => (require("./nl") as typeof import("./nl")).nl,
+	pt: () => (require("./pt") as typeof import("./pt")).pt,
+	zh: () => (require("./zh") as typeof import("./zh")).zh,
 };
+/** Chinese in traditional characters. The built-in texts have the simplified ones. */
+const TRADITIONAL = /^zh-(?:.*\b)?(?:hant|tw|hk|mo)\b/i;
 const RIGHT_TO_LEFT = new Set(["ar", "arc", "ckb", "dv", "fa", "he", "ks", "ps", "sd", "ug", "ur", "yi"]);
 
 export interface ResolvedLanguage extends Language {
@@ -73,7 +79,7 @@ function languageName(code: string): string | undefined {
 }
 
 function builtIn(code: string): Texts | undefined {
-	return (BUILT_IN[code] ?? BUILT_IN[baseOf(code)])?.();
+	return TRADITIONAL.test(code) ? undefined : BUILT_IN[baseOf(code)]?.();
 }
 
 function baseOf(code: string): string {

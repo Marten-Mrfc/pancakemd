@@ -270,6 +270,15 @@ impl Engine {
     }
 
     #[napi]
+    pub fn used_files(&self, source: String) -> Vec<String> {
+        read(&self.inner)
+            .used_files(&source)
+            .into_iter()
+            .map(str::to_string)
+            .collect()
+    }
+
+    #[napi]
     pub fn diagnostics(&self) -> Result<String> {
         to_json(&read(&self.inner).diagnostics())
     }

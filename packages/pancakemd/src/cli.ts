@@ -144,10 +144,12 @@ const COMMANDS: Record<string, Command> = {
 			["pancakemd check", "Check every page"],
 			["pancakemd check --fix", "Repair what has one clear answer"],
 			["pancakemd check --external", "Check links to other websites too"],
+			["pancakemd check --outdated", "Find pages and translations that fell behind"],
 			["pancakemd check --skip heading", "Leave out what you do not mind"],
 		],
 		options: {
 			external: { type: "boolean", description: "Also ask other websites whether links to them still work" },
+			outdated: { type: "boolean", description: "Also find pages whose code changed after them, and translations that are missing or behind" },
 			fix: { type: "boolean", short: "f", description: "Repair what has one clear answer, such as a misspelled name or link" },
 			only: { type: "string", value: "<paths>", description: "Report about these files and folders, such as guide,blog/new.md" },
 			skip: { type: "string", value: "<codes>", description: "Leave out problems by code, such as image/no-alt,heading" },
@@ -156,8 +158,8 @@ const COMMANDS: Record<string, Command> = {
 		run: async (root, values) => {
 			const { check } = await import("./commands/check");
 			const list = (value: Values[string]) => string(value)?.split(",").map((item) => item.trim()).filter(Boolean);
-			const { external, json, fix } = values;
-			const problems = await check(root, { external: external === true, json: json === true, fix: fix === true, only: list(values.only), skip: list(values.skip) });
+			const { external, outdated, json, fix } = values;
+			const problems = await check(root, { external: external === true, outdated: outdated === true, json: json === true, fix: fix === true, only: list(values.only), skip: list(values.skip) });
 			return problems.length > 0 ? 1 : 0;
 		},
 	},
