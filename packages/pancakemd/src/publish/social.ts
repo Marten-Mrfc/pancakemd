@@ -1,4 +1,5 @@
 import { mkdirSync } from "node:fs";
+import { rename } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { cacheFolder } from "../cache-folder";
 import type { ResolvedConfig } from "../config";
@@ -44,6 +45,7 @@ export class CardWriter {
 	private known = new Set<string>();
 	private writing: Promise<void>[] = [];
 	private started = 0;
+	private parts = 0;
 	private cache: string;
 
 	constructor(private config: ResolvedConfig) {
@@ -81,7 +83,8 @@ export class CardWriter {
 		await Promise.all(
 			(await writeCardFiles(files, FONTS)).map(async ({ svg, cached, target }) => {
 				const png = await otherPng(this.config.root, svg);
-				await Promise.all([Bun.write(cached, png), Bun.write(target, png)]);
+				const part = `${cached}.${process.pid}-${this.parts++}.part`;
+				await Promise.all([Bun.write(part, png).then(() => rename(part, cached)), Bun.write(target, png)]);
 			}),
 		);
 	}

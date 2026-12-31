@@ -2,7 +2,8 @@ mod page_cache;
 mod writer;
 
 use std::collections::{BTreeMap, HashMap};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, PoisonError, RwLock, RwLockReadGuard, RwLockWriteGuard};
 
 use mimalloc::MiMalloc;
@@ -408,7 +409,7 @@ fn write_card(card: &Card, fonts: &[PathBuf]) -> std::io::Result<bool> {
             let Some(png) = pancakemd_core::cards::draw(&card.svg, fonts) else {
                 return Ok(false);
             };
-            std::fs::write(&card.cached, &png)?;
+            keep(&card.cached, &png)?;
             png
         }
     };
@@ -417,6 +418,18 @@ fn write_card(card: &Card, fonts: &[PathBuf]) -> std::io::Result<bool> {
     }
     std::fs::write(&card.target, png)?;
     Ok(true)
+}
+
+/// Two languages can have the same picture, and the second one reads this file while the first writes it.
+fn keep(cached: &Path, png: &[u8]) -> std::io::Result<()> {
+    static COUNT: AtomicU32 = AtomicU32::new(0);
+    let number = COUNT.fetch_add(1, Ordering::Relaxed);
+    let part = cached.with_extension(format!("{}-{number}.part", std::process::id()));
+    std::fs::write(&part, png)?;
+    std::fs::rename(&part, cached).or_else(|error| {
+        std::fs::remove_file(&part)?;
+        if cached.exists() { Ok(()) } else { Err(error) }
+    })
 }
 
 /// Writes the pictures for shared links. Gives the places in the list of those that this cannot draw.

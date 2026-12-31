@@ -21,7 +21,7 @@ npx pancakemd dev
 ### Known limits
 
 - Options and component names can still change before 1.0.
-- It has not been tried on a real iPhone. Of the hosting providers, only GitHub Pages was tried for real.
+- It has not been tried on a real iPhone. Of the hosting providers, only GitHub Pages and Cloudflare were tried for real.
 - There are no pages for GraphQL or AsyncAPI.
 
 ### Licences

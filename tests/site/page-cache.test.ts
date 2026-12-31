@@ -187,6 +187,18 @@ describe("other files of the last build", () => {
 		expect(site.out("price.txt")).toBe("3");
 	});
 
+	test("have a whole picture for shared links in every language", async () => {
+		const languages = ["en", "nl", "de", "fr", "es", "it", "pt", "da"];
+		const pages = Object.fromEntries(languages.slice(1).map((language) => [`content/${language}/index.md`, page("Lamp.")]));
+		for (let i = 0; i < 5; i++) {
+			const site = testSite({ ...PAGES, ...pages, "pancakemd.config.ts": `export default { title: "Lamp", site: "https://lamp.example", languages: ${JSON.stringify(languages)} };\n` });
+			await site.build();
+			const pictures = Object.entries(filesIn(join(site.root, "dist"))).filter(([name]) => /social\.\w+\.png$/.test(name));
+			expect(pictures).toHaveLength(languages.length);
+			expect(new Set(pictures.map(([, hash]) => hash)).size).toBe(1);
+		}
+	}, MANY_BUILDS);
+
 	test("include one sitemap for all languages", async () => {
 		const site = testSite({
 			...PAGES,
