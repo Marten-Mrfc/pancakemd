@@ -34,6 +34,7 @@ export const SHAPES: Record<string, Shape> = {
 	code: { names: ["light", "dark", "links"] },
 	aiCrawlers: { names: ["training", "search", "assistants", "bots"] },
 	webmcp: { names: ["originTrial"], required: ["originTrial"] },
+	cloudflare: { names: ["name", "domain", "search", "mcp", "feedback"] },
 	browserAi: { names: ["summary", "ask"] },
 	api: { names: ["console", "samples"] },
 	search: { names: ["synonyms", "report"] },

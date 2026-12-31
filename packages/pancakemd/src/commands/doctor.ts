@@ -166,13 +166,13 @@ function history({ content, lastUpdated }: ResolvedConfig): Finding[] {
 }
 
 /** What install and build make does not belong in git. */
-function ignored({ root, out }: ResolvedConfig): Finding[] {
+function ignored({ root, out, cloudflare }: ResolvedConfig): Finding[] {
 	const isOwn = existsSync(join(root, "package.json")) && existsSync(join(root, ".git"));
 	const folder = slashes(relative(root, out));
 	if (!isOwn || !Bun.which("git") || folder.startsWith("..") || isAbsolute(folder)) {
 		return [];
 	}
-	const missing = ["node_modules", folder].filter((name) => Bun.spawnSync(["git", "check-ignore", "-q", `${name}/`], { cwd: root }).exitCode === 1);
+	const missing = ["node_modules", folder, ...(cloudflare ? [".wrangler"] : [])].filter((name) => Bun.spawnSync(["git", "check-ignore", "-q", `${name}/`], { cwd: root }).exitCode === 1);
 	if (missing.length === 0) {
 		return [{ name: "Git", state: "leaves out what install and build make" }];
 	}

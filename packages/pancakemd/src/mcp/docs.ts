@@ -1,11 +1,8 @@
-import { ANSWER_PAGES, type Docs, copiesOf, withoutFiller } from "pancakemd/theme/lib/docs-tools";
-import { createEngine } from "pancakemd/theme/lib/search-engine";
+import type { Docs } from "pancakemd/theme/lib/docs-tools";
 import { type ResolvedConfig, loadConfig } from "../config";
 import { editionEngine, loadEdition, openEditions } from "../editions";
 import { exportOptions } from "../special";
-
-/** Gets one published file, such as `search/index.json`, or undefined when it does not exist. */
-type Files = (file: string) => Promise<string | undefined>;
+import { type Files, docsFrom } from "./files";
 
 /** How long files are used before looking for changes. */
 const LOCAL_FRESH = 5_000;
@@ -28,7 +25,7 @@ export async function localDocs(root: string): Promise<Docs> {
 		loaded = performance.now();
 		return true;
 	};
-	return docs(config.title, config.base, get, refresh);
+	return docsFrom(config.title, config.base, get, refresh);
 }
 
 function exported(config: ResolvedConfig): Map<string, string> {
@@ -69,7 +66,7 @@ export async function hostedDocs(address: string): Promise<Docs> {
 		throw new NoDocsError(`${home.href} is not a site built with PancakeMD, or its search is turned off`);
 	}
 	const title = /^# (.+)/m.exec((await get("llms.txt")) ?? "")?.[1] ?? home.hostname;
-	return docs(title, home.pathname, get, refresh);
+	return docsFrom(title, home.pathname, get, refresh);
 }
 
 async function download(url: URL): Promise<string | undefined> {
@@ -81,33 +78,4 @@ async function download(url: URL): Promise<string | undefined> {
 		throw new Error(`${url.href} answered ${response.status}`);
 	}
 	return response.text();
-}
-
-function docs(title: string, base: string, get: Files, refresh: () => boolean): Docs {
-	const engine = createEngine(async (file) => {
-		const text = await get(`search/${file}`);
-		if (text === undefined) {
-			throw new Error(`the search index has no ${file}`);
-		}
-		return file.endsWith(".json") ? JSON.parse(text) : text;
-	});
-	return {
-		title,
-		search: async (query) => {
-			if (refresh()) {
-				await engine.refresh();
-			}
-			return engine.search(withoutFiller(query), undefined, undefined, ANSWER_PAGES, true);
-		},
-		read: async (path) => {
-			refresh();
-			for (const file of copiesOf(path, base)) {
-				const text = await get(file);
-				if (text !== undefined) {
-					return text;
-				}
-			}
-			return undefined;
-		},
-	};
 }

@@ -37,7 +37,9 @@ GitHub also differs in three ways: it links `name@1.2.0` as an email address whe
 | [robots.txt, RFC 9309](https://www.rfc-editor.org/rfc/rfc9309) | Yes | With the `aiCrawlers` option. Adds [Content Signals](https://contentsignals.org) and the draft for [AI preferences](https://datatracker.ietf.org/wg/aipref/about/) when you refuse something |
 | [TDM Reservation Protocol](https://www.w3.org/community/reports/tdmrep/CG-FINAL-tdmrep-20240510/) | Partly | A mark on every page when `aiCrawlers` refuses training. No policy file |
 | [WebMCP](https://webmachinelearning.github.io/webmcp/) | Yes | The version in Chrome 149 to 165, and the draft of December 2026. Tried in Chrome 159 |
-| Agentic Resource Discovery, a draft | Partly | `ard.json` with one skill |
+| Agentic Resource Discovery, a draft | Partly | `ard.json` with one skill, and the MCP server of a site at Cloudflare |
+| [Agent Skills](https://agentskills.io) discovery 0.2.0 | Yes | `/.well-known/agent-skills/index.json`, for a site at the root of a domain |
+| [HTTP QUERY, RFC 10008](https://www.rfc-editor.org/rfc/rfc10008) | Partly | For the [search for agents](../guide/22-cloudflare.md#search-for-agents) at Cloudflare |
 | [IndexNow](https://www.indexnow.org/documentation) | Yes | With the `indexNow` option and `pancakemd indexnow` |
 | [RSS 2.0](https://www.rssboard.org/rss-specification), [Atom, RFC 4287](https://www.rfc-editor.org/rfc/rfc4287) and [JSON Feed 1.1](https://www.jsonfeed.org/version/1.1/) | Yes | For changelogs and dated folders |
 | [schema.org](https://schema.org) | Yes | `TechArticle`, `BlogPosting` with authors, `BreadcrumbList` and `WebSite` |
@@ -55,7 +57,7 @@ The [W3C validator](https://validator.github.io/validator/) still reports a few 
 | Standard | Follows it | What that means |
 |---|---|---|
 | [OpenAPI](https://www.openapis.org) 3.0, 3.1, 3.2 and Swagger 2 | Yes | See [API pages](../guide/12-api.md) |
-| [Model Context Protocol](https://modelcontextprotocol.io) | Yes | `pancakemd mcp`, revisions up to 2026-07-28 |
+| [Model Context Protocol](https://modelcontextprotocol.io) | Yes | `pancakemd mcp`, and `/mcp` [at Cloudflare](../guide/22-cloudflare.md#mcp-server) with a server card. Revisions up to 2026-07-28 |
 | [Command Line Interface Guidelines](https://clig.dev) | Partly | Help, `--version`, suggestions for typos, exit codes, errors on stderr and `NO_COLOR` work. Only `check` has `--json` |
 
 ## PancakeMD's own repository

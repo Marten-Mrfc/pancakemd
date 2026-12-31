@@ -4,7 +4,7 @@ import { HASHED, IMAGES } from "./names";
 import type { Redirect } from "./redirects";
 
 /** Cloudflare reads at most 2000 plain redirects; pages with a meta refresh cover the rest. */
-const REDIRECT_LINES = 2000;
+export const REDIRECT_LINES = 2000;
 
 /** Parts of the search index. Search asks for them with the version of the index in the address, so an old one is never used. */
 const SEARCH = ["p/*", "t/*", "words.txt"];

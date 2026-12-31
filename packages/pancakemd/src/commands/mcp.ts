@@ -1,4 +1,5 @@
 import { createInterface } from "node:readline";
+import { VERSION } from "../log";
 import { hostedDocs, localDocs } from "../mcp/docs";
 import { createProtocol } from "../mcp/protocol";
 
@@ -8,7 +9,7 @@ const PARSE_ERROR = -32700;
 export async function mcp(site: string): Promise<void> {
 	console.log = console.error;
 	const docs = /^https?:/.test(site) ? await hostedDocs(site) : await localDocs(site);
-	const respond = createProtocol(docs);
+	const respond = createProtocol(docs, { name: "pancakemd", version: VERSION });
 	const answerTo = async (line: string) => {
 		let message: unknown;
 		try {

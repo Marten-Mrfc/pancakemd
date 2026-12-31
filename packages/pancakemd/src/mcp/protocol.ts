@@ -1,20 +1,19 @@
 import { type Arguments, type Docs, ToolError, toolsFor } from "pancakemd/theme/lib/docs-tools";
-import { VERSION } from "../log";
 
 /** The version without a handshake: every request says which version it uses. */
-const CURRENT = "2026-07-28";
+export const CURRENT = "2026-07-28";
 /** Versions that start with `initialize`, the newest first. */
-const WITH_HANDSHAKE = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
+export const WITH_HANDSHAKE = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const META = "io.modelcontextprotocol/";
 const HOUR = 3_600_000;
 
-const INVALID_REQUEST = -32600;
-const UNKNOWN_METHOD = -32601;
+export const INVALID_REQUEST = -32600;
+export const UNKNOWN_METHOD = -32601;
 const INVALID_PARAMS = -32602;
 const INTERNAL = -32603;
-const UNSUPPORTED_VERSION = -32022;
+export const UNSUPPORTED_VERSION = -32022;
 
-type Json = Record<string, unknown>;
+export type Json = Record<string, unknown>;
 
 class RpcError extends Error {
 	constructor(
@@ -26,10 +25,10 @@ class RpcError extends Error {
 	}
 }
 
-/** Answers messages of the Model Context Protocol. A notification gets no answer. */
-export function createProtocol(docs: Docs): (message: unknown) => Promise<Json | undefined> {
+/** Answers messages of the Model Context Protocol. A notification gets no answer. It also runs on Cloudflare, so it can use nothing of Bun or Node. */
+export function createProtocol(docs: Docs, server: { name: string; version: string }): (message: unknown) => Promise<Json | undefined> {
 	const tools = toolsFor(docs.title);
-	const serverInfo = { name: "pancakemd", title: docs.title, version: VERSION };
+	const serverInfo = { ...server, title: docs.title };
 	const instructions = `The documentation of ${docs.title}. Find pages with search_docs, then read them with read_page.`;
 	const capabilities = { tools: {} };
 	const cached = { ttlMs: HOUR, cacheScope: "private" };
@@ -122,6 +121,6 @@ function messageOf(error: unknown): string {
 	return error instanceof Error ? error.message : String(error);
 }
 
-function isObject(value: unknown): value is Json {
+export function isObject(value: unknown): value is Json {
 	return typeof value === "object" && value !== null && !Array.isArray(value);
 }

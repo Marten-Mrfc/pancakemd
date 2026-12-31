@@ -26,7 +26,7 @@ export default defineConfig({
 });
 ```
 
-Answers arrive as an ordinary form `POST`, so a form service or a small function at your host can receive them.
+Answers arrive as an ordinary form `POST`, so a form service or a small function at your host can receive them. At Cloudflare, PancakeMD can [keep them for you](./22-cloudflare.md#stored-feedback).
 
 | Field | What it holds |
 |---|---|

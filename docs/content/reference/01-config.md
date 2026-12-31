@@ -69,7 +69,7 @@ More about [documenting an API](../guide/12-api.md).
 
 ## Publishing
 
-::options{from="../../../packages/pancakemd/src/types.ts#UserConfig" only="redirects, socialImages, feedback, printPage, offline, inlineStyles, head"}
+::options{from="../../../packages/pancakemd/src/types.ts#UserConfig" only="redirects, cloudflare, socialImages, feedback, printPage, offline, inlineStyles, head"}
 
 ## Search engines and AI
 

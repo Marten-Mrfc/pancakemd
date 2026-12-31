@@ -10,6 +10,7 @@ A fast docs framework. A Rust engine parses Markdown, directives and component t
 - `crates/webp`: libwebp with changes that make it faster; its README says which
 - `crates/node`: napi binding that exposes the engine to Bun as `packages/pancakemd/native/pancakemd.node`
 - `packages/pancakemd`: the npm package: CLI (`pancakemd dev`, `pancakemd build`, `pancakemd preview`), JSX string runtime, renderer, worker pool, dev server
+- `packages/pancakemd/src/cloudflare`: what runs on Cloudflare in front of a site with `cloudflare` in its config: search for agents, MCP, feedback, parts of videos. It can use nothing of Bun or Node. `src/publish/cloudflare.ts` bundles it and writes the settings. Try it with `bunx wrangler dev` in the folder of a built site, such as `docs`, which `docs.yml` publishes this way
 - `packages/pancakemd/theme`: default theme; a component is `Name.tsx` plus optional `Name.css` and `Name.client.ts`, users override each by file name; `styles/` holds the reset, tokens and base layers
 - `examples/kitchen-sink`: a page per component with every option and the awkward cases; the browser tests run on it
 - `packages/pancakemd/examples`: whole sites that `pancakemd new --example` copies; `scripts/examples.ts` builds them for the documentation
@@ -29,7 +30,6 @@ A fast docs framework. A Rust engine parses Markdown, directives and component t
 - `bun scripts/compile.ts --machine-code packages/pancakemd/compiled`: the same modules as machine code for this system, about a third faster. The file for a release on GitHub has it, made in `release.yml`. `bin/pancakemd.cjs` starts it, and the bytecode is the way back (`src/machine-code.ts`). Both only work in the version of Bun that made them, so `package.json` pins one: change `packageManager` and `optionalDependencies` together
 - `bun scripts/compile.ts --program packages/pancakemd/compiled`: the machine code with the parts of Bun that it needs in one file, half the size of Bun. The packages per system on npm have this one. Bun leaves out what the script does not name, so a new API of Bun that sites can use goes in `KEPT` there. It cannot run a JavaScript file, so there is no way back unless Bun is installed too
 - `bun scripts/fast-engine.ts`: compile the engine as `release.yml` does for most systems: a first version counts what runs while it builds our own sites, and the compiler arranges the second one after that. Takes three minutes, and large sites build about 5% faster
-- `bun scripts/cloudflare.ts docs/dist`: lasting redirects for Cloudflare in a built site. `docs.yml` runs it before it publishes to Cloudflare, which it does once the secrets for it exist; `docs/wrangler.jsonc` and `docs/worker.ts` are the settings there
 - `bun scripts/grammars.ts`: compile the grammars again, after a change to them, to `code/theme.json` or to `crates/highlight/src/compile`. It also writes the colours of the editor themes, the licences, and what VS Code's own tokenizer makes of the blocks in `crates/highlight/tests`
 - `cargo test -p pancakemd-core`: Rust tests
 - `cargo test -p pancakemd-highlight --features compile`: tests of the pattern compiler

@@ -6,6 +6,7 @@ import { checkConfig } from "./config-options";
 import { readBook } from "./books";
 import { CONFIG_FILES, type ContentFolder, type Project, findContent, holdsPages, hasOtherComponents } from "./content";
 import { type Diagnostic, ProblemError, errorDiagnostic } from "./diagnostics";
+import { type CloudflareSetup, cloudflareSetup } from "./publish/cloudflare-setup";
 import { type CrawlerRules, crawlerRules } from "./publish/robots";
 import { hostedAddress } from "./publish/hosted";
 import { type ResolvedVersion, resolveVersions } from "./versions/resolve";
@@ -38,6 +39,8 @@ export interface ResolvedConfig {
 	browserAi: Required<BrowserAiConfig>;
 	agentCatalog: boolean;
 	indexNow: boolean;
+	/** Undefined for a site that is somewhere else. */
+	cloudflare?: CloudflareSetup;
 	/** The base of the whole site, also in a language or version, which has a longer `base`. */
 	siteBase: string;
 	logo?: Logo;
@@ -132,7 +135,7 @@ export async function loadConfig(root: string, overrides: Pick<UserConfig, "site
 	if (file) {
 		problems.push(...checkFolders(content.dir, translations, versions, file));
 	}
-	return {
+	const resolved: ResolvedConfig = {
 		root,
 		file,
 		title,
@@ -192,6 +195,10 @@ export async function loadConfig(root: string, overrides: Pick<UserConfig, "site
 		versions,
 		problems,
 	};
+	if (typeof user.cloudflare === "object" && user.cloudflare.domain && !resolved.site) {
+		problems.push({ level: "warning", code: "config/cloudflare-domain", message: "cloudflare.domain needs the address of the site", file, near: "cloudflare", hint: 'Add site: "https://docs.example.com"' });
+	}
+	return { ...resolved, cloudflare: cloudflareSetup(user.cloudflare, resolved) };
 }
 
 function stopOnErrors(problems: Diagnostic[]): void {

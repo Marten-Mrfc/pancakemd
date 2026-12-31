@@ -163,6 +163,7 @@ Each problem has a code, such as `link/missing-page`. In a terminal that knows l
 | `config/missing-name`, `config/unknown-name` | A part of an option misses a name, or has one that does not exist | Correct the name |
 | `config/package-option` | A [shared package](../guide/16-sharing.md) sets an option that only a site can set | Move it to the config of the site |
 | `config/no-translation` | A language has no folder with pages | Add the folder, or remove the language |
+| `config/cloudflare-domain` | `cloudflare.domain` is on, and there is no `site` | Add the address of the site |
 | `config/version-path` | Two versions have the same address | Give one another `path` |
 | `config/print-page` | The page with everything on it cannot be made | See the reason in the message |
 

@@ -1,7 +1,9 @@
 name: Docs
 
 # Builds docs/, and puts it on https://pancakemd.com/ once this repository has a place for it:
-# - Cloudflare, with the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (docs/wrangler.jsonc)
+# - Cloudflare, with the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. `cloudflare` in
+#   docs/pancakemd.config.ts makes the build write the settings for it. The route pancakemd.com/* and the redirect from www
+#   are set at Cloudflare, because the token for publishing cannot change them
 # - GitHub Pages, with the variable GITHUB_PAGES set to "true", and Settings, Pages, Source on "GitHub Actions"
 on:
   push:
@@ -46,7 +48,10 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: site
-          path: docs/dist
+          path: |
+            docs/dist
+            docs/.wrangler/deploy
+            docs/.wrangler/pancakemd
           include-hidden-files: true
           retention-days: 1
 
@@ -78,19 +83,13 @@ jobs:
           if [ -n "$TOKEN" ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "No CLOUDFLARE_API_TOKEN, so nothing to do."; fi
 
       - if: steps.token.outputs.present
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-
-      - if: steps.token.outputs.present
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
 
       - if: steps.token.outputs.present
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: site
-          path: docs/dist
-
-      - if: steps.token.outputs.present
-        run: bun scripts/cloudflare.ts docs/dist
+          path: docs
 
       - if: steps.token.outputs.present
         name: Publish
@@ -114,7 +113,7 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: site
-          path: docs/dist
+          path: docs
       - name: Tell search engines what changed
         continue-on-error: true
         working-directory: docs

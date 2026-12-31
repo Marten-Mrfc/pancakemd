@@ -9,6 +9,7 @@ import { page, testSite } from "../support/site";
 
 type Answer = { id?: unknown; result?: Record<string, unknown>; error?: { code: number; data?: unknown } };
 
+const SERVER = { name: "pancakemd", version: "1.2.3" };
 const META = { "io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {} };
 const project = testSite({
 	"pancakemd.config.ts": 'export default { title: "Lantern", base: "/docs/" };\n',
@@ -41,7 +42,7 @@ describe.each(["local", "hosted"])("%s docs", (kind) => {
 	const open = () => (kind === "local" ? localDocs(project.root) : hostedDocs(`http://localhost:${server.port}/docs`));
 
 	test("search gives the path, and the path gives the page", async () => {
-		const ask = createProtocol(await open()) as (message: object) => Promise<Answer>;
+		const ask = createProtocol(await open(), SERVER) as (message: object) => Promise<Answer>;
 		const found = textOf(await ask(call("search_docs", { query: "zebra" })));
 		expect(found).toBe("## Guide > Dimmer\nPath: /guide/dimmer/\n- Wiring: Connect the zebra cable first.");
 		for (const path of ["/guide/dimmer/", "guide/dimmer.md", "/docs/guide/dimmer/#unknown", "https://example.com/docs/guide/dimmer/"]) {
@@ -58,7 +59,7 @@ describe.each(["local", "hosted"])("%s docs", (kind) => {
 	});
 
 	test("a page that is not there is an answer, not a crash", async () => {
-		const ask = createProtocol(await open()) as (message: object) => Promise<Answer>;
+		const ask = createProtocol(await open(), SERVER) as (message: object) => Promise<Answer>;
 		for (const path of ["/guide/nothing/", "/guide/secret/", "/guide/later/", "../../package.json", "//other.example/x"]) {
 			const answer = await ask(call("read_page", { path }));
 			expect(answer.result?.isError).toBe(true);
@@ -72,7 +73,7 @@ test("an address without PancakeMD docs says so", async () => {
 });
 
 test("both generations of the protocol work", async () => {
-	const ask = createProtocol(await localDocs(project.root)) as (message: object) => Promise<Answer | undefined>;
+	const ask = createProtocol(await localDocs(project.root), SERVER) as (message: object) => Promise<Answer | undefined>;
 	const first = await ask(request("initialize", { protocolVersion: "2025-03-26" }));
 	expect(first?.result?.protocolVersion).toBe("2025-03-26");
 	expect((await ask(request("initialize", { protocolVersion: "1999-01-01" })))?.result?.protocolVersion).toBe("2025-11-25");
@@ -105,7 +106,7 @@ test("the command only writes messages to its output", async () => {
 });
 
 test("a long page gives its start and its sections", async () => {
-	const ask = createProtocol(await localDocs(project.root)) as (message: object) => Promise<Answer>;
+	const ask = createProtocol(await localDocs(project.root), SERVER) as (message: object) => Promise<Answer>;
 	const text = textOf(await ask(call("read_page", { path: "/long/" })));
 	expect(text.length).toBeLessThan(20_000);
 	expect(text).toContain("- Part 299");

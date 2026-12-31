@@ -44,6 +44,13 @@ export default function Meta({ site, page, categories, languages }: LayoutProps,
 				].map(([type, file = ""]) => <link rel="alternate" type={`application/${type}`} title={page.title} href={`${site.base}${page.feed?.slice(1, -"feed.xml".length)}${file}`} />)}
 			{site.markdown && <link rel="describedby" type="text/plain" href={`${site.base}llms.txt`} />}
 			{site.catalog && <link rel="ard ai-catalog" type="application/json" href={site.catalog} />}
+			{site.agentSearch && (
+				<>
+					<meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or questions, instead of crawling individual pages. Results are returned in Markdown." />
+					<meta name="agent:endpoint" content={site.agentSearch} />
+					<meta name="agent:method" content="GET" />
+				</>
+			)}
 			{extraTags(page, site).map(([Tag, attributes]) => (
 				<Tag {...attributes} />
 			))}

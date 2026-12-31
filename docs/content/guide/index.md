@@ -18,6 +18,7 @@ The first two pages are enough to begin. Read the others when you need them.
 - [Images and files](./04-images.md) — Where to put pictures and downloads
 - [Colours and styles](./05-styles.md) — Your own colour, font or CSS
 - [Publishing](./08-publishing.md) — Build the site and put it online
+- [Cloudflare](./22-cloudflare.md) — A search for AI agents, an MCP server and stored feedback
 :::
 
 Already have documentation in Docusaurus, VitePress, Starlight or MkDocs? See [moving from another tool](./09-moving.md), and [how they compare](./21-comparison.md). A repository, wiki or Obsidian vault works [as it is](./18-any-folder.md).

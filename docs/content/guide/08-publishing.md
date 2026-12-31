@@ -109,15 +109,25 @@ On Vercel the build also writes `.vercel/output`, with the redirects and how lon
 :::
 :::tab[Cloudflare]
 
-For Cloudflare Pages, the build command is `npx pancakemd build` and the output folder `dist`. For Cloudflare Workers, add this file:
+Turn it on in the config:
 
-```json title="wrangler.jsonc"
-{
-	"name": "lantern-docs",
-	"compatibility_date": "2026-12-01",
-	"assets": { "directory": "dist", "not_found_handling": "404-page" }
-}
+```ts title="pancakemd.config.ts"
+export default defineConfig({
+	site: "https://docs.example.com",
+	cloudflare: true,
+});
 ```
+
+Then build and publish. The first time, Wrangler asks you to sign in:
+
+```sh
+npx pancakemd build
+npx wrangler deploy
+```
+
+You need no settings file. The site also gets a search for AI agents and an MCP server, and videos play in Safari. [Cloudflare](./22-cloudflare.md) has your own domain, publishing from GitHub, and the rest.
+
+To publish plain files only, use Cloudflare Pages with the build command `npx pancakemd build` and the output folder `dist`.
 
 :::
 :::tab[Another host]
@@ -184,4 +194,5 @@ They make each page about 55 kB larger on your host, or 12 kB for the reader. Si
 ## What else comes with it
 
 - [AI assistants](./19-ai.md) get every page as Markdown, and a list of all pages.
+- [Cloudflare](./22-cloudflare.md) can add a search for agents, an MCP server and stored feedback.
 - [Print, offline and feedback](./20-print-offline.md) are each one line in the config.

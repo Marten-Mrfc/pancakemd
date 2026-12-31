@@ -49,7 +49,8 @@ export function siteInfo(config: ResolvedConfig, dev: boolean, published: Partia
 		description: config.description,
 		origin: config.site,
 		assistants: config.assistants,
-		feedback: config.feedback,
+		agentSearch: agentSearch(config, dev),
+		feedback: config.feedback ?? config.cloudflare?.feedback,
 		printPage: config.printPage && !dev,
 		offline: config.offline && !dev,
 		searchEngines: config.searchEngines,
@@ -85,6 +86,11 @@ export function siteInfo(config: ResolvedConfig, dev: boolean, published: Partia
 		text: language.text,
 		scripts: scripts.map((name) => withBase(config.siteBase, `/${folder}${name}`)),
 	};
+}
+
+/** It searches the original in its newest version, so only pages of that name it. */
+function agentSearch({ site, base, siteBase, cloudflare }: ResolvedConfig, dev: boolean): string | undefined {
+	return site && cloudflare?.search && base === siteBase && !dev ? `${site}${cloudflare.search}?q={query}` : undefined;
 }
 
 function linksAt(base: string, links: SiteLink[]): SiteLink[] {

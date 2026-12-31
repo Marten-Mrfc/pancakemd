@@ -135,6 +135,14 @@ const browserAi: OptionKind = {
 	accepts: (value) => flag.accepts(value) || (footer.accepts(value) && flags(value as object)),
 };
 
+const cloudflare: OptionKind = {
+	expected: 'true, false or an object such as { name: "my-docs", feedback: true }',
+	accepts: (value) => {
+		const { name = "docs", ...others } = Object(value);
+		return flag.accepts(value) || (footer.accepts(value) && /^[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?$/.test(String(name)) && flags(others));
+	},
+};
+
 const math: OptionKind = {
 	expected: 'true, false, or { macros: { R: "\\\\mathbb{R}" } }',
 	accepts: (value) => flag.accepts(value) || (typeof value === "object" && value !== null && names.accepts(Object(value).macros ?? {})),
@@ -160,6 +168,7 @@ export const CONFIG_OPTIONS: Record<keyof UserConfig, OptionKind> = {
 	browserAi,
 	agentCatalog: flag,
 	indexNow: flag,
+	cloudflare,
 	logo,
 	look,
 	links,

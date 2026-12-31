@@ -34,6 +34,7 @@ import { checkPackages } from "./machine-code";
 import { type Profile, mergeProfiles } from "./profile";
 import { renderInputs } from "./render-inputs";
 import { type CopiedAssets, copyAssets } from "./publish/assets";
+import { writeCloudflare } from "./publish/cloudflare";
 import { writeVercelOutput } from "./publish/hosts";
 import { hashedName, pageFileFolder } from "./publish/names";
 import { writeOffline } from "./publish/offline";
@@ -256,6 +257,9 @@ async function produce(root: string, options: BuildOptions, busy: Set<string>, d
 		}
 		if (process.env.VERCEL) {
 			await time("vercel", () => writeVercelOutput(config.root, config.out, root.host));
+		}
+		if (config.cloudflare) {
+			notes.push(...(await time("cloudflare", () => writeCloudflare(config, root.files.get("_redirects") ?? ""))));
 		}
 		const count = loaded.reduce((sum, { stats }) => sum + stats.pages, 0);
 		return { pages: count, unchanged: count - changed, workers: pool.size, files, images: list.flat().length, issues, unused: copied.unused };

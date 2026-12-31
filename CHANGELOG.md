@@ -4,6 +4,11 @@ All notable changes to PancakeMD are written here. The format is [Keep a Changel
 
 ## [Unreleased]
 
+### Added
+
+- `cloudflare` in the config makes a site ready for `npx wrangler deploy`, without a settings file. The site gets a search for AI agents at `/.well-known/search`, an MCP server at `/mcp`, videos that play in Safari, and lasting redirects to its pages. With `feedback: true` it also keeps the answers to "Was this page helpful?"
+- `/.well-known/agent-skills/index.json`, where agents look for the skill that explains your docs
+
 ### Fixed
 
 - On a site at Cloudflare that counts visits, Chrome again opens the next page without loading a new document

@@ -346,6 +346,8 @@ export interface SiteInfo {
 	browserAi: Required<BrowserAiConfig>;
 	/** Address of the list that tells AI agents what this site has for them. */
 	catalog?: string;
+	/** Address with `{query}` where AI agents can search the site, when it has one. */
+	agentSearch?: string;
 	/** Where answers to "Was this page helpful?" go. */
 	feedback?: string;
 	/** Extra tags for the head of every page. */
@@ -503,6 +505,19 @@ export interface BrowserAiConfig {
 	ask?: boolean;
 }
 
+export interface CloudflareConfig {
+	/** Name of the Worker, in small letters, digits and dashes. By default the title of the site. */
+	name?: string;
+	/** Puts the site on the domain in `site`, which has to be at Cloudflare. */
+	domain?: boolean;
+	/** Search for AI agents at `/.well-known/search?q=`. On by default. */
+	search?: boolean;
+	/** MCP server at `/mcp`. On by default. */
+	mcp?: boolean;
+	/** Asks "Was this page helpful?" below each page, and keeps the answers in a D1 database. Off by default. */
+	feedback?: boolean;
+}
+
 export interface UserConfig {
 	/** Name of the site. Without it, the name in `package.json` or of the folder. */
 	title?: string;
@@ -552,6 +567,13 @@ export interface UserConfig {
 	 * @default false
 	 */
 	indexNow?: boolean;
+	/**
+	 * Makes the site ready for `npx wrangler deploy` to Cloudflare Workers, with what a server there can add: a search for AI
+	 * agents, an MCP server, and videos that play in Safari. An object changes parts of it, such as
+	 * `{ name: "my-docs", domain: true, feedback: true }`. Other hosts ignore it.
+	 * @default false
+	 */
+	cloudflare?: boolean | CloudflareConfig;
 	/**
 	 * Pictures for shared links: `"site"` draws one for the whole site, `true` one for every page, `false` none. Needs `site`.
 	 * @default "site"
