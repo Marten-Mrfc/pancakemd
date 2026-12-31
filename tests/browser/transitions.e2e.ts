@@ -359,3 +359,42 @@ test("without a new document, the landing page also lifts off and comes back", a
 	await page.locator(".pc-header-start > .pc-brand").click();
 	await expect.poll(() => lastStep(page)).toMatchObject({ next: "pc-sheet", covers: "1" });
 });
+
+for (const width of [1440, 2752, 3440]) {
+	test(`the logo of our landing page takes the links along before the page moves, ${width} wide`, async ({ page }) => {
+		await page.setViewportSize({ width, height: Math.round(width * 0.42) });
+		await page.goto(DOCS_URL);
+		await followsLinks(page);
+		await page.evaluate(() => {
+			const start = document.startViewTransition.bind(document);
+			document.startViewTransition = (options) => {
+				const transition = start(options);
+				void transition.ready.then(() => {
+					const parts = (document.getAnimations() as CSSAnimation[]).filter(({ effect }) => (effect as KeyframeEffect).pseudoElement?.startsWith("::view-transition"));
+					const place = (part: string) => new DOMMatrix(getComputedStyle(document.documentElement, `::view-transition-${part}`).transform);
+					const logo = document.querySelector(".pc-header .pc-brand")?.getBoundingClientRect().width ?? 0;
+					const steps = Array.from({ length: 71 }, (_, index) => {
+						for (const part of parts) {
+							part.pause();
+							part.currentTime = index * 10;
+						}
+						return { logo: place("group(pc-brand)").e, links: place("group(pc-categories)").e, page: place("old(root)").f };
+					});
+					Object.assign(window, { glide: { steps, logo } });
+					for (const part of parts) {
+						part.finish();
+					}
+				});
+				return transition;
+			};
+		});
+		await page.locator('.pc-main a[href="/guide/start/"]').first().click();
+		const { steps, logo } = await page.waitForFunction(() => (window as unknown as { glide?: { logo: number; steps: { logo: number; links: number; page: number }[] } }).glide).then((glide) => glide.jsonValue() as Promise<{ logo: number; steps: { logo: number; links: number; page: number }[] }>);
+		const way = (part: "logo" | "links", index: number) => (steps[index][part] - steps[0][part]) / (steps[70][part] - steps[0][part]);
+		expect(way("logo", 12)).toBeGreaterThan(way("links", 12));
+		expect(way("logo", 28)).toBeGreaterThan(0.9);
+		expect(steps[28].page).toBe(0);
+		expect(steps[70].page).toBeLessThan(0);
+		expect(Math.min(...steps.map((step) => step.links - step.logo - logo))).toBeGreaterThan(8);
+	});
+}

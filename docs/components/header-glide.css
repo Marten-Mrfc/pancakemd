@@ -22,3 +22,46 @@
 		view-transition-name: pc-theme;
 	}
 }
+
+/*
+ * In two stages: the logo goes to the links and takes them along to their place in the docs, then the page moves on.
+ * On the way back the page comes first. On a narrower screen the header stands still, so the page goes at once.
+ */
+@media (min-width: 86rem) {
+	/* How far the logo is ahead. On a wider screen everything moves faster, and it would run into the links. */
+	:root {
+		--lead: 55ms;
+	}
+
+	:root:active-view-transition-type(pc-home) {
+		&::view-transition-group(*) {
+			animation-duration: 320ms;
+			animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+			animation-delay: 300ms;
+		}
+
+		&::view-transition-group(pc-brand) {
+			animation-delay: calc(300ms + var(--lead));
+		}
+	}
+
+	:root:active-view-transition-type(pc-lift) {
+		&::view-transition-group(*) {
+			animation-delay: var(--lead);
+		}
+
+		&::view-transition-group(pc-brand) {
+			animation-delay: 0ms;
+		}
+
+		&::view-transition-old(root) {
+			animation-delay: 280ms;
+		}
+	}
+}
+
+@media (min-width: 175rem) {
+	:root {
+		--lead: 30ms;
+	}
+}
