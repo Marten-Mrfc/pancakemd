@@ -1,6 +1,6 @@
 {
 	"name": "pancakemd",
-	"version": "0.1.1",
+	"version": "0.2.0",
 	"description": "Turns a folder of Markdown into a fast documentation website, with search, a sidebar and ready-made components. Works without a config file.",
 	"keywords": [
 		"documentation",

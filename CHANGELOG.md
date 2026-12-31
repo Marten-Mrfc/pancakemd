@@ -4,6 +4,8 @@ All notable changes to PancakeMD are written here. The format is [Keep a Changel
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-31
+
 ### Added
 
 - `cloudflare` in the config makes a site ready for `npx wrangler deploy`, without a settings file. The site gets a search for AI agents at `/.well-known/search`, an MCP server at `/mcp`, videos that play in Safari, and lasting redirects to its pages. With `feedback: true` it also keeps the answers to "Was this page helpful?"
@@ -13,6 +15,11 @@ All notable changes to PancakeMD are written here. The format is [Keep a Changel
 - `pancakemd new` writes a `.gitignore`
 - The guide says how to [keep a site for some people only](https://pancakemd.com/guide/publishing/#only-for-some-people), and how to have [comments below a page](https://pancakemd.com/guide/print-offline/#comments-below-a-page)
 - `/.well-known/agent-skills/index.json`, where agents look for the skill that explains your docs
+
+### Changed
+
+- A site in Chinese, Italian, Japanese or Portuguese now has its menus and buttons in that language instead of English
+- `reviewed` in the frontmatter has a meaning now. A site that already used it for its own date gets that date checked by `pancakemd check --outdated`
 
 ### Fixed
 
@@ -214,6 +221,7 @@ The first version of PancakeMD, a fast docs framework. It turns a folder of Mark
 - A long HTML answer to a test request opens as a file to save, not as a page of your site
 - A message that the dev server does not understand no longer stops it
 
-[unreleased]: https://github.com/Marten-Mrfc/pancakemd/compare/v0.1.1...HEAD
+[unreleased]: https://github.com/Marten-Mrfc/pancakemd/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/Marten-Mrfc/pancakemd/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/Marten-Mrfc/pancakemd/releases/tag/v0.1.1
 [0.1.0]: https://www.npmjs.com/package/pancakemd/v/0.1.0
