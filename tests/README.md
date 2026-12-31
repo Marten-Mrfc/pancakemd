@@ -4,7 +4,7 @@
 |---|---|
 | `bun test` | Unit tests, and tests that build or serve a small temporary site |
 | `bun run test:browser` | Builds the kitchen sink and `docs/` and tests them in Chromium |
-| `bun run test:engines` | The tests of what a reader operates, in Firefox and WebKit; `bunx playwright install firefox webkit` in this folder gets the two browsers. GitHub runs them once a day, in a workflow of their own |
+| `bun run test:engines` | The tests of what a reader operates, in Firefox and WebKit; `bunx playwright install firefox webkit` in this folder gets the two browsers. GitHub runs them once a week, in a workflow of their own |
 | `bun run test:browser tabs` | Only the browser test files with `tabs` in the name; `pages` is the kitchen sink, `docs` is PancakeMD's own site |
 | `bun run test:browser -g /blocks/tabs/` | Every check of one page |
 | `bun run shots tabs` | Pictures of matching pages in `tests/.shots`: 320, 768 and 1280 px, light and dark |
