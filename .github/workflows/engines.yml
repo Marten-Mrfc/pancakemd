@@ -1,9 +1,9 @@
 name: Firefox and WebKit
 
-# Once a day, because it takes longer than all of CI and finds little. To try a branch: GitHub, Actions, Firefox and WebKit, Run workflow.
+# Once a week, because it takes longer than all of CI and finds little. To try a branch: GitHub, Actions, Firefox and WebKit, Run workflow.
 on:
   schedule:
-    - cron: "30 3 * * *"
+    - cron: "30 3 * * 1"
   workflow_dispatch:
 
 permissions:
