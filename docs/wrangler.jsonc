@@ -3,6 +3,8 @@
 	"name": "pancakemd-docs",
 	"main": "worker.ts",
 	"compatibility_date": "2026-12-01",
+	// Publishing makes the DNS records for these. A redirect rule at Cloudflare sends www to pancakemd.com.
+	"routes": [{ "pattern": "www.pancakemd.com", "custom_domain": true }],
 	"workers_dev": true,
 	"preview_urls": false,
 	"assets": {
