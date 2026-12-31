@@ -1,6 +1,11 @@
 #!/usr/bin/env bun
-/** Cloudflare forwards `/page` to `/page/` for the time being (307). This writes a lasting redirect (301) for every page of a built site. */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+/**
+ * Two things Cloudflare needs in a built site.
+ *
+ * It forwards `/page` to `/page/` for the time being (307), so every page gets a lasting redirect (301).
+ * A rule there gives who asks for Markdown `/page.md` in place of `/page/`, so the copy of a folder's own page gets that name too.
+ */
+import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const LIMIT = 2000;
@@ -16,3 +21,10 @@ if (lines.length > LIMIT) {
 }
 writeFileSync(file, `${lines.join("\n")}\n`);
 console.log(`${pages.length} pages in ${file}`);
+for (const page of pages) {
+	const copy = join(out, `${page}.md`);
+	const own = join(out, page, "index.md");
+	if (existsSync(own) && !existsSync(copy)) {
+		copyFileSync(own, copy);
+	}
+}
