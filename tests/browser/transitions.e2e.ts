@@ -317,6 +317,21 @@ test("a page with a script from elsewhere, and one that is not there, load whole
 	expect(pageErrors.splice(0).filter((error) => !error.includes("404"))).toEqual([]);
 });
 
+test("the counter that Cloudflare adds to a page does not make the next one load whole", async ({ page }) => {
+	await page.route(`**${FROM}`, async (route) => {
+		const answer = await route.fetch();
+		await route.fulfill({ response: answer, body: (await answer.text()).replace("</body>", '<script type="module" src="https://example.test/beacon.js" data-cf-beacon="{}" crossorigin="anonymous"></script></body>') });
+	});
+	await page.route("https://example.test/**", (route) => route.fulfill({ contentType: "text/javascript", headers: { "access-control-allow-origin": "*" }, body: "window.visits = 1" }));
+	await page.goto(FROM);
+	await page.waitForFunction(() => (window as unknown as { visits?: number }).visits === 1);
+	await followsLinks(page);
+	await mark(page);
+	await page.locator(`.pc-sidebar a[href="${TO}"]`).click();
+	await page.waitForURL(`**${TO}`);
+	expect(await isMarked(page)).toBe(true);
+});
+
 /** Notes what is on the screen in the first frame of each transition. */
 const noteSteps = (page: Page) =>
 	page.evaluate(() => {

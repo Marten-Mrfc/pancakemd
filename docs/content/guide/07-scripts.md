@@ -73,7 +73,7 @@ export default behavior("html", (_, { signal }) => {
 });
 ```
 
-Pages load whole, as before, when they have a script from another address, a script of yours in the head, or one that waits for the `load` event. To always load whole pages:
+Pages load whole, as before, when they have a script from another address (except the visitor counter of Cloudflare), a script of yours in the head, or one that waits for the `load` event. To always load whole pages:
 
 ```ts title="components/pages.client.ts"
 export default null;

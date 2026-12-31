@@ -119,13 +119,16 @@ async function read(to: URL): Promise<Document> {
 /** Waits for something that only happens when a document loads. A script that also asks for `readyState` knows that it can be late. */
 const NEEDS_LOAD = /DOMContentLoaded|addEventListener\(\s*["'`]load["'`]|\bonload\b/;
 
-/** A script that is not of PancakeMD, such as one that counts visits, may expect that every page loads. */
+/**
+ * A script that is not of PancakeMD, such as one that counts visits, may expect that every page loads. The counter
+ * that Cloudflare adds to the pages it serves does not: it listens to the steps itself.
+ */
 function isKnown(page: Document): boolean {
 	const title = page.querySelector("head > title");
 	const isForeign = (script: HTMLScriptElement) => {
 		const src = script.getAttribute("src");
 		if (src !== null) {
-			return !src.includes(ASSETS);
+			return !src.includes(ASSETS) && !script.hasAttribute("data-cf-beacon");
 		}
 		const isLate = title && script.parentElement === page.head && title.compareDocumentPosition(script) & Node.DOCUMENT_POSITION_FOLLOWING;
 		if (NEEDS_LOAD.test(script.text) && !script.text.includes("readyState")) {

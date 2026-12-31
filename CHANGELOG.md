@@ -6,6 +6,7 @@ All notable changes to PancakeMD are written here. The format is [Keep a Changel
 
 ### Fixed
 
+- On a site at Cloudflare that counts visits, Chrome again opens the next page without loading a new document
 - The picture for shared links can no longer be cut off in a site with more than one language, when two languages have the same picture
 
 ## [0.1.1] - 2026-12-30
