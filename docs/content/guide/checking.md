@@ -16,7 +16,13 @@ This reads every page and reports what is wrong, without building the site:
 ```ansi file="../_terminal/check.ansi" title="npx pancakemd check"
 ```
 
-It finds broken links, missing pictures, misspelled components and options, skipped headings and images without a description. The code behind each message leads to [what it means](../reference/08-problems.md).
+It finds broken links, missing pictures, misspelled components and options, skipped headings, images without a description, and examples in JSON or YAML that would fail when a reader copies them. The code behind each message leads to [what it means](../reference/08-problems.md).
+
+The next parts add checks for your words, your code and your search. Before a release, run all of them at once:
+
+```sh
+npx pancakemd check --all
+```
 
 ## Let it repair
 

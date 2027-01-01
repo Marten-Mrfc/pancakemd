@@ -73,7 +73,7 @@ content/
     night-light.md         /recipes/night-light/
 ```
 
-A single page such as `content/privacy.md` has that effect too. Put `sidebar: false` in it to keep a sidebar for each folder.
+A single page such as `content/privacy.md` has that effect too. Put `sidebar: false` in it to keep a sidebar for each folder. To have one sidebar with folders only, [write `nav` as one list](#another-order-than-your-folders).
 
 ## Another order than your folders
 
@@ -106,7 +106,7 @@ export default defineConfig({
 
 So a new page always shows up, also when you forget to add it. Addresses stay the same, because those come from the folders. PancakeMD warns about a page that does not exist or is named twice.
 
-On a site with [one sidebar](#one-sidebar-for-a-small-site), `nav` is a list by itself: `nav: ["install", "usage", "..."]`. In several [languages](./languages.md), write a label as `{ en: "Help", nl: "Hulp" }`.
+Is `nav` one list, without the names of sections? Then the whole site gets one sidebar: `nav: ["start", "guide/install", "..."]`. In several [languages](./languages.md), write a label as `{ en: "Help", nl: "Hulp" }`.
 
 The [sidebar of this guide](https://github.com/Marten-Mrfc/pancakemd/blob/main/docs/pancakemd.config.ts) is made with `nav`.
 
