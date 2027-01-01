@@ -17,6 +17,8 @@ interface Edition {
 	/** Files by address, such as "/guide/start/". */
 	sources: Map<string, string>;
 	routes: Map<string, string>;
+	/** The file that a link leads to, also when it has only the name of a page. */
+	linked: (link: string, path: string, isName: boolean) => string | null;
 }
 
 export interface Move {
@@ -40,6 +42,7 @@ export async function move(root: string, from: string, to: string, options: { re
 	const old = openSite(config);
 	const moves = plan(config, old, from, to);
 	const texts = new Map(textFiles(config).map((file) => [file, readFileSync(join(config.content, file), "utf8")]));
+	const targets = new Map([...texts].map(([file, text]) => [file, linkedFiles(text, file, old)]));
 	const moved = old.flatMap(({ folder }) => [...moves].filter(([path]) => existsSync(join(config.content, folder + path))).map(([a, b]): [string, string] => [folder + a, folder + b]));
 	moved.forEach(([a, b]) => relocate(config.content, a, b));
 
@@ -53,7 +56,7 @@ export async function move(root: string, from: string, to: string, options: { re
 		const edition = old[index] as Edition;
 		const path = file.slice(edition.folder.length);
 		const next = { ...(now[index] as Edition), moves, path: moves.get(path) ?? path };
-		const result = withLinks(text, path, edition, next, config, old[0] as Edition);
+		const result = withLinks(text, path, edition, next, config, old[0] as Edition, targets.get(file) ?? new Map());
 		const was = edition.routes.get(path);
 		const is = next.routes.get(next.path);
 		const isOtherAddress = places.has(file) && options.redirect !== false && was !== undefined && is !== undefined && was !== is;
@@ -104,6 +107,7 @@ function openSite(config: ResolvedConfig): Edition[] {
 			folder: edition.folder,
 			sources: new Map(pages.map(({ route, source }) => [route, source])),
 			routes: new Map(pages.map(({ route, source }) => [source, route])),
+			linked: (link, path, isName) => engine.linked(link, path, isName),
 		};
 	});
 }
@@ -176,7 +180,47 @@ const PLACES = [
 const IN_FENCE = [/(?<=\sfile=(["']))[^"'\n]+(?=\1)/g, /(?<=\sfile=)[^\s"'{}]+/g];
 const IN_FRONTMATTER = [/(?<=^[\s-]*[\w-]+:\s+(["']?))[^\s"']*[./][^\s"']*(?=\1\s*$)/g, /(?<=^\s*-\s+(["']?))[^\s"']*[./][^\s"']*(?=\1\s*$)/g];
 
-function withLinks(text: string, path: string, old: Edition, next: Next, config: ResolvedConfig, main: Edition): { text: string; count: number } {
+/** A link between double brackets, as in Obsidian and wikis. The page comes first, or behind the text. */
+const BY_NAME = /(?<=(?<!\\)\[\[)([^[\]|#\\\n]+)(?:#[^[\]|\n]*)?(?:\\?\|([^[\]|#\n]+))?/g;
+
+/** Files behind the links on a page, by the link as it is written. A name only leads to them while they are in their old place. */
+function linkedFiles(text: string, file: string, editions: Edition[]): Map<string, string> {
+	const { folder, linked } = editions[editionOf(editions, file)] as Edition;
+	const path = file.slice(folder.length);
+	const found = new Map<string, string>();
+	changeLinks(text, (url, isName) => {
+		const target = isName || !IS_ELSEWHERE.test(url) ? linked(url.replace(/[?#].*$/s, ""), path, isName) : null;
+		if (target !== null) {
+			found.set(`${isName} ${url}`, target);
+		}
+		return target === null ? undefined : url;
+	});
+	return found;
+}
+
+function withLinks(text: string, path: string, old: Edition, next: Next, config: ResolvedConfig, main: Edition, targets: Map<string, string>): { text: string; count: number } {
+	return changeLinks(text, (url, isName) => {
+		const target = targets.get(`${isName} ${url}`);
+		const byPath = isName ? undefined : newAddress(url, path, old, next, config, main);
+		return byPath ?? (target === undefined ? undefined : newName(url, isName, next.moves.get(target) ?? target, next));
+	});
+}
+
+/** A link that has no path, such as `[[Setup]]`: as it is while that still works, else with the new name, else with the path. */
+function newName(url: string, isName: boolean, target: string, { linked, path }: Next): string {
+	const [, given = "", suffix = ""] = /^([^?#]*)(.*)$/s.exec(url) ?? [];
+	const ending = MARKDOWN.exec(given)?.[0] ?? "";
+	const folder = given.slice(0, given.lastIndexOf("/") + 1);
+	const names = [nameOf(target), posix.basename(target).replace(MARKDOWN, "")].map((name) => folder + name + ending);
+	const beside = posix.relative(posix.dirname(path), target);
+	const full = isName ? [target.replace(MARKDOWN, ""), target] : [beside.startsWith(".") ? beside : `./${beside}`];
+	const write = (link: string) => (isName ? link : encoded(link, given));
+	const works = [given, ...[...names, ...full].map(write)].find((link) => linked(link, path, isName) === target);
+	return (works ?? given) + suffix;
+}
+
+/** Gives every link on a page to `change`, which answers with the new one. Undefined when it leads to nothing on this site. */
+function changeLinks(text: string, change: (url: string, isName: boolean) => string | undefined): { text: string; count: number } {
 	const lines = text.split("\n");
 	const end = lines[0]?.trim() === "---" ? lines.findIndex((line, index) => index > 0 && line.trim() === "---") : -1;
 	let count = 0;
@@ -195,9 +239,16 @@ function withLinks(text: string, path: string, old: Edition, next: Next, config:
 		const visible = places === PLACES ? line.replace(/(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)/g, (code) => "\0".repeat(code.length)) : line;
 		const edits = new Map<number, [length: number, url: string]>();
 		for (const { 0: url, index: at } of places.flatMap((place) => [...visible.matchAll(place)])) {
-			const better = edits.has(at) ? undefined : newAddress(url, path, old, next, config, main);
+			const better = edits.has(at) ? undefined : change(url, false);
 			if (better !== undefined && better !== url) {
 				edits.set(at, [url.length, better]);
+			}
+		}
+		for (const { 0: whole, 1: first = "", 2: second, index: at } of places === PLACES ? visible.matchAll(BY_NAME) : []) {
+			const better = change(first.trim(), true);
+			const [name, start, answer] = better === undefined && second ? [second, at + whole.length - second.length, change(second.trim(), true)] : [first, at, better];
+			if (answer !== undefined && answer !== name.trim()) {
+				edits.set(start, [name.length, answer]);
 			}
 		}
 		count += edits.size;
@@ -206,9 +257,12 @@ function withLinks(text: string, path: string, old: Edition, next: Next, config:
 	return { text: changed.join("\n"), count };
 }
 
+/** On the web, on the page itself, or a name that another tool gives a folder. */
+const IS_ELSEWHERE = /^(?:[a-z][a-z\d+.-]*:|\/\/|#|@|\?)/i;
+
 /** The same address after the move, written in the same way. Undefined when it does not lead to anything of this site. */
 function newAddress(url: string, path: string, old: Edition, next: Next, { base, content }: ResolvedConfig, main: Edition): string | undefined {
-	if (/^(?:[a-z][a-z\d+.-]*:|\/\/|#|@|\?)/i.test(url)) {
+	if (IS_ELSEWHERE.test(url)) {
 		return undefined;
 	}
 	const [, given = "", suffix = ""] = /^([^?#]*)(.*)$/s.exec(url) ?? [];

@@ -36,6 +36,8 @@ All notable changes to PancakeMD are written here. The format is [Keep a Changel
 
 ### Fixed
 
+- `"content": "docs"` in the config no longer makes links to headings fail in a folder of another tool, which worked without the config
+- Problems in the terminal cut off addresses of thousands of characters
 - `check --only components` also reports about a folder `content/components/`, next to the one with your own components
 - The example in the documentation for a link to GitHub used an icon that did not exist
 - A redirect from an address that ends in `.html` works on every host, also when the page has the same name

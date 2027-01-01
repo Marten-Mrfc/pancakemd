@@ -279,6 +279,11 @@ impl Engine {
     }
 
     #[napi]
+    pub fn linked(&self, written: String, source: String, by_name: bool) -> Option<String> {
+        read(&self.inner).linked(&written, &source, by_name)
+    }
+
+    #[napi]
     pub fn page_text(&self, source: String) -> Option<String> {
         read(&self.inner).text_of(&source)
     }

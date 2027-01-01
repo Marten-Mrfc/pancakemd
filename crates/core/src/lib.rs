@@ -332,6 +332,22 @@ impl Engine {
         }
     }
 
+    /// The file that a link on a page leads to. With `by_name` the link is one between double brackets.
+    pub fn linked(&self, written: &str, source: &str, by_name: bool) -> Option<String> {
+        let content = self.content();
+        if by_name {
+            return match content.names().find(written, source)? {
+                foreign::names::Found::File(file) => Some(file),
+                _ => None,
+            };
+        }
+        match content.resolve(written, source, &self.options.base).target? {
+            links::Target::Page { route, .. } => self.routes.get(&route).cloned(),
+            links::Target::Asset(file) => content.asset(&file).is_file().then_some(file),
+            links::Target::Anchor(_) => None,
+        }
+    }
+
     /// Files that a page takes code, texts or types from, as paths from the content folder.
     pub fn used_files(&self, source: &str) -> Vec<&str> {
         let page = self.pages.get(source);

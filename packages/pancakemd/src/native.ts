@@ -20,6 +20,8 @@ export interface NativeEngine {
 	outsideFiles(): string[];
 	/** Files that a page takes code, texts or types from, as paths from the content folder. */
 	usedFiles(source: string): string[];
+	/** The file that a link on a page leads to. With `byName` the link is one between double brackets. */
+	linked(written: string, source: string, byName: boolean): string | null;
 	/** The text of a page in PancakeMD's own Markdown, whatever tool it was written for. */
 	pageText(source: string): string | null;
 	diagnostics(): string;

@@ -59,8 +59,9 @@ export function findContent(root: string, configured: string | undefined, ownFol
 		if (!hasMarkdown(named)) {
 			throw new NoContentError(root, named);
 		}
-		const isFound = configured === undefined && (named !== join(root, FOLDER) || isOfAnotherTool(root));
-		return { dir: named, isProject: false, ignore: isFound ? partsIn(named) : [], isFound, readme: isFound ? readmeBeside(root, named) : undefined };
+		const isUsual = configured === undefined || named === (bookFolder(root) ?? usualFolder(root));
+		const isFound = isUsual && (named !== join(root, FOLDER) || isOfAnotherTool(root));
+		return { dir: named, isProject: false, ignore: isFound ? partsIn(named) : [], isFound, readme: isFound && configured === undefined ? readmeBeside(root, named) : undefined };
 	}
 	const inside = ownFolders.map((dir) => relative(root, dir).replaceAll("\\", "/"));
 	const ignore = [...new Set([...NOT_CONTENT, ...inside.filter((path) => path && !path.startsWith("..")), ...partsIn(root)])];
