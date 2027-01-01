@@ -32,6 +32,7 @@ export const SHAPES: Record<string, Shape> = {
 	languages: { names: ["code", "label", "dir", "title", "description"], required: ["code"] },
 	versions: { names: ["label", "ref", "path", "content", "href"], required: ["label"] },
 	code: { names: ["light", "dark", "links", "run"] },
+	writing: { names: ["words", "sentence"] },
 	aiCrawlers: { names: ["training", "search", "assistants", "bots"] },
 	webmcp: { names: ["originTrial"], required: ["originTrial"] },
 	cloudflare: { names: ["name", "domain", "search", "mcp", "feedback"] },

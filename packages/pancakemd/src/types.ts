@@ -456,6 +456,19 @@ export interface CodeConfig {
 	run?: Record<string, string>;
 }
 
+export interface WritingOptions {
+	/**
+	 * Words to avoid, with what to write instead: `{ utilize: "use", Github: "GitHub" }`. Small and capital letters count as the same.
+	 * With an empty text there is nothing to write instead: `{ simply: "" }`.
+	 */
+	words?: Record<string, string>;
+	/**
+	 * The most words in a sentence, or false for any number.
+	 * @default 35
+	 */
+	sentence?: number | false;
+}
+
 export interface SearchOptions {
 	/** Groups of words that mean the same, such as `[["login", "signin"]]`. */
 	synonyms?: string[][];
@@ -648,6 +661,8 @@ export interface UserConfig {
 	 * @default "variables.yml"
 	 */
 	variables?: string;
+	/** What `pancakemd check --writing` looks for in your texts. */
+	writing?: WritingOptions;
 	/**
 	 * Packages with components, styles and options to build on, such as `"@acme/docs-theme"`, or a folder such as `"../shared"`.
 	 * A later one wins over an earlier one, and your own files win over all of them.
