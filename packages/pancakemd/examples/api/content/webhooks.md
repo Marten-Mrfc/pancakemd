@@ -38,6 +38,21 @@ function is_from_parcelroute(string $body, string $signature, string $secret): b
 ```
 :::
 
+To test your own code, make a signature yourself. This is the one for a small body and the secret `whsec_test`:
+
+```js run
+import { createHmac } from "node:crypto";
+
+const body = '{"id":"shp_8K2m","status":"delivered"}';
+console.log(createHmac("sha256", "whsec_test").update(body).digest("hex"));
+```
+
+:::output
+```text
+74d0ebfa839ff8a8e8c1b6e353990022d56be00b5b33f83015b9e7bcd4fb528b
+```
+:::
+
 :::caution[Use the body as it came in]
 Reading the JSON and writing it again can change spaces, and then the signature is different.
 :::

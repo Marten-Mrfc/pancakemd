@@ -22,6 +22,8 @@ export interface Expected {
 	indent: string;
 	/** A file that the text comes from, as written. */
 	file?: string;
+	/** There is no code block yet, so the output brings its own. */
+	isEmpty?: boolean;
 }
 
 interface Fence {
@@ -105,7 +107,12 @@ function outputBelow(lines: string[], from: number): Expected | undefined {
 		return undefined;
 	}
 	const length = lines.slice(at + 1).findIndex((line) => line.replace(/^[ \t>]+/, "").trimEnd() === colons);
-	const [fence] = fences(lines, at + 1, length < 0 ? lines.length : at + 1 + length);
+	const end = length < 0 ? lines.length : at + 1 + length;
+	const [fence] = fences(lines, at + 1, end);
+	const within = lines.slice(at + 1, end).map((line) => line.replace(/^[ \t>]+/, ""));
+	if (!fence && length >= 0 && !within.some(Boolean)) {
+		return { lang: "text", lines: within, line: at + 2, indent: /^[ \t>]*/.exec(lines[at] ?? "")?.[0] ?? "", isEmpty: true };
+	}
 	return fence && { lang: fence.lang.toLowerCase(), lines: inside(lines, fence), line: fence.start + 1, indent: fence.indent, file: option(fence.options, "file") };
 }
 

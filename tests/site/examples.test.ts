@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { exampleNames, newSite } from "../../packages/pancakemd/src/commands/new";
+import { test as testDocs } from "../../packages/pancakemd/src/commands/test";
 import { build } from "../../packages/pancakemd/src/build";
 import { testSite } from "../support/site";
 
@@ -53,6 +54,13 @@ describe("examples", () => {
 			expect(listed(page)).toEqual(files);
 		});
 	}
+
+	test("the code that they run gives what the page shows", async () => {
+		const project = testSite({});
+		newSite(project.root, "api");
+		const { blocks, problems } = await testDocs(project.root, { quiet: true });
+		expect([blocks, problems]).toEqual([1, []]);
+	});
 
 	test("copying never changes a file that is there", () => {
 		const project = testSite({ "pancakemd.config.ts": "mine" });

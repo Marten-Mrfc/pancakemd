@@ -21,5 +21,5 @@
     [2m  │[22m [33m━━━━[39m
     [2m  ╰[22m Write ## At sunset
 
-  [33m▲[39m Checked 3 pages in 57 ms: [1m4 warnings[22m in 3 files
+  [33m▲[39m Checked 3 pages in 55 ms: [1m4 warnings[22m in 3 files
     Run [94mpancakemd check --fix[39m to repair 3 of them
