@@ -11,6 +11,7 @@ A fast docs framework. A Rust engine parses Markdown, directives and component t
 - `crates/node`: napi binding that exposes the engine to Bun as `packages/pancakemd/native/pancakemd.node`
 - `packages/pancakemd`: the npm package: CLI (`pancakemd dev`, `pancakemd build`, `pancakemd preview`), JSX string runtime, renderer, worker pool, dev server
 - `packages/pancakemd/src/cloudflare`: what runs on Cloudflare in front of a site with `cloudflare` in its config: search for agents, MCP, feedback, parts of videos. It can use nothing of Bun or Node. `src/publish/cloudflare.ts` bundles it and writes the settings. Try it with `bunx wrangler dev` in the folder of a built site, such as `docs`, which `docs.yml` publishes this way
+- `packages/pancakemd/src/compare`: marks in finished pages what changed since a commit, for `build --compare`
 - `packages/pancakemd/theme`: default theme; a component is `Name.tsx` plus optional `Name.css` and `Name.client.ts`, users override each by file name; `styles/` holds the reset, tokens and base layers
 - `examples/kitchen-sink`: a page per component with every option and the awkward cases; the browser tests run on it
 - `packages/pancakemd/examples`: whole sites that `pancakemd new --example` copies; `scripts/examples.ts` builds them for the documentation
