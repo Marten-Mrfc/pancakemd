@@ -9,9 +9,11 @@ const TONES: Record<string, string> = { default: "tip", warn: "warning", destruc
 /** Boxes around content that say nothing to a reader. */
 const AROUND = ["AccordionGroup", "Accordions", "Fragment", "Panel", "View", "Visibility", "ClientOnly", "Listing"];
 
+const ASIDE_TAGS = ["Note", "Info", "Tip", "Warning", "Caution", "Danger"];
+
 /** What each component of Mintlify, Nextra and Fumadocs becomes. Without lines between colons it is only what was inside. */
 const BLOCKS: Record<string, (props: Props, inner: string[], given: string) => string[]> = {
-	...Object.fromEntries(["Note", "Info", "Tip", "Warning", "Caution", "Danger"].map((name) => [name, (props: Props, inner: string[]) => block("", aside(name.toLowerCase(), props.title), inner)])),
+	...Object.fromEntries(ASIDE_TAGS.map((name) => [name, (props: Props, inner: string[]) => block("", aside(tone(name, props), props.title), inner)])),
 	Check: ({ title }, inner) => block("", aside("success", title), inner),
 	Callout: ({ type, intent, title }, inner) => block("", aside(toned(type ?? intent), title), inner),
 	Admonition: ({ type, title }, inner) => block("", aside(toned(type), title), inner),
@@ -55,11 +57,12 @@ export function otherTags(source: string, page: Page, notes: Notes): string {
 			return icon(props.icon ?? props.name, (name) => `:icon[${name}]`);
 		})
 		.replace(/<Badge\b([^>]*)>([^<]*)<\/Badge>/g, (_all, given: string, inner: string) => badge(given, inner))
-		.replace(/<Snippet\b([^>]*?)\/>/g, (_all, given: string) => `::include{file="/snippets/${attributes(given).file ?? ""}"}`)
+		.replace(/<(Check|Cross)\s*\/>/g, (_all, name: string) => (name === "Check" ? "✓" : "✗"))
+		.replace(/^([ \t]*)<Snippet\b((?:[^>"'{}]|"[^"]*"|'[^']*'|\{[^{}]*\})*?)\/>/gm, (all, indent: string, given: string) => snippet(given)?.map((line) => indent + line).join("\n") ?? all)
 		.replace(new RegExp(`<(${NAMES.join("|")})\\b((?:[^>"'{}]|"[^"]*"|'[^']*'|\\{[^{}]*\\})*?)\\s*/>`, "g"), "<$1$2></$1>");
 	for (let before = ""; before !== text; ) {
 		before = text;
-		text = text.replace(BLOCK_TAGS(NAMES), (...found) => blockOf(found as string[]));
+		text = text.replace(BLOCK_TAGS(NAMES), (...found) => inLine(found) ?? blockOf(found as string[]));
 	}
 	for (const [, name = ""] of text.matchAll(/^[ \t]*<([A-Z][\w.]*)\b/gm)) {
 		if (!LEFT.test(name)) {
@@ -118,6 +121,38 @@ function captioned(lines: string[], caption: string | undefined): string[] {
 	const [only = "", ...others] = lines.filter((line) => line.trim() !== "");
 	const image = others.length === 0 ? /^(!\[[^\]]*\]\([^\s)]+)(\).*)$/.exec(only.trim()) : undefined;
 	return image ? [`${image[1]} "${caption.replaceAll('"', "'")}"${image[2]}`] : [...lines, "", `*${caption}*`];
+}
+
+/** A file of Mintlify, or commands of a shell. */
+function snippet(given: string): string[] | undefined {
+	const { file, text } = attributes(given);
+	if (file) {
+		return [`::include{file="/snippets/${file}"}`];
+	}
+	const several = /\btext=\{\s*\[([^\]]*)\]/.exec(given)?.[1];
+	const commands = several ? [...several.matchAll(/"([^"]*)"|'([^']*)'|`([^`]*)`/g)].map(([, a, b, c]) => a ?? b ?? c ?? "") : text ? [text] : [];
+	return commands.length > 0 ? ["```bash", ...commands, "```"] : undefined;
+}
+
+/** A box in a table or a heading, where a block of its own would break the line. */
+function inLine(found: unknown[]): string | undefined {
+	const [all = "", indent = "", name = "", given = "", inner = ""] = found as string[];
+	const [at, text] = found.slice(-2) as [number, string];
+	const before = text.slice(text.lastIndexOf("\n", at - 1) + 1, at);
+	if (!/^\s*(?:\||#{1,6} )/.test(before) || all.includes("\n")) {
+		return undefined;
+	}
+	if (!ASIDE_TAGS.includes(name) && name !== "Callout" && name !== "Check") {
+		return indent + inner.trim();
+	}
+	const kind = name === "Check" ? "success" : tone(name, attributes(given)).replace("caution", "warning");
+	return inner.trim() && `${indent}:badge[${label(inner)}]{tone=${/^(?:example|bug|details)$/.test(kind) ? "info" : kind}}`;
+}
+
+/** Some sites write `<Note type="warning">`. */
+function tone(name: string, { type, intent }: Props): string {
+	const own = type ?? intent;
+	return own || name === "Callout" ? toned(own) : name.toLowerCase();
 }
 
 function blockOf([, indent = "", name = "", given = "", inner = ""]: string[]): string {

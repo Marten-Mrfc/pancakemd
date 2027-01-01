@@ -636,6 +636,25 @@ describe("from tools whose pages PancakeMD can read", () => {
 		expect(site.read("dist/nl/guide/a/index.html")).toContain('lang="nl"');
 	});
 
+	test("components in tables and headings stay on their line, and a snippet can be a command", async () => {
+		const site = await moved({
+			"docs.json": JSON.stringify({ name: "Lantern", navigation: { groups: [{ group: "Start", pages: ["index"] }] } }),
+			"index.mdx": [
+				"---\ntitle: Start\n---",
+				"| Lamp | Dims | Blinks |\n| --- | --- | --- |\n| One | <Check>Yes</Check> | <Cross /> |\n| Two | <Check /> | <Callout type=\"warn\">Slowly</Callout> |",
+				'## Parts <Note type="warning">Deprecated</Note>',
+				'<Note type="warning">\n  Hot.\n</Note>',
+				'<Snippet text="npm i lamp" />',
+				"1. Go:\n\n   <Snippet text={['cd lamp', \"npm start\"]} dark />",
+			].join("\n\n"),
+		});
+		expect(site.codes).toEqual([]);
+		const page = site.read("content/index.mdx");
+		expect(page).toContain("| One | :badge[Yes]{tone=success} | ✗ |\n| Two | ✓ | :badge[Slowly]{tone=warning} |");
+		expect(page).toContain("## Parts :badge[Deprecated]{tone=warning}\n\n:::warning\nHot.\n:::\n\n```bash\nnpm i lamp\n```");
+		expect(page).toContain("1. Go:\n\n   ```bash\n   cd lamp\n   npm start\n   ```");
+	});
+
 	test("GitBook: blocks, hidden folder with pictures and groups", async () => {
 		const site = await moved({
 			".gitbook.yaml": "redirects:\n  old/page: guide/install.md\n",
