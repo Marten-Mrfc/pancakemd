@@ -235,7 +235,7 @@ A typing error in the text? Hold :kbd[Alt], click it in the browser and [change 
 ```ansi file="../_terminal/fix.ansi#L1-L10" title="npx pancakemd check --fix"
 ```
 
-`check --coverage` finds [what no page explains yet](./checking.md#what-no-page-explains-yet), and `check --writing` the [words that your team does not use](./checking.md#one-tone-in-all-pages).
+`check --coverage` finds [what no page explains yet](./checking.md#what-no-page-explains-yet) and examples with names that your code no longer has, `check --search` the [pages that readers would not find](./search.md#see-what-readers-find), and `check --writing` the [words that your team does not use](./checking.md#one-tone-in-all-pages).
 
 ## Ready for people and for AI
 
