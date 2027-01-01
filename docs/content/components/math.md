@@ -4,6 +4,7 @@ description: Formulas in LaTeX, drawn by the build and shown without a script.
 seoTitle: "LaTeX math in Markdown | PancakeMD"
 seoDescription: "Write formulas in LaTeX between dollar signs. The build turns them into MathML, which browsers show without a script."
 keywords: [latex, katex, mathjax, mathml, equation, formula, tex]
+searches: [latex, formula]
 ---
 
 ::::demo

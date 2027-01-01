@@ -4,6 +4,7 @@ description: Colours, marked lines, file names, notes and diffs, all from a norm
 seoTitle: "Markdown code blocks with highlighting | PancakeMD"
 seoDescription: "Syntax highlighting, line numbers, marked lines, diffs, file names and code taken from a real file, all from a normal Markdown code block."
 keywords: [syntax highlighting, highlight a line, line numbers, diff, annotate, theme, terminal]
+searches: [code highlighting, line numbers]
 ---
 
 :::demo

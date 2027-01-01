@@ -5,6 +5,7 @@ description: Put your docs behind a login, and know what "hidden" does and does 
 seoTitle: "Password protect a documentation site | PancakeMD"
 seoDescription: "Put documentation behind a login or a password at Cloudflare, Vercel, Netlify, GitHub Pages or your own server, and check that nothing leaks."
 keywords: [password, login, private, internal, access, authentication, sso, intranet, protect]
+searches: [password, login]
 ---
 
 A site of plain files cannot ask who somebody is. The host has to do that. Turn it on there **before** the first publish: the search index, `llms.txt` and the Markdown copies hold all of your text too, and the host protects those along with the pages.

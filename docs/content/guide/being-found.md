@@ -5,6 +5,7 @@ description: Titles for search engines, pictures for shared links, and old addre
 seoTitle: "SEO for documentation sites | PancakeMD"
 seoDescription: "Help Google and Bing find your documentation: titles, descriptions, a sitemap, IndexNow, pictures for shared links and redirects for moved pages."
 keywords: [seo, google, bing, sitemap, search console, indexnow, open graph, social card, favicon, redirect, canonical]
+searches: [favicon, redirect, sitemap]
 ---
 
 Set the public address, and most of this happens by itself:

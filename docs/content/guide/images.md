@@ -4,6 +4,7 @@ description: Add a picture with a caption, a size or a dark version, and link to
 seoTitle: "Images in Markdown: size, caption, dark mode | PancakeMD"
 seoDescription: "Add pictures to a Markdown page with a caption, a width and a version for dark mode. The build makes smaller WebP copies by itself."
 keywords: [pictures, width, size, download, webp, zoom, lightbox]
+searches: [add image, dark image]
 ---
 
 Put an image in `content/`, close to the page, and use its path:

@@ -5,6 +5,7 @@ description: Get a new version with one command, see what changed for your site,
 seoTitle: "Update PancakeMD to the newest version"
 seoDescription: "Update a PancakeMD site with one command that renames options, merges changes into your copies and shows what is new."
 keywords: [upgrade, update, version, release, breaking change, dependabot, renovate, rollback, downgrade]
+searches: [update, new version]
 ---
 
 ```sh

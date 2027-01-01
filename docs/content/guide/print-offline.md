@@ -4,6 +4,7 @@ description: Let readers save the docs as a PDF, and read them without a connect
 seoTitle: "Docs as a PDF and offline | PancakeMD"
 seoDescription: "Let readers save the whole documentation as a PDF, or read it in the browser without a connection."
 keywords: [pdf, print, pwa, offline, download, service worker, airplane]
+searches: [pdf, offline]
 ---
 
 Both are one line in the config, and off until you turn them on:
