@@ -67,6 +67,10 @@ Every problem has a code, such as `link/missing-page`. Click the code in your te
 :::fields
 - `route/duplicate`: Two files make a page at the same address.\
   → Rename one of them.
+- `route/lost`: An address of the old site leads nowhere now. Only with `check --old-site`.\
+  → Add `redirectFrom` with that address to the page that took its place.
+- `route/html`: The addresses of the old site ended in `.html`. Only with `check --old-site`.\
+  → Add `redirectHtml: true` to the config.
 :::
 
 ## redirect
@@ -368,4 +372,17 @@ These are about the file that [API pages](../guide/api.md) are made from.
   → Put the site on a drive of the computer itself.
 - `dev/failed`: A change could not be handled.\
   → Press :kbd[r] in the terminal to start again.
+:::
+
+## writing
+
+Only with [`check --writing`](./03-commands.md#words-and-sentences).
+
+:::fields
+- `writing/word`: The text has a word that `writing.words` in the config avoids.\
+  → Write the other word, or run `pancakemd check --writing --fix`.
+- `writing/twice`: A word stands there twice.\
+  → Take one away.
+- `writing/long-sentence`: A sentence has more than 35 words, or more than `writing.sentence` in the config.\
+  → Make two sentences of it.
 :::

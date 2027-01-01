@@ -17,6 +17,7 @@ import { type ExternalLink, checkExternalLinks } from "./external-links";
 import { type Repair, repair } from "./fix";
 import { copiesIn } from "./copies";
 import { outdatedPages } from "./outdated";
+import { writingProblems } from "./writing";
 import { unknownStyles } from "./style-names";
 
 export interface CheckOptions {
@@ -24,6 +25,8 @@ export interface CheckOptions {
 	external?: boolean;
 	/** Also compare the dates in git: of pages with the code they show, and of translations with their originals. */
 	outdated?: boolean;
+	/** Also look at the words and sentences themselves. */
+	writing?: boolean;
 	/** Codes to leave out, such as "image" or "image/no-alt". */
 	skip?: string[];
 	/** Files and folders to report about, from the current folder or from the content folder. */
@@ -134,6 +137,9 @@ async function look(root: string, options: CheckOptions, talk: boolean): Promise
 	}
 	if (options.outdated) {
 		found.push(...outdatedPages(config, editions), ...outdatedCopies(config));
+	}
+	if (options.writing) {
+		found.push(...writingProblems(config, editions));
 	}
 	const problems = uniqueDiagnostics(found)
 		.filter(({ code }) => !options.skip?.some((skip) => code === skip || code.startsWith(`${skip}/`)))

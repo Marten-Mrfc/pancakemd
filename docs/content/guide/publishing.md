@@ -161,6 +161,18 @@ export default defineConfig({
 
 `base` is for a site that is not at the root of its domain, such as `base: "/docs/"`. For one build, `pancakemd build --site https://preview.example.com --base /docs/` does the same.
 
+## Show what a change does to the site
+
+Somebody who reviews a pull request sees Markdown, and has to imagine the pages. Build them with the changes marked:
+
+```sh
+npx pancakemd build --compare origin/main
+```
+
+Words, blocks and lines of code that are new or gone are marked on the pages. A bar at the bottom lists the pages that changed, moved or went away, and leads from one change to the next. Search engines are asked to stay out. The next normal build has no marks.
+
+It needs the history of git. In GitHub Actions, check out with `fetch-depth: 0`, and publish the result as your host does previews. The list of changed pages then also stands on the page of the run.
+
 ## Files at the root
 
 Everything in `content/public/` goes to the root of the site as it is: `CNAME`, a file that proves the domain is yours, or a [`security.txt`](https://www.rfc-editor.org/rfc/rfc9116) in `.well-known/`. Your own `robots.txt` replaces the one from the build. Your own `_headers` and `_redirects` are added to it.

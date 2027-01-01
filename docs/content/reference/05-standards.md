@@ -50,7 +50,14 @@ GitHub also differs in three ways: it links `name@1.2.0` as an email address whe
 | [Content Security Policy](https://www.w3.org/TR/CSP3/) | No | Pages have small scripts and styles of their own, and no policy is written |
 | [Web app manifest](https://www.w3.org/TR/appmanifest/) | No | |
 
-The [W3C validator](https://validator.github.io/validator/) still reports a few things in PancakeMD's pages: the folding lines in code and logs are `<details>` inside `<code>`, formulas have a `scriptlevel` attribute, one checkbox has `autocomplete`, and a block component written inside a sentence or a quiz answer ends up where only text belongs. It also does not know some newer CSS that PancakeMD uses.
+The [W3C validator](https://validator.github.io/validator/) still reports a few things in PancakeMD's pages:
+
+- the folding lines in code and logs are `<details>` inside `<code>`
+- formulas have a `scriptlevel` attribute
+- one checkbox has `autocomplete`
+- a block component inside a sentence or a quiz answer ends up where only text belongs
+
+It also does not know some newer CSS that PancakeMD uses.
 
 ## Tools and files it reads
 

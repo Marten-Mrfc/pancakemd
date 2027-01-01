@@ -80,6 +80,14 @@ const words: OptionKind = {
 	accepts: (value) => typeof value === "object" && value !== null && Object.values(value).every(names.accepts),
 };
 
+const writing: OptionKind = {
+	expected: 'an object such as { words: { utilize: "use" }, sentence: 30 }',
+	accepts: (value) => {
+		const { words = {}, sentence = false } = Object(value);
+		return footer.accepts(value) && names.accepts(words) && (sentence === false || (Number.isInteger(sentence) && sentence > 0));
+	},
+};
+
 const codeOptions: OptionKind = {
 	expected: 'an object such as { light: "github-light", dark: "github-dark" }',
 	accepts: (value) => {
@@ -179,6 +187,7 @@ export const CONFIG_OPTIONS: Record<keyof UserConfig, OptionKind> = {
 	out: text,
 	components: text,
 	variables: text,
+	writing,
 	extends: packages,
 	styles: texts,
 	directives: names,

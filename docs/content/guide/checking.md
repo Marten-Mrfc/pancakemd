@@ -56,6 +56,25 @@ jobs:
 
 `--skip image/no-alt,heading` leaves out what you do not mind, and `--only guide` reports about one folder. When you publish, `pancakemd build --strict` is the last gate: with a warning, the build fails and your old site stays online.
 
+## One tone in all pages
+
+Four people write, and one says "log in", the next "sign in" and the third "login". Agree on the words once:
+
+```ts title="pancakemd.config.ts"
+export default defineConfig({
+	writing: {
+		words: { "log in": "sign in", utilize: "use", Github: "GitHub", simply: "" },
+		sentence: 30,
+	},
+});
+```
+
+```sh
+npx pancakemd check --writing
+```
+
+It reports the words on the left, with what to write instead. An empty text means that the word can go. It also finds a word that stands there twice, and sentences that are longer than `sentence`, or than 35 words without that setting. `--fix` replaces the words, and leaves code, links and HTML alone.
+
 ## Links to other websites
 
 ```sh
@@ -88,6 +107,7 @@ reviewed: 2026-12-31
 :::checklist[Docs that stay good]
 - [ ] `check --external`: links to other websites work
 - [ ] `check --outdated`: no page is behind its code
+- [ ] `check --writing`: no sentence got out of hand
 - [ ] `build --sizes`: no page became heavy
 - [ ] Read the [answers of readers](./feedback.md), and repair the page with the most "no"
 - [ ] Ask somebody new to follow the first page, and watch where they stop

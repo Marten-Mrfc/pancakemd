@@ -74,6 +74,8 @@ While `dev` runs in a terminal, one key is enough:
 
 The output folder is emptied first, so `--out` takes one that is empty or holds an earlier build. `--site` and `--base` set the [public address](../guide/publishing.md#set-the-address) for one build.
 
+`--compare` is for [showing a change](../guide/publishing.md#show-what-a-change-does-to-the-site) to somebody who reviews it.
+
 :::details[What --sizes shows]
 ```ansi file="../_terminal/sizes.ansi" title="npx pancakemd build --sizes"
 ```
@@ -131,6 +133,10 @@ This compares the dates in git, and also reports:
 When you have read such a page and nothing has to change, write the day in its frontmatter: `reviewed: 2026-12-31`. The page then counts as edited on that day, and a translation no longer says that its original has changed.
 
 The dates need the whole history, so use `fetch-depth: 0` in GitHub Actions. Changes that you did not commit yet count as made today.
+
+### Words and sentences
+
+`--writing` also reports the words that [`writing`](./01-config.md#writing) in the config avoids, words that stand there twice, and long sentences. With `--fix` it replaces the words. [One tone in all pages](../guide/checking.md#one-tone-in-all-pages) has an example.
 
 ## Test
 

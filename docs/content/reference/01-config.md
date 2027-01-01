@@ -89,6 +89,14 @@ More about [documenting an API](../guide/api.md).
 
 More about [`extends`](../guide/sharing.md).
 
+## Writing
+
+What [`pancakemd check --writing`](../guide/checking.md#one-tone-in-all-pages) looks for.
+
+::options{from="../../../packages/pancakemd/src/types.ts#UserConfig" only="writing"}
+
+::options{from="../../../packages/pancakemd/src/types.ts#WritingOptions"}
+
 ## Languages and versions
 
 ::options{from="../../../packages/pancakemd/src/types.ts#UserConfig" only="languages, text, versions"}

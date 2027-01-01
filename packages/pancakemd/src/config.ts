@@ -15,7 +15,7 @@ import { PACKAGE_CONFIG, packageOptions } from "./package-config";
 import { PACKAGE } from "./package-dir";
 import { type ExtendedPackage, findPackages } from "./packages";
 import { type Repository, editPattern, repositoryAround } from "./repository";
-import type { Announcement, ApiConfig, Assistant, BrowserAiConfig, CodeConfig, HeaderLink, HeadTag, Logo, Look, NavEntry, SearchOptions, SiteFooter, UserConfig } from "./types";
+import type { Announcement, ApiConfig, Assistant, BrowserAiConfig, CodeConfig, HeaderLink, HeadTag, Logo, Look, NavEntry, SearchOptions, SiteFooter, UserConfig, WritingOptions } from "./types";
 
 export interface ResolvedConfig {
 	root: string;
@@ -67,6 +67,7 @@ export interface ResolvedConfig {
 	/** Files that the options of packages name, such as a logo, by path in the published site. */
 	packageFiles: Map<string, string>;
 	variables: string;
+	writing: WritingOptions;
 	styles: string[];
 	directives: Record<string, string>;
 	fields?: string[];
@@ -91,6 +92,8 @@ export interface ResolvedConfig {
 	translations: string[];
 	/** From new to old; empty on a site without versions. */
 	versions: ResolvedVersion[];
+	/** Leaves the content of other versions in the cache, for the build that follows. */
+	keepsCheckouts?: boolean;
 	/** Mistakes in the config that do not stop the build. */
 	problems: Diagnostic[];
 }
@@ -174,6 +177,7 @@ export async function loadConfig(root: string, overrides: Pick<UserConfig, "site
 		packages,
 		packageFiles: new Map(shared.flatMap(({ files }) => files)),
 		variables: resolve(root, user.variables ?? "variables.yml"),
+		writing: user.writing ?? {},
 		styles: (user.styles ?? []).map((style) => resolve(root, style)),
 		directives: user.directives ?? {},
 		fields: user.fields,

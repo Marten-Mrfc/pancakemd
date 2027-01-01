@@ -1,9 +1,10 @@
 Usage  pancakemd build [folder] [options]
 
 Examples:
-  pancakemd build           Write the site to dist
-  pancakemd build --strict  Fail on warnings, for a build service
-  pancakemd build --sizes   See which pages are heavy
+  pancakemd build                 Write the site to dist
+  pancakemd build --strict        Fail on warnings, for a build service
+  pancakemd build --compare main  Mark what changed since that branch, for a reviewer
+  pancakemd build --sizes         See which pages are heavy
 
 Options:
       --out <dir>      Output folder (default: config out, dist)
@@ -16,3 +17,4 @@ Options:
       --sizes          Show how much readers download for the heaviest pages
       --max-size <kB>  Exit with an error if a page is heavier than this
       --strict         Exit with an error if there are warnings
+      --compare <ref>  Mark on the pages what changed since this branch, tag or commit

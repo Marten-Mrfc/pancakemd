@@ -16,6 +16,8 @@ PancakeMD turns a folder of Markdown into a documentation site. Most of what you
 
 `npx pancakemd dev` shows the site at http://localhost:4321, and `npx pancakemd build` writes it to `dist/`. Never change files in `dist/`.
 
+To give a page another name or folder, run `npx pancakemd move guide/setup.md guide/install.md`. It repairs every link and keeps the old address working.
+
 There is no site yet? `npx pancakemd new my-docs` makes one. In a project with a `docs` folder, `npx pancakemd dev` works at once.
 
 ## Pages

@@ -405,6 +405,33 @@
 			"description": "File with values for :var.",
 			"default": "variables.yml"
 		},
+		"writing": {
+			"type": "object",
+			"additionalProperties": false,
+			"description": "What `pancakemd check --writing` looks for in your texts.",
+			"properties": {
+				"words": {
+					"type": "object",
+					"additionalProperties": {
+						"type": "string"
+					},
+					"description": "Words to avoid, with what to write instead: `{ utilize: \"use\" }`. An empty text when there is nothing to write instead."
+				},
+				"sentence": {
+					"anyOf": [
+						{
+							"type": "integer",
+							"minimum": 1
+						},
+						{
+							"const": false
+						}
+					],
+					"description": "The most words in a sentence, or false for any number.",
+					"default": 35
+				}
+			}
+		},
 		"extends": {
 			"anyOf": [
 				{

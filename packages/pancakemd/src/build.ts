@@ -68,6 +68,10 @@ export interface BuildOptions {
 	profile?: boolean;
 	/** Make every page again, also those that are still the same as after the last build. */
 	clean?: boolean;
+	/** Build the content as it was in this commit, with the theme and the config of today. Only the pages. */
+	at?: string;
+	/** Changes the finished pages, before they are copied to what a host wants. */
+	adjust?: (config: ResolvedConfig) => void | Promise<void>;
 }
 
 export interface BuildReport {
@@ -127,6 +131,9 @@ async function produce(root: string, options: BuildOptions, busy: Set<string>, d
 	if (options.out) {
 		config.out = resolve(options.out);
 	}
+	if (options.at) {
+		onlyPagesOf(config, options.at);
+	}
 	checkOutFolder(config);
 	if (options.clean) {
 		rmSync(gitCache(config.root), { recursive: true, force: true });
@@ -147,7 +154,7 @@ async function produce(root: string, options: BuildOptions, busy: Set<string>, d
 	config.inlineStyles ??= expected <= PAGES_WITH_STYLES;
 	const inputs = renderInputs(config);
 	checkPackages(inputs.usesPackages, expected);
-	const cache = createPageCache(config.out, options.clean || options.profile ? undefined : inputs.file);
+	const cache = createPageCache(config.out, options.clean || options.profile || options.at ? undefined : inputs.file);
 	// Most builds after the first have few pages to make.
 	const size = options.workers ?? (inputs.file && existsSync(inputs.file) ? 1 : workerCount(expected));
 	// The styles and scripts keep this thread busy, so what other threads do starts before them.
@@ -252,10 +259,11 @@ async function produce(root: string, options: BuildOptions, busy: Set<string>, d
 			throw new ProblemError(issues.map((issue) => ({ ...issue, file: issue.file && diagnosticPath(issue.file, config.content) })));
 		}
 		await cache.finish();
+		await options.adjust?.(config);
 		if (config.offline) {
 			await time("offline", () => writeOffline(config.out, config.base));
 		}
-		if (process.env.VERCEL) {
+		if (process.env.VERCEL && !options.at) {
 			await time("vercel", () => writeVercelOutput(config.root, config.out, root.host));
 		}
 		if (config.cloudflare) {
@@ -294,6 +302,11 @@ async function produce(root: string, options: BuildOptions, busy: Set<string>, d
 		printReport(report, options.timings ?? false, config, notes);
 	}
 	return report;
+}
+
+function onlyPagesOf(config: ResolvedConfig, commit: string): void {
+	const other = { cloudflare: undefined, llms: false, printPage: false, offline: false, indexNow: false, socialImages: false as const };
+	Object.assign(config, other, { versions: [{ label: commit, path: "", status: "current", ref: commit }], keepsCheckouts: true });
 }
 
 interface Bundle {
