@@ -58,7 +58,7 @@ jobs:
 
 ## One tone in all pages
 
-Four people write, and one says "log in", the next "sign in" and the third "login". Agree on the words once:
+Four people write, and one says `log in`, the next `sign in` and the third `login`. Agree on the words once:
 
 ```ts title="pancakemd.config.ts"
 export default defineConfig({

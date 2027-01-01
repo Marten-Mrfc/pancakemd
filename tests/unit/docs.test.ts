@@ -5,6 +5,7 @@ import { LAYOUT_PARTS } from "../../packages/pancakemd/src/components";
 import { CONFIG_OPTIONS } from "../../packages/pancakemd/src/config-options";
 import { build } from "../../packages/pancakemd/src/build";
 import { helpText } from "../support/help-text";
+import { sampleProblems } from "../support/samples";
 import { testSite } from "../support/site";
 import { tutorialFiles } from "../support/tutorial";
 import directives from "../../packages/pancakemd/theme/directives";
@@ -74,3 +75,10 @@ test("files of the theme that the components pages name exist", () => {
 	const ejected = [...text.matchAll(/pancakemd eject ([A-Z]\w+)/g)].map(([, name]) => `${name}.css`);
 	expect([...new Set([...names, ...ejected])].filter((file) => !existsSync(join(THEME, file)))).toEqual([]);
 });
+
+test("configs and components in the docs have the right types", async () => {
+	const files = readdirSync(DOCS, { recursive: true, encoding: "utf8" }).filter((file) => file.endsWith(".md"));
+	const { count, problems } = await sampleProblems(Object.fromEntries(files.map((file) => [file, read(file)])));
+	expect(problems).toEqual([]);
+	expect(count).toBeGreaterThan(40);
+}, 30_000);

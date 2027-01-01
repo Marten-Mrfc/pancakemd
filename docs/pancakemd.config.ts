@@ -4,6 +4,7 @@ export default defineConfig({
 	title: "PancakeMD",
 	logo: { light: "logo.svg", dark: "logo-dark.svg" },
 	covers: "../packages/pancakemd/src/index.ts",
+	writing: { words: { utilize: "use", simply: "", easily: "", Github: "GitHub", Javascript: "JavaScript", Typescript: "TypeScript", "e.g.": "such as", "log in": "sign in" } },
 	indexNow: true,
 	cloudflare: { name: "pancakemd-docs" },
 	printPage: true,

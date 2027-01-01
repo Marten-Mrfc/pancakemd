@@ -193,7 +193,7 @@ The [overview of components](../components/index.md) has the rest.
 |---|---|
 | The configuration file can be found in… | The settings are in `lantern.yml`. |
 | It is recommended to restart. | Restart Lantern. |
-| Simply click the button. | Click **Save**. |
+| You just have to click the button. | Click **Save**. |
 | If the lamp is off, hold the button, which can be found… | Is the lamp off? Hold its button for five seconds. |
 | Click *here* for more. | See *all times you can use*. |
 

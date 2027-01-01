@@ -12,7 +12,7 @@ keywords: [question, test, exam, multiple choice, course, learning]
   - That is what 404 says.
 - [x] Try again later
   - The server is too busy or being repaired. A `Retry-After` header may say how long to wait.
-- [ ] Log in and send the request again
+- [ ] Sign in and send the request again
   - That is what 401 asks for.
 :::
 ::::
