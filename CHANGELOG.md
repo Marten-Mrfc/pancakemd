@@ -7,6 +7,7 @@ All notable changes to PancakeMD are written here. The format is [Keep a Changel
 ### Added
 
 - `pancakemd test` runs the code in your docs. Put `run` behind the language of a code block, and `:::output` below it is compared with what the code gives. `--update` writes the new output in your pages. It knows terminal sessions with `$`, twelve languages and your own commands through `code.run`
+- `:::playground` around code blocks in HTML, CSS and JavaScript: readers change the code and see at once what it does. A script without a page shows what it logs. The code runs apart from your site
 - Change a text on the page itself in `pancakemd dev`: choose **Write on the page** in the menu in the corner, or hold Alt and click. You edit the Markdown of that paragraph, heading, item, row or code block, and it is saved in your file
 - Variables can take their value from your code: `version: { from: ../package.json#version }` in `variables.yml`, or `from` with a pattern in `match` for any other file
 
