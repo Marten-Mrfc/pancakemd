@@ -20,6 +20,7 @@ A user's `components/` folder works the same way, with no configuration:
 | `components/Tabs.client.ts` | Replaces the behaviour. |
 | `components/PriceTable.tsx` | A new component, `<PriceTable />` or `:::price-table`. |
 | `components/Footer.before.tsx`, `.after.tsx` | Added around a layout part, which stays as it is. |
+| `components/PageMeta.client.ts` with `export default null` | Does not tell readers who come back what changed. |
 | `components/brand.css`, `components/x.client.ts` | Loaded on every page. Any lowercase name works. |
 
 Consequence for authors of theme components: **the attributes and classes that behaviour relies on are public.** Older ones are `.pc-*` classes; use `data-pc-*` for new hooks. Keep them stable and list them on the component's docs page.
