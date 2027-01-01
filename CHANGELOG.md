@@ -38,6 +38,7 @@ All notable changes to PancakeMD are written here. The format is [Keep a Changel
 
 - `pancakemd new my-docs` in a terminal offers to install PancakeMD and start the site, so one command goes from nothing to a page in your browser. In scripts and on build servers it only writes the files, as before
 - `pancakemd` in a folder without pages offers to make a site there
+- Commands and options with the name that another tool gives them, such as `pancakemd serve`, `baseUrl` and `sidebar`, get an answer that says what it is called here
 - `nav` as one list works on every site, and makes one sidebar for all pages. On a site with only folders it used to have no effect
 - `pancakemd check --outdated` looks at the part of a file that a page shows, such as `types.ts#Lamp`. A change elsewhere in that file is no reason to read the page again
 - The code of a problem in the terminal opens what to do about that one problem, and not the list of its kind

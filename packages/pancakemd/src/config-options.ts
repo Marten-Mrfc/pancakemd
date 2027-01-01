@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { type Misfit, SHAPES, type Shape, misfits } from "./config-shapes";
 import type { Diagnostic } from "./diagnostics";
+import { DOCS } from "./docs-links";
 import { nearest, renamed } from "./suggest";
 import { LOOKS, SAMPLE_LANGUAGES, type SiteLink, type UserConfig } from "./types";
 
@@ -229,14 +230,44 @@ function isNavEntry(value: unknown): boolean {
 	return text.accepts(value) || (isLabelled && (items === undefined ? text.accepts(href) : href === undefined && isNavList(items)));
 }
 
+/** What people look for who know another tool, and where it is here. */
+const ELSEWHERE: Record<string, string> = {
+	url: "The address of the site goes in site",
+	siteUrl: "The address of the site goes in site",
+	site_url: "The address of the site goes in site",
+	siteMetadata: "Its parts are options by themselves: title, description and site",
+	name: "The name of the site goes in title",
+	tagline: "That text goes in description",
+	baseUrl: "A site in a folder of its host has that folder in base",
+	basePath: "A site in a folder of its host has that folder in base",
+	srcDir: "The folder with your pages goes in content",
+	docsDir: "The folder with your pages goes in content",
+	outDir: "The folder for the built site goes in out",
+	sidebar: "The order of the sidebar goes in nav. Without it, the folders make the sidebar",
+	sidebars: "The order of the sidebar goes in nav. Without it, the folders make the sidebar",
+	navigation: "The order of the sidebar goes in nav. Without it, the folders make the sidebar",
+	navbar: "Links in the header go in links",
+	social: "Links in the header go in links",
+	locales: "The languages of a site go in languages",
+	i18n: "The languages of a site go in languages",
+	favicon: "Put icon.svg or icon.png in the folder with your pages",
+	customCss: "Put your styles in components/theme.css, or name the files in styles",
+	css: "Put your styles in components/theme.css, or name the files in styles",
+	theme: "Colours and fonts go in components/theme.css, and look chooses another built-in look",
+	themeConfig: "What is in it are options by themselves here, such as logo, links and footer",
+	colors: "Colours go in components/theme.css",
+	accent: "Colours go in components/theme.css: :root { --pc-accent: #b4541a; }",
+};
+
 export function checkConfig(config: object, file: string): Diagnostic[] {
 	const entries = Object.entries(config).filter(([name]) => name !== "$schema");
 	const lines = readFileSync(file, "utf8").split("\n");
 	return entries.flatMap(([name, value]): Diagnostic[] => {
 		const kind = CONFIG_OPTIONS[name as keyof UserConfig] as OptionKind | undefined;
 		if (!kind) {
-			const known = nearest(name, Object.keys(CONFIG_OPTIONS));
-			const hint = known ? `Did you mean ${known}?` : `Options are ${Object.keys(CONFIG_OPTIONS).join(", ")}`;
+			const advice = Object.hasOwn(ELSEWHERE, name) ? ELSEWHERE[name] : undefined;
+			const known = advice ? undefined : nearest(name, Object.keys(CONFIG_OPTIONS));
+			const hint = advice ?? (known ? `Did you mean ${known}?` : `All options: ${DOCS}reference/config/`);
 			return [{ level: "warning", code: "config/unknown-option", message: `unknown option ${name}`, file, near: name, hint, fix: known && known in config ? undefined : renamed(name, known, Object.keys(CONFIG_OPTIONS)) }];
 		}
 		if (value === undefined) {

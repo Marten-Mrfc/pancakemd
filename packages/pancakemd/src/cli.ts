@@ -460,6 +460,21 @@ function suggest(input: string, candidates: string[]): string {
 	return known ? ` Did you mean ${color.bold(known)}?` : "";
 }
 
+/** What other tools call it. */
+const SAME_AS: Record<string, string> = {
+	serve: "dev", server: "dev", start: "dev", watch: "dev",
+	init: "new", create: "new", scaffold: "new",
+	update: "upgrade", swizzle: "eject", import: "migrate", convert: "migrate", lint: "check", validate: "check", export: "build", generate: "build",
+};
+
+function elsewhere(word: string): string | undefined {
+	if (["deploy", "publish"].includes(word)) {
+		return ` ${color.bold("pancakemd build")} writes plain files for any host. How to put them online: ${DOCS}guide/publishing/`;
+	}
+	const command = Object.hasOwn(SAME_AS, word) ? SAME_AS[word] : undefined;
+	return command && ` Here it is ${color.bold(`pancakemd ${command}`)}.`;
+}
+
 function withOptionalHost(args: string[]): string[] {
 	return args.flatMap((arg, i) => {
 		const next = args[i + 1];
@@ -584,7 +599,7 @@ async function main(argv: string[]): Promise<number | undefined> {
 		return 0;
 	}
 	if (first !== undefined && !first.startsWith("-") && !named && !existsSync(first)) {
-		throw new UsageError(`Unknown command ${color.bold(first)}.${suggest(first, Object.keys(COMMANDS))}`);
+		throw new UsageError(`Unknown command ${color.bold(first)}.${elsewhere(first) ?? suggest(first, Object.keys(COMMANDS))}`);
 	}
 	const name = named ? first : "dev";
 	const command = COMMANDS[name] as Command;

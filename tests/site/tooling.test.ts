@@ -96,6 +96,14 @@ describe("config", () => {
 		]);
 	});
 
+	test("the name of an option in another tool gets told where that goes here", async () => {
+		const project = testSite({ "content/index.md": page("Hi"), "pancakemd.config.ts": 'export default { baseUrl: "/docs/", sidebar: [], wobble: 1 };' });
+		const report = await project.build();
+		expect(report.warnings[0]).toContain("has that folder in base");
+		expect(report.warnings[1]).toContain("goes in nav");
+		expect(report.warnings[2]).toContain("https://pancakemd.com/reference/config/");
+	});
+
 	test("an unknown option is a warning with a suggestion", async () => {
 		const project = testSite({ "content/index.md": page("Hi."), "pancakemd.config.json": '{ "$schema": "x", "titel": "Docs" }' });
 		const report = await project.build();

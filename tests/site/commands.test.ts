@@ -131,6 +131,13 @@ describe("check --external", () => {
 	});
 });
 
+test("the name of a command in another tool gets the one it has here", async () => {
+	const { root } = testSite({});
+	expect((await pancakemd(root, ["serve"])).output).toContain("Here it is pancakemd dev.");
+	expect((await pancakemd(root, ["deploy"])).output).toContain("guide/publishing/");
+	expect((await pancakemd(root, ["biuld"])).output).toContain("Did you mean build?");
+});
+
 describe("new", () => {
 	test("makes a site that builds without warnings", async () => {
 		const project = testSite({});
