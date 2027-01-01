@@ -394,6 +394,65 @@ fn blocks_of_gitbook_docsify_and_quarto() {
 }
 
 #[test]
+fn blocks_of_gitbook_on_one_line_and_in_html() {
+    assert_eq!(
+        loose(
+            "{% tabs %}\n\n{% tab title=\"A\" icon=\"x\" %} One {% endtab %}\n\n{% tab title=\"B\" %}\nTwo {% endtab %}\n\n{% endtabs %}\n"
+        ),
+        "::::tabs\n:::tab[A]\nOne\n:::\n:::tab[B]\nTwo\n:::\n::::\n"
+    );
+    assert_eq!(
+        loose(
+            "{% columns %}\n{% column width=\"50%\" %}\nA\n{% endcolumn %}\n\n{% column %}\nB\n{% endcolumn %}\n{% endcolumns %}\n"
+        ),
+        "::::columns\n:::column\nA\n:::\n:::column\nB\n:::\n::::\n\n"
+    );
+    assert_eq!(
+        loose("{% include \"../.gitbook/includes/a.md\" %}\n"),
+        "::include{file=\"../.gitbook/includes/a.md\"}\n"
+    );
+    assert_eq!(
+        loose("{% file src=\"a/b (1).pdf\" %}\nThe manual\n{% endfile %}\n{% file src=\"c.zip\" %}\n"),
+        "[The manual](<a/b (1).pdf>)\n\n[c.zip](<c.zip>)\n"
+    );
+    assert_eq!(
+        loose(
+            "See <a href=\"https://a.b\" class=\"button secondary\" data-icon=\"x\">**More**</a> or <a href=\"c\">c</a>.\n"
+        ),
+        "See :button[**More**]{href=\"https://a.b\" quiet} or <a href=\"c\">c</a>.\n"
+    );
+    let table = concat!(
+        "<table data-view=\"cards\"><thead><tr><th></th><th></th><th data-hidden data-card-cover data-type=\"files\"></th>",
+        "<th data-hidden data-card-target data-type=\"content-ref\"></th></tr></thead><tbody>",
+        "<tr><td><strong>Lamps</strong></td><td>All <em>lamps</em></td><td><a href=\"a.png\">a.png</a></td><td><a href=\"page1/\">page1</a></td></tr>",
+        "<tr><td>Out</td><td></td><td></td><td></td></tr></tbody></table>\n"
+    );
+    assert_eq!(
+        loose(table),
+        "\n::::cards\n:::card[Lamps]{href=\"page1/\" image=\"a.png\"}\nAll *lamps*\n:::\n:::card[Out]\n:::\n::::\n"
+    );
+    let own = ":::card[A [b]]{href=\"c\"}\n:button[D]{href=\"e\"} {{< x >}} [f](g)\n:::\n";
+    assert_eq!(loose(&own.replace("(g)", "(g){.h}")), own);
+    let code = "```md\n{% tab title=\"A\" %} One {% endtab %}\n```\n";
+    assert_eq!(loose(code), code);
+}
+
+#[test]
+fn shortcodes_that_hugo_has_itself() {
+    assert_eq!(
+        loose("{{< highlight go \"linenos=inline, hl_Lines=1 3-4, linenostart=9\" >}}\na()\n{{< /highlight >}}\n"),
+        "````go {1,3-4} showLineNumbers startLine=9\na()\n````\n\n"
+    );
+    assert_eq!(
+        loose("{{< figure src=\"/a.svg\" alt=\"A\" width=\"300px\" >}}\n"),
+        "![A](</a.svg>){width=300}\n"
+    );
+    assert_eq!(loose("{{< gist me 12ab >}}\n"), "<https://gist.github.com/me/12ab>\n");
+    assert_eq!(loose("A {{/* not for readers */}}B\n"), "A B\n");
+    assert_eq!(loose("{{% comment %}} TODO {{% /comment %}}\nText\n"), "Text\n");
+}
+
+#[test]
 fn pictures_for_two_themes() {
     let logo = concat!(
         "<p align=\"center\"><picture>\n",

@@ -3,7 +3,7 @@ import { titleOf } from "./frontmatter";
 import type { NavEntry } from "../../types";
 import type { NavItem, Page } from "./types";
 
-/** What `nav` in the config takes: a list for each section, or one list when the whole site is a section. */
+/** What `nav` in the config takes: a list for each section, or one list for the whole site. */
 export type OldNav = Record<string, NavEntry[]> | NavEntry[];
 
 export interface Folder {
@@ -55,7 +55,8 @@ export function applyNav(nav: NavItem[], pages: Page[], folders: Map<string, Fol
 	const lost = nameFolders(groups, listed, folders);
 	orderFolder("", rank, byFile, folders);
 	hideOthers(pages, rank, folders);
-	if (lost.length > 0 && place === "" && pages.some(isLoose)) {
+	const isSpread = lost.some((files) => new Set(files.map((file) => sectionOf(file, place)).filter((name) => name !== "")).size > 1);
+	if (lost.length > 0 && place === "" && (isSpread || pages.some(isLoose))) {
 		for (const page of pages) {
 			forgetOrder(page, folders, ".");
 		}

@@ -84,9 +84,17 @@ describe("pages directly in the content folder", () => {
 		expect(sidebar(inside.out("usage/index.html")).slice(-3)).toEqual(["> API", "Usage /usage/", "Config /api/config/"]);
 	});
 
-	test("a list on a site with sections is explained", async () => {
-		const site = testSite({ "content/guide/start.md": page("Text.", "Start"), "pancakemd.config.ts": 'export default { nav: ["start"] };' });
-		const { warnings } = await site.build();
-		expect(JSON.stringify(warnings)).toContain("this site has a section for each folder");
+	test("a list on a site with only folders makes one sidebar of them", async () => {
+		const own = testSite({
+			"content/guide/start.md": page("Text.", "Start"),
+			"content/guide/more.md": page("Text.", "More"),
+			"content/api/lamps.md": page("Text.", "Lamps"),
+			"pancakemd.config.ts": 'export default { nav: [{ label: "First", items: ["guide/start", "api/lamps"] }, "..."] };',
+		});
+		const { warnings } = await own.build();
+		expect(warnings).toEqual([]);
+		const expected = ["> First", "Start /guide/start/", "Lamps /api/lamps/", "> Guide", "More /guide/more/"];
+		expect(sidebar(own.out("guide/start/index.html"))).toEqual(expected);
+		expect(sidebar(own.out("api/lamps/index.html"))).toEqual(expected);
 	});
 });

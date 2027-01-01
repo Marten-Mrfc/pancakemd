@@ -4,7 +4,7 @@ import { type TestSite, page, testSite } from "../support/site";
 
 async function missing(made: TestSite): Promise<string[]> {
 	const problems = await check(made.root, { quiet: true, coverage: true });
-	return problems.filter(({ code }) => code === "code/undocumented").map(({ message, file = "", line, column }) => `${message.split(" ").at(-1)} ${file.split("/").at(-1)} ${line}:${column}`);
+	return problems.filter(({ code }) => code === "code/undocumented").map(({ message, file = "", line, column }) => `${message.split(" ").at(-1)} ${file.split(/[\\/]/).at(-1)} ${line}:${column}`);
 }
 
 const site = (covers: unknown, content: string, files: Record<string, string>) =>

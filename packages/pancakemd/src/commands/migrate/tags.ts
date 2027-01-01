@@ -24,6 +24,13 @@ const BLOCKS: Record<string, (props: Props, inner: string[], given: string) => s
 		return block("", `card[${label(title ?? href ?? "")}]${marks && `{${marks}}`}`, description && inner.length === 0 ? [description] : inner);
 	},
 	...Object.fromEntries(["Cards", "CardGroup", "Columns"].map((name) => [name, cards])),
+	Column: (_, inner) => block("", "column", inner),
+	Tile: ({ title, href, description }, inner) => {
+		const image = /!\[[^\]]*\]\(([^\s)]+)|<img\b[^>]*\bsrc="([^"]+)"/.exec(inner.join("\n"));
+		const marks = [href && `href="${href}"`, image && `image="${image[1] ?? image[2]}"`].filter(Boolean).join(" ");
+		return block("", `card[${label(title ?? "")}]${marks && `{${marks}}`}`, description ? [description] : []);
+	},
+	Prompt: ({ description }, inner) => [`\`\`\`\`text title="${(description ?? "Prompt").replaceAll('"', "'")}"`, ...inner, "````", ""],
 	Tabs: ({ groupId, storageKey }, inner) => {
 		const key = groupId ?? storageKey;
 		return block("", `tabs${key ? `{syncKey="${key}"}` : ""}`, inner);
@@ -47,7 +54,7 @@ const LEFT = /^(?:Field|VideoPlayer|Details|Icon|Badge)$/;
 /** Turns the components of other tools into PancakeMD's own Markdown. */
 export function otherTags(source: string, page: Page, notes: Notes): string {
 	const short = source.replace(SHORT, "$1");
-	let text = pictures(tree(named(short)))
+	let text = pictures(tree(named(colors(short))))
 		.replace(/<(?:Tooltip)\b([^>]*)>([\s\S]*?)<\/Tooltip>/g, (_all, given: string, inner: string) => {
 			const { tip, headline } = attributes(given);
 			return tip || headline ? `<abbr title="${tip ?? headline}">${inner.trim()}</abbr>` : inner;
@@ -63,6 +70,9 @@ export function otherTags(source: string, page: Page, notes: Notes): string {
 	for (let before = ""; before !== text; ) {
 		before = text;
 		text = text.replace(BLOCK_TAGS(NAMES), (...found) => inLine(found) ?? blockOf(found as string[]));
+	}
+	for (const [, hugo, liquid] of text.replace(/`[^`\n]+`/g, "").matchAll(/\{\{[<%]\s*([\w./-]+)|\{%-?\s*(?!end)(\w+)/g)) {
+		notes.add(`The tag ${hugo ? `{{< ${hugo} >}}` : `{% ${liquid} %}`} stands in the text as it was. Write it in Markdown, or make a component for it`, page.file);
 	}
 	for (const [, name = ""] of text.matchAll(/^[ \t]*<([A-Z][\w.]*)\b/gm)) {
 		if (!LEFT.test(name)) {
@@ -170,8 +180,23 @@ function toned(type = "note"): string {
 }
 
 function cards({ cols, num }: Props, inner: string[]): string[] {
+	if (inner.some((line) => /^:{3,}column$/.test(line))) {
+		return block("", "columns", inner);
+	}
 	const count = Number(cols ?? num);
 	return block("", `cards${count > 0 ? `{cols=${count}}` : ""}`, inner);
+}
+
+/** A list of colours with their names. */
+function colors(text: string): string {
+	return text.replace(/^([ \t]*)<Color\b[^>]*>([\s\S]*?)<\/Color>/gm, (all, indent: string, inner: string) => {
+		const lines = [...inner.matchAll(/<(Row|Item)\b([^>]*)>/g)].flatMap(([, kind, given = ""]) => {
+			const { name, title, value } = attributes(given);
+			const shown = /#[\da-f]{3,8}\b|\b(?:rgb|hsl|oklch)a?\([^)]*\)/i.exec(value ?? given)?.[0];
+			return kind === "Row" ? (title ? [`- **${title}**`] : []) : shown ? [`- ${name ? `${name} ` : ""}:color[${shown}]`] : [];
+		});
+		return lines.length > 0 ? lines.map((line) => indent + line).join("\n") : all;
+	});
 }
 
 function codeBlocks(lines: string[]): number {
@@ -223,7 +248,7 @@ function tree(text: string): string {
 export function otherInfo(info: string): string {
 	const [, lang = "", rest = ""] = /^\s*([\w+#.-]*)(.*)$/.exec(info) ?? [];
 	const title = /\b(?:title|filename|name)=(?:"([^"]*)"|'([^']*)')/.exec(rest);
-	const marked = /(?:\bhighlight=)?\{([\d,\s-]+)\}/.exec(rest)?.[1]?.replaceAll(/\s/g, "");
+	const marked = /(?:(?<!focus=)\{([\d,\s-]+)\})/.exec(rest)?.[1]?.replaceAll(/\s/g, "") ?? /\bhl_lines=\[([^\]]*)\]/i.exec(rest)?.[1]?.replaceAll(/["'\s]/g, "");
 	const file = /\bfile="[^"]*"/.exec(rest)?.[0];
 	const start = /\bstartLine=\{?(\d+)/.exec(rest)?.[1];
 	const plain = rest
@@ -232,6 +257,6 @@ export function otherInfo(info: string): string {
 		.trim();
 	const isRust = lang === "rust" && plain.startsWith(",");
 	const name = title?.[1] ?? title?.[2] ?? (isRust ? "" : plain.replace(/^,\S*/, "").trim());
-	const numbers = /(?<!\S)(?:lines|showLineNumbers|lineNumbers)(?!=\{?false)/.test(rest);
+	const numbers = /\blinenos=(?!false)/.test(rest) || /(?<!\S)(?:lines|showLineNumbers|lineNumbers)(?!=\{?false)/.test(rest);
 	return [lang, file, name && `title="${name.replaceAll('"', "'").replaceAll("`", "")}"`, marked && `{${marked}}`, numbers && "showLineNumbers", start && `startLine=${start}`].filter(Boolean).join(" ");
 }

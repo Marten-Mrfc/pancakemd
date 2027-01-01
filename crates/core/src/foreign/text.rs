@@ -25,6 +25,22 @@ fn emoji_at(text: &str, at: usize) -> Option<(&'static str, usize)> {
     Some((emoji.as_str(), at + len + 2))
 }
 
+/// Whether a text ends with `:name[label]`, whose attributes are PancakeMD's own.
+fn is_directive(before: &str) -> bool {
+    let mut depth = 0;
+    let start = before.char_indices().rev().find_map(|(at, c)| {
+        match c {
+            ']' => depth += 1,
+            '[' => depth -= 1,
+            _ => {}
+        }
+        (depth == 0).then_some(at)
+    });
+    let name = start.map_or("", |start| &before[..start]);
+    let word = name.trim_end_matches(|c: char| c.is_ascii_lowercase() || c == '-');
+    before.ends_with(']') && word.len() < name.len() && word.ends_with(':')
+}
+
 pub fn has_emoji(text: &str) -> bool {
     text.match_indices(':').any(|(at, _)| emoji_at(text, at).is_some())
 }
@@ -96,7 +112,8 @@ impl Writer<'_> {
                         Some(c) => matches!(c, ')' | '*' | ']'),
                         None => out.ends_with('`'),
                     };
-                    match mkdocs::attributes(rest).filter(|_| is_behind && !is_image()) {
+                    match mkdocs::attributes(rest).filter(|_| is_behind && !is_image() && !is_directive(&text[..found]))
+                    {
                         Some((attributes, len)) => {
                             out.push_str(&text[done..found]);
                             mkdocs::attach(attributes, out);
