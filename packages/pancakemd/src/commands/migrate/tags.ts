@@ -57,7 +57,7 @@ export function otherTags(source: string, page: Page, notes: Notes): string {
 			return icon(props.icon ?? props.name, (name) => `:icon[${name}]`);
 		})
 		.replace(/<Badge\b([^>]*)>([^<]*)<\/Badge>/g, (_all, given: string, inner: string) => badge(given, inner))
-		.replace(/<(Check|Cross)\s*\/>/g, (_all, name: string) => (name === "Check" ? "✓" : "✗"))
+		.replace(/<(Check|Cross)\b[^<>]*\/>/g, (_all, name: string) => (name === "Check" ? "✓" : "✗"))
 		.replace(/^([ \t]*)<Snippet\b((?:[^>"'{}]|"[^"]*"|'[^']*'|\{[^{}]*\})*?)\/>/gm, (all, indent: string, given: string) => snippet(given)?.map((line) => indent + line).join("\n") ?? all)
 		.replace(new RegExp(`<(${NAMES.join("|")})\\b((?:[^>"'{}]|"[^"]*"|'[^']*'|\\{[^{}]*\\})*?)\\s*/>`, "g"), "<$1$2></$1>");
 	for (let before = ""; before !== text; ) {

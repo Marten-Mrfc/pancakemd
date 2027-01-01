@@ -641,7 +641,7 @@ describe("from tools whose pages PancakeMD can read", () => {
 			"docs.json": JSON.stringify({ name: "Lantern", navigation: { groups: [{ group: "Start", pages: ["index"] }] } }),
 			"index.mdx": [
 				"---\ntitle: Start\n---",
-				"| Lamp | Dims | Blinks |\n| --- | --- | --- |\n| One | <Check>Yes</Check> | <Cross /> |\n| Two | <Check /> | <Callout type=\"warn\">Slowly</Callout> |",
+				"| Lamp | Dims | Blinks |\n| --- | --- | --- |\n| One | <Check>Yes</Check> | <Cross /> |\n| Two | <Check size={18} /> | <Callout type=\"warn\">Slowly</Callout> |",
 				'## Parts <Note type="warning">Deprecated</Note>',
 				'<Note type="warning">\n  Hot.\n</Note>',
 				'<Snippet text="npm i lamp" />',
