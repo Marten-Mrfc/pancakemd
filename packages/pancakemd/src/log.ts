@@ -83,8 +83,8 @@ export function rows(list: Row[]): void {
 }
 
 /** What to type next, one command per line. */
-export function nextSteps(steps: string[]): void {
-	heading("Next");
+export function nextSteps(steps: string[], title = "Next"): void {
+	heading(title);
 	for (const step of steps) {
 		console.log(`    ${color.accent(step)}`);
 	}

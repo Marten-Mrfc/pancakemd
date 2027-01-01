@@ -127,6 +127,15 @@ function change(file: string, from: string | RegExp, to: string): void {
 	write(file, text.replace(from, () => to));
 }
 
+/** The first minutes of somebody who starts with PancakeMD today. */
+async function newSite(): Promise<void> {
+	await must(["npx", "--yes", "pancakemd@latest", "new", "first docs"], work);
+	const folder = join(work, "first docs");
+	await must(["npm", "install"], folder);
+	await must(["npm", "run", "build"], folder);
+	expect(readFileSync(join(folder, "dist/index.html"), "utf8").includes("First docs"), "the new site has no first page");
+}
+
 /** A site with each way to change the theme. */
 async function oldSite(): Promise<void> {
 	write("package.json", JSON.stringify({ name: "my-docs", private: true, scripts: { build: "pancakemd build" }, dependencies: { pancakemd: `^${OLD}` } }, null, 2));
@@ -164,6 +173,7 @@ function checkSite(): void {
 
 try {
 	await pack();
+	await newSite();
 	mkdirSync(site);
 	await oldSite();
 

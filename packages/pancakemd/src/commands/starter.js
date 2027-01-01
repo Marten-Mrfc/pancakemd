@@ -23,7 +23,7 @@ export function createSite(dir, requirement) {
 	if (existsSync(root) && !statSync(root).isDirectory()) {
 		throw new Error(`${dir} is a file. Choose another name.`);
 	}
-	if (existsSync(join(root, "content"))) {
+	if (hasPages(root)) {
 		throw new Error(`${dir} already has a content folder. Run pancakemd dev there.`);
 	}
 	const name = packageName(basename(root));
@@ -60,6 +60,12 @@ export function projectFile(name, requirement) {
 /** @param {string} text */
 function packageName(text) {
 	return text.toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^[._-]+|-+$/g, "") || "docs";
+}
+
+/** Whether there is something in the content folder already. @param {string} dir */
+export function hasPages(dir) {
+	const content = join(dir, "content");
+	return existsSync(content) && (!statSync(content).isDirectory() || !isEmptyFolder(content));
 }
 
 /** Whether a folder has nothing in it that a new site could get mixed up with. @param {string} dir */

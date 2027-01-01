@@ -54,7 +54,19 @@ const COMMANDS: Record<string, Command> = {
 		run: async (root, values) => {
 			warmUp();
 			const { dev } = await import("./dev");
-			await dev(root, { port: port(values.port), host: host(values.host), open: values.open === true, poll: values.poll === true, keys: isInteractive() });
+			const keys = isInteractive();
+			try {
+				await dev(root, { port: port(values.port), host: host(values.host), open: values.open === true, poll: values.poll === true, keys });
+			} catch (error) {
+				if (!(error instanceof NoContentError) || !keys) {
+					throw error;
+				}
+				const { offerSite } = await import("./commands/new");
+				if (!(await offerSite(root))) {
+					throw error;
+				}
+				return 0;
+			}
 			return undefined;
 		},
 	},
@@ -251,7 +263,7 @@ const COMMANDS: Record<string, Command> = {
 				await askNewSite();
 				return 0;
 			}
-			newSite(names[0], string(values.example));
+			await newSite(names[0], string(values.example), isInteractive());
 			return 0;
 		},
 	},

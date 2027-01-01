@@ -11,6 +11,30 @@ import { page, testSite } from "../support/site";
 
 const TSC = join(import.meta.dir, "../../node_modules/.bin/tsc");
 
+/** What somebody sees who gives `answers` to the questions, one after the other. */
+async function atTerminal(cwd: string, args: string[], answers: string[]): Promise<string> {
+	const { GITHUB_ACTIONS: _actions, CI: _ci, ...env } = process.env;
+	let output = "";
+	let asked = 0;
+	const proc = Bun.spawn([...START, ...args], {
+		cwd,
+		env: { ...env, NO_COLOR: "1", TERM: "xterm" },
+		terminal: {
+			cols: 100,
+			rows: 40,
+			data(terminal, data) {
+				output += new TextDecoder().decode(data);
+				if (output.split("Y/n").length - 1 > asked) {
+					asked++;
+					terminal.write(answers.shift() ?? "\x03");
+				}
+			},
+		},
+	});
+	await proc.exited;
+	return output;
+}
+
 async function run(cwd: string, command: string[], env: Record<string, string> = {}): Promise<{ code: number; output: string }> {
 	const { GITHUB_ACTIONS: _ci, ...rest } = process.env;
 	const proc = Bun.spawn(command, { cwd, stdout: "pipe", stderr: "pipe", env: { ...rest, NO_COLOR: "1", ...env } });
@@ -131,6 +155,23 @@ describe("new", () => {
 		const refused = await pancakemd(project.root, ["new", "site"]);
 		expect(refused.code).toBe(1);
 		expect(await project.read("site/content/index.md")).toBe("# Mine\n");
+	});
+
+	test("fills a content folder that is empty", async () => {
+		const project = testSite({ "docs/content/.gitkeep": "" });
+		expect((await pancakemd(project.root, ["new", "docs"])).code).toBe(0);
+		expect(await project.read("docs/content/index.md")).toContain("# Docs");
+	});
+
+	test.skipIf(process.platform === "win32")("asks somebody at a terminal, also when there are no pages yet", async () => {
+		const project = testSite({ "empty/notes.txt": "" });
+		const refused = await atTerminal(join(project.root, "empty"), [], ["n"]);
+		expect(refused).toContain("Make a site here?");
+		expect(readdirSync(join(project.root, "empty"))).toEqual(["notes.txt"]);
+		const made = await atTerminal(join(project.root, "empty"), [], ["y", "n"]);
+		expect(made).toContain("start the site now? no");
+		expect(made).toContain("run dev");
+		expect(await project.read("empty/content/index.md")).toContain("# Empty");
 	});
 
 	test("names the commands of the package manager in use", () => {

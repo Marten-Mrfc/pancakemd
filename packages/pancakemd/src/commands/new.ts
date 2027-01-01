@@ -5,7 +5,7 @@ import { INSTALL_FROM, REQUIREMENT, banner, color, nextSteps, pathText, plural, 
 import { PACKAGE } from "../package-dir";
 import { displayPath, slashes } from "../paths";
 import { askChoice, askText, askYes } from "./ask";
-import { IGNORED, createSite, isEmptyFolder, packageCommands, projectFile } from "./starter.js";
+import { IGNORED, createSite, hasPages, isEmptyFolder, packageCommands, projectFile } from "./starter.js";
 
 export const EXAMPLES = join(PACKAGE, "examples");
 
@@ -35,47 +35,79 @@ export async function askNewSite(): Promise<void> {
 		if (!statSync(dir).isDirectory()) {
 			return "That is a file";
 		}
-		return existsSync(join(dir, "content")) ? "That folder already has a content folder" : undefined;
+		return hasPages(dir) ? "That folder already has a content folder" : undefined;
 	});
 	const example = await askChoice<string | undefined>("What do you start with?", [
 		{ name: "one page", note: "Empty, to fill yourself", value: undefined },
 		...Object.keys(ABOUT).map((name) => ({ name, note: ABOUT[name] ?? "", value: name })),
 	]);
 	console.log("");
-	const { dir, steps } = make(where, example);
-	const [first] = steps.filter((step) => !step.startsWith("cd "));
-	if (first?.includes(" install") || first?.includes(" add ")) {
-		if (await askYes("Install PancakeMD and start the site now?")) {
-			console.log("");
-			start(dir, steps.filter((step) => !step.startsWith("cd ")));
-			return;
-		}
-		console.log("");
+	await offerStart(make(where, example));
+}
+
+/** Somebody started PancakeMD in a folder without pages. Returns false when they do not want a site there. */
+export async function offerSite(root: string): Promise<boolean> {
+	if (hasPages(root)) {
+		return false;
+	}
+	banner("new");
+	console.log(`  There are no pages in ${root === process.cwd() ? "this folder" : displayPath(root)} yet.\n`);
+	if (!(await askYes("Make a site here?"))) {
+		return false;
+	}
+	console.log("");
+	await offerStart(make(relative(process.cwd(), root) || "."));
+	return true;
+}
+
+async function offerStart({ dir, steps }: Made): Promise<void> {
+	const commands = steps.filter((step) => !step.startsWith("cd "));
+	const isStarted = await askYes(commands.length > 1 ? "Install PancakeMD and start the site now?" : "Start the site now?");
+	console.log("");
+	if (isStarted) {
+		start(dir, commands, steps.filter((step) => step.startsWith("cd ") || step === commands.at(-1)));
+		return;
 	}
 	nextSteps(steps);
 }
 
-/** Runs the steps in the terminal of the user, one after the other. */
-function start(dir: string, steps: string[]): void {
+/** Runs the steps in the terminal of the user, one after the other. The last one keeps going, so `again` comes before it. */
+function start(dir: string, steps: string[], again: string[]): void {
 	for (const step of steps) {
+		if (step === steps.at(-1)) {
+			nextSteps(again, "Next time");
+		}
 		console.log(`  ${color.dim("›")} ${color.accent(step)}\n`);
-		const { exitCode } = Bun.spawnSync(step.split(" "), { cwd: dir, stdio: ["inherit", "inherit", "inherit"] });
-		if (exitCode !== 0) {
-			throw new Error(`${step} did not work. Try it again in ${displayPath(dir)}`);
+		const [name = "", ...args] = step.split(" ");
+		const { exitCode } = Bun.spawnSync([Bun.which(name) ?? name, ...args], { cwd: dir, stdio: ["inherit", "inherit", "inherit"] });
+		const isStopped = step === steps.at(-1) && (exitCode === null || exitCode === 130);
+		if (exitCode !== 0 && !isStopped) {
+			throw new Error(`${step} did not work. Try it again in ${dir === process.cwd() ? "this folder" : displayPath(dir)}`);
 		}
 	}
 }
 
-export function newSite(name: string | undefined, example?: string): void {
+/** With `ask` somebody sits at the terminal, who can have the site started at once. */
+export async function newSite(name: string | undefined, example?: string, ask = false): Promise<void> {
 	if (name === undefined && !isEmptyFolder(".")) {
 		throw new Error(`This folder is not empty. Give the new site a name: ${color.bold("pancakemd new docs")}`);
 	}
 	banner("new");
-	const { steps } = make(name ?? ".", example);
-	nextSteps(steps);
+	const made = make(name ?? ".", example);
+	if (ask) {
+		await offerStart(made);
+		return;
+	}
+	nextSteps(made.steps);
 }
 
-function make(name: string, example?: string): { dir: string; steps: string[] } {
+interface Made {
+	dir: string;
+	/** What to type next. */
+	steps: string[];
+}
+
+function make(name: string, example?: string): Made {
 	const { dir, created, hadPackage } = example === undefined ? createSite(name, REQUIREMENT) : copyExample(name, example);
 	const place = relative(process.cwd(), dir);
 	success(`Made ${color.bold(place || "a site in this folder")}\n`);
@@ -113,7 +145,7 @@ function copyExample(target: string, example: string): { dir: string; created: s
 	}
 	const source = join(EXAMPLES, example);
 	const files = readdirSync(source, { recursive: true, encoding: "utf8" }).filter((file) => statSync(join(source, file)).isFile());
-	const taken = existsSync(join(dir, "content")) ? "content" : files.find((file) => existsSync(join(dir, file)));
+	const taken = hasPages(dir) ? "content" : files.find((file) => existsSync(join(dir, file)));
 	if (taken !== undefined) {
 		throw new Error(`${join(target, taken)} is already there. Choose another folder.`);
 	}
