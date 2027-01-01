@@ -12,6 +12,8 @@ Put an image in `content/`, close to the page, and use its path:
 ![The settings window](./settings.png)
 ```
 
+Or [paste it in the page](./writing.md#change-a-text-in-the-browser) while `pancakemd dev` runs, and both are done for you.
+
 The text between the brackets describes the image for people who cannot see it. [What makes a good description](./accessibility.md#what-you-have-to-do) is in the guide on accessibility.
 
 ## Caption, size and dark theme

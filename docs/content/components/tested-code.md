@@ -58,7 +58,7 @@ npx pancakemd test
 ```ansi file="../_terminal/test.ansi" title="When something changed"
 ```
 
-Readers see nothing of `run`. When the new output is right, `npx pancakemd test --update` writes it in the page. So at first you can leave `:::output` empty, and have it filled in.
+Readers see nothing of `run`. Plain text in `:::output` is compared too, and a picture or a table there is not. When the new output is right, `npx pancakemd test --update` writes it in the page. So at first you can leave `:::output` empty, and have it filled in.
 
 The command stops with an error when something differs, so [let it run for every change](../guide/checking.md#on-every-pull-request). While `pancakemd dev` runs, press :kbd[T].
 
