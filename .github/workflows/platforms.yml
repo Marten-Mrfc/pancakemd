@@ -13,6 +13,10 @@ on:
         description: Also measure "pancakemd dev", and use it for a long time
         type: boolean
         default: false
+      upgrade:
+        description: Only go the way from 0.1.1 to this code
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -50,16 +54,20 @@ jobs:
         run: bun run build:native
 
       - name: Install the package and build a site with it
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && !inputs.upgrade }}
         run: bun test tests/site/packed.test.ts
 
       - name: Unit and site tests
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && !inputs.upgrade }}
         run: bun test --timeout 30000
 
       - name: Build the documentation
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && !inputs.upgrade }}
         run: bun packages/pancakemd/src/cli.ts build docs --strict
+
+      - name: Go from 0.1.1 on npm to this code, as a user does
+        if: ${{ !cancelled() }}
+        run: bun tests/upgrade-rehearsal.ts
 
       - name: Measure dev, and make random edits in it
         if: ${{ !cancelled() && inputs.dev }}
