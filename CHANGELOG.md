@@ -6,7 +6,12 @@ All notable changes to PancakeMD are written here. The format is [Keep a Changel
 
 ### Added
 
+- `npx pancakemd@latest upgrade` installs the newest version with your own package manager and brings the site along: it takes changes in the default components into your full copies, changes names that PancakeMD changed, tells what is new, and shows the problems that the old version did not report. After Dependabot or Renovate, `pancakemd upgrade --from 0.2.0` does the rest
+- `pancakemd eject --update` takes what changed in the defaults into your full copies and keeps your own changes. Where both changed the same lines, it leaves the marks that git uses
+- `pancakemd check` finds tokens, classes and attributes of the theme in your styles and scripts that do not exist, such as `--pc-acent`. CSS itself says nothing about those
+- `pancakemd check --outdated` also finds full copies of components whose default changed, and `pancakemd doctor` tells about those and about a newer version
 - `pancakemd test` runs the code in your docs. Put `run` behind the language of a code block, and `:::output` below it is compared with what the code gives. `--update` writes the new output in your pages. It knows terminal sessions with `$`, twelve languages and your own commands through `code.run`
+- Change a text on the page itself in `pancakemd dev`: choose **Write on the page** in the menu in the corner, or hold Alt and click. You edit the Markdown of that paragraph, heading, item, row or code block, and it is saved in your file
 - Variables can take their value from your code: `version: { from: ../package.json#version }` in `variables.yml`, or `from` with a pattern in `match` for any other file
 
 ## [0.2.0] - 2026-12-31

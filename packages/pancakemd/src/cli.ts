@@ -6,7 +6,7 @@ import { PortInUseError } from "./listen";
 import { NoContentError } from "./content";
 import { ProblemError } from "./diagnostics";
 import { DOCS, docsLink } from "./docs-links";
-import { VERSION, banner, color, fail, masthead, plural, report, space, tally, wrap } from "./log";
+import { VERSION, banner, color, fail, masthead, plural, report, space, success, tally, wrap } from "./log";
 import { needsBun, startAgain } from "./machine-code";
 import { warmUp } from "./native";
 import { MissingBuildError, displayPath } from "./paths";
@@ -221,6 +221,22 @@ const COMMANDS: Record<string, Command> = {
 			return 0;
 		},
 	},
+	upgrade: {
+		summary: "Install the newest PancakeMD and bring your site along",
+		examples: [
+			["npx pancakemd@latest upgrade", "From any version"],
+			["pancakemd upgrade --from 0.2.0", "After Dependabot or you installed it"],
+		],
+		options: {
+			to: { type: "string", value: "<version>", description: "Go to this version instead of the newest" },
+			from: { type: "string", value: "<version>", description: "Install nothing, and do only the rest of the work for a site that had this version" },
+			force: { type: "boolean", description: "Also with changes that are not in git yet" },
+		},
+		run: async (root, values) => {
+			const { upgrade } = await import("./commands/upgrade");
+			return upgrade(root, { to: string(values.to), from: string(values.from), force: values.force === true });
+		},
+	},
 	indexnow: {
 		summary: "Tell Bing and other search engines which pages changed",
 		examples: [
@@ -295,6 +311,7 @@ const COMMANDS: Record<string, Command> = {
 			["pancakemd eject --script", "List those with a browser script"],
 			["pancakemd eject Footer", "Add to the default footer"],
 			["pancakemd eject Footer.before", "Put something above the footer"],
+			["pancakemd eject --update", "Bring your full copies up to date"],
 		],
 		names: "[component...]",
 		options: {
@@ -302,11 +319,23 @@ const COMMANDS: Record<string, Command> = {
 			css: { type: "boolean", description: "Make a style file for it" },
 			script: { type: "boolean", description: "Make a browser script for it" },
 			diff: { type: "boolean", description: "Show what changed in the defaults since you copied them" },
+			update: { type: "boolean", description: "Take in what changed in the defaults since you copied them, and keep your own changes" },
 			site: { type: "string", value: "<dir>", description: "Site folder (default: the current folder)" },
 		},
 		run: async (root, values, names) => {
 			const [{ eject }, { loadConfig }] = await Promise.all([import("./commands/eject"), import("./config")]);
 			const { full, css, script, diff } = values;
+			if (values.update) {
+				const { printCopies, updateCopies } = await import("./commands/copies");
+				banner("eject --update");
+				const copies = await updateCopies(await loadConfig(root), names);
+				if (copies.length === 0) {
+					success("There is no full copy whose default changed\n");
+					return 0;
+				}
+				printCopies(copies);
+				return copies.every(({ result }) => result === "merged") ? 0 : 1;
+			}
 			eject(await loadConfig(root), names, { full: full === true, css: css === true, script: script === true, diff: diff === true });
 			return 0;
 		},
@@ -378,7 +407,8 @@ function withOptionalHost(args: string[]): string[] {
 const GROUPS: Record<string, string[]> = {
 	"Every day": ["dev", "build", "preview", "check", "test"],
 	"Start a site": ["new", "migrate"],
-	"Go further": ["eject", "mcp", "indexnow", "completion", "doctor"],
+	"Keep it up to date": ["upgrade", "doctor"],
+	"Go further": ["eject", "mcp", "indexnow", "completion"],
 };
 
 /** Rows for `options`, with the descriptions where those of `all` are. */
