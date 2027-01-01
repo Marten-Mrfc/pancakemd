@@ -77,6 +77,7 @@ Each problem has a code, such as `link/missing-page`. In a terminal that knows l
 | `component/failed` | Your component threw an error on this page | The place in the message is in your component |
 | `component/broken` | The file of a component could not be loaded | Repair the error in the message |
 | `component/no-export` | The file of a component has no component | Add an `export default function` |
+| `component/outdated-copy` | The default changed since you made this full copy. Only with `check --outdated` | Run `pancakemd eject --update` |
 | `component/no-slot` | This part of the layout has no place before or after it | [Wrap the part](../guide/06-components.md) instead |
 | `component/layout-part` | A part of the layout, such as `Header`, is used in a page | Use a component for content |
 
@@ -84,6 +85,7 @@ Each problem has a code, such as `link/missing-page`. In a terminal that knows l
 
 | Code | What it means | What to do |
 |---|---|---|
+| `directive/unknown` | There is no directive with this name | Correct the name, or add a component with it |
 | `directive/unclosed` | A block such as `:::tip` is never closed | Add `:::` on a line of its own |
 | `directive/stray-close` | A `:::` has nothing to close | Remove it. A block around another block needs more colons |
 
@@ -102,6 +104,8 @@ Each problem has a code, such as `link/missing-page`. In a terminal that knows l
 | `code/unclosed` | The code block is never closed | Add three backticks on a line of their own |
 | `code/missing-file` | The file to show code from does not exist | Correct the path |
 | `code/missing-region` | The file has no region with that name | Correct the name |
+| `code/failed` | Code with `run` stopped with a mistake, or cannot run here. Only with `pancakemd test` | See the reason in the message |
+| `code/output` | Code gives something else than the page shows. Only with `pancakemd test` | Correct the page, or run `pancakemd test --update` |
 | `code/types` | Types on hover do not work for this block | See the reason in the message |
 
 ## include
@@ -138,6 +142,12 @@ Each problem has a code, such as `link/missing-page`. In a terminal that knows l
 | `glossary/unknown` | `:term` has a word that is not in the [glossary](../components/glossary.md) | Correct the word, or add a page for it |
 | `glossary/missing` | `:term` is used, but there is no glossary | Add a page per term to `content/glossary/` |
 | `glossary/duplicate` | Two terms have the same name | Remove the name from one of them |
+
+## styles
+
+| Code | What it means | What to do |
+|---|---|---|
+| `styles/unknown-name` | Your CSS or script uses a token, class or attribute of the theme that does not exist, so it does nothing | Correct the name, with the [list of tokens](./04-tokens.md) |
 
 ## variable
 

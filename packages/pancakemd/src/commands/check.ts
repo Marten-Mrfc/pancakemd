@@ -143,7 +143,7 @@ async function look(root: string, options: CheckOptions, talk: boolean): Promise
 }
 
 /** Whether a file is one of those that were asked for, or in one of those folders. */
-function chosen(only: string[] | undefined, { content }: ResolvedConfig): (file: string) => boolean {
+export function chosen(only: string[] | undefined, { content }: ResolvedConfig): (file: string) => boolean {
 	if (!only) {
 		return () => true;
 	}

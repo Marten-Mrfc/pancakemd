@@ -4,7 +4,7 @@ use crate::diagnostic::{Diagnostic, closest, is_clear};
 
 pub type Lines = RangeInclusive<usize>;
 
-const OPTIONS: [&str; 16] = [
+const OPTIONS: [&str; 17] = [
     "title",
     "lang",
     "mark",
@@ -21,6 +21,7 @@ const OPTIONS: [&str; 16] = [
     "file",
     "vars",
     "types",
+    "run",
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -72,6 +73,8 @@ pub struct Meta {
     pub collapse_traces: bool,
     /// Names in the code show their TypeScript type.
     pub types: bool,
+    /// `pancakemd test` runs the code.
+    pub run: bool,
 }
 
 enum Value {
@@ -193,6 +196,7 @@ impl Meta {
             "hideLineNumbers" => self.numbers = false,
             "wrap" => self.wrap = Some(value.enabled()),
             "types" => self.types = value.enabled(),
+            "run" => self.run = value.enabled(),
             "collapse-traces" => self.collapse_traces = value.enabled(),
             "startLine" | "startFrom" => match value.text().and_then(|t| t.parse().ok()) {
                 Some(start) => {

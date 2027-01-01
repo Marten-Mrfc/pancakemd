@@ -44,6 +44,7 @@ pub mod search;
 mod slug;
 mod translation;
 mod typography;
+mod variables;
 pub mod video;
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
@@ -1181,21 +1182,10 @@ impl Engine {
     }
 
     fn read_variables(&self) -> Result<Variables, String> {
-        let Some(path) = &self.options.variables else {
-            return Ok(Variables::new());
-        };
-        let Ok(text) = std::fs::read_to_string(path) else {
-            return Ok(Variables::new());
-        };
-        let parsed: BTreeMap<String, Value> =
-            serde_norway::from_str(&text).map_err(|e| format!("cannot read {}: {e}", path.display()))?;
-        Ok(parsed
-            .into_iter()
-            .map(|(k, v)| match v {
-                Value::String(s) => (k, s),
-                other => (k, other.to_string()),
-            })
-            .collect())
+        match &self.options.variables {
+            Some(path) => variables::read(path, &self.options.content),
+            None => Ok(Variables::new()),
+        }
     }
 }
 

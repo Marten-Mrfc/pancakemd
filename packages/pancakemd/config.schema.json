@@ -177,16 +177,34 @@
 			"description": "Makes the site ready for wrangler deploy to Cloudflare, with a search for AI agents and an MCP server.",
 			"default": false,
 			"anyOf": [
-				{ "type": "boolean" },
+				{
+					"type": "boolean"
+				},
 				{
 					"type": "object",
 					"additionalProperties": false,
 					"properties": {
-						"name": { "type": "string", "pattern": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$", "description": "Name of the Worker." },
-						"domain": { "type": "boolean", "description": "Puts the site on the domain in site, which has to be at Cloudflare." },
-						"search": { "type": "boolean", "description": "Search for AI agents at /.well-known/search." },
-						"mcp": { "type": "boolean", "description": "MCP server at /mcp." },
-						"feedback": { "type": "boolean", "description": "Asks whether each page was helpful and keeps the answers in a D1 database." }
+						"name": {
+							"type": "string",
+							"pattern": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$",
+							"description": "Name of the Worker."
+						},
+						"domain": {
+							"type": "boolean",
+							"description": "Puts the site on the domain in site, which has to be at Cloudflare."
+						},
+						"search": {
+							"type": "boolean",
+							"description": "Search for AI agents at /.well-known/search."
+						},
+						"mcp": {
+							"type": "boolean",
+							"description": "MCP server at /mcp."
+						},
+						"feedback": {
+							"type": "boolean",
+							"description": "Asks whether each page was helpful and keeps the answers in a D1 database."
+						}
 					}
 				}
 			]
@@ -589,6 +607,13 @@
 						"type": "string"
 					},
 					"description": "Page for a name in code."
+				},
+				"run": {
+					"type": "object",
+					"additionalProperties": {
+						"type": "string"
+					},
+					"description": "Commands for `pancakemd test`, by language: `{ rust: \"rust-script {file}\" }`."
 				}
 			}
 		},

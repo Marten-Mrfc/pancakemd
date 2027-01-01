@@ -3,6 +3,7 @@ import { dirname, join, posix, relative } from "node:path";
 import { cacheFolder } from "../cache-folder";
 import type { ResolvedConfig } from "../config";
 import type { EngineOptions } from "../native";
+import { variableSources } from "../variable-sources";
 import type { ResolvedVersion } from "./resolve";
 
 export interface Checkout {
@@ -41,6 +42,10 @@ export function checkoutVersion(config: ResolvedConfig, version: ResolvedVersion
 	const target = join(folder, content);
 	if (!existsSync(target)) {
 		writeFiles(top, commit, [content, variables], folder);
+		const sources = variableSources(join(folder, variables)).map((file) => posix.join(posix.dirname(variables), file)).filter((file) => !file.startsWith("../"));
+		if (sources.length > 0) {
+			writeFiles(top, commit, sources, folder);
+		}
 	}
 	if (!existsSync(target)) {
 		rmSync(folder, { recursive: true, force: true });

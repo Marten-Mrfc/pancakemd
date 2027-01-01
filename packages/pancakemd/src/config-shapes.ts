@@ -31,7 +31,7 @@ export const SHAPES: Record<string, Shape> = {
 	logo: { names: ["light", "dark", "replacesTitle"], required: ["light", "dark"] },
 	languages: { names: ["code", "label", "dir", "title", "description"], required: ["code"] },
 	versions: { names: ["label", "ref", "path", "content", "href"], required: ["label"] },
-	code: { names: ["light", "dark", "links"] },
+	code: { names: ["light", "dark", "links", "run"] },
 	aiCrawlers: { names: ["training", "search", "assistants", "bots"] },
 	webmcp: { names: ["originTrial"], required: ["originTrial"] },
 	cloudflare: { names: ["name", "domain", "search", "mcp", "feedback"] },
