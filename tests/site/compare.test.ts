@@ -81,3 +81,19 @@ test("a build marks what changed since a commit, and the next build has no marks
 	expect(await site.read("dist/same/index.html")).not.toContain("pc-changes");
 	expect(buildComparison("no-such-branch")(site.root, { quiet: true })).rejects.toThrow('no branch, tag or commit "no-such-branch"');
 });
+
+test("pictures stay the same in a folder of another tool without node_modules", async () => {
+	const site = testSite({
+		"docs/index.md": "# Home\n\nThe lamp is red.\n",
+		"docs/lamp.md": "# Lamp\n\n![Lamp](/lamp.svg)\n",
+		"docs/public/lamp.svg": '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/>',
+	});
+	site.remove("node_modules");
+	git(site, "init", "-q");
+	git(site, "add", "-A");
+	git(site, "commit", "-qm", "docs");
+	site.write("docs/index.md", "# Home\n\nThe lamp is blue.\n");
+	await buildComparison("HEAD")(site.root, { quiet: true });
+	expect(await site.read("dist/index.html")).toContain("1 change on this page");
+	expect(await site.read("dist/lamp/index.html")).toContain("No changes on this page");
+});

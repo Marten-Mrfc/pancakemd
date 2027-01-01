@@ -174,6 +174,11 @@ export interface ReportOptions {
 /** Of one kind of problem, this many are shown with their source. The others get one line each. */
 const IN_FULL = 3;
 
+/** Addresses can have thousands of characters. */
+const LONG_WORD = /(\S{70})\S{20,}/g;
+
+const readable = (message: string) => message.replace(LONG_WORD, "$1…");
+
 /** Prints problems with their source line. The same problem on many pages is shown once, with the other places. */
 export function report(list: Diagnostic[], { contentDir, limit = 10, places = 3 }: ReportOptions): void {
 	const sorted = [...list].sort((a, b) => Number(b.level === "error") - Number(a.level === "error"));
@@ -215,7 +220,7 @@ function printOthers(groups: Diagnostic[][], above: Diagnostic[][], contentDir: 
 			const line = item.line ? `${" ".repeat(width - String(item.line).length)}${fileLink(String(item.line), path, item.line, item.column)}` : " ".repeat(width);
 			const advice = item.hint && !known.has(item.hint) ? `. ${item.hint}` : "";
 			const more = others > 0 ? color.dim(` and in ${plural(others, "other place")}`) : "";
-			print(`    ${width > 0 ? `${color.dim(`${line} │`)} ` : ""}${wrap(`${item.message}${advice}${more}`, width + 7)}`);
+			print(`    ${width > 0 ? `${color.dim(`${line} │`)} ` : ""}${wrap(`${readable(item.message)}${advice}${more}`, width + 7)}`);
 		}
 	}
 	print("");
@@ -223,7 +228,7 @@ function printOthers(groups: Diagnostic[][], above: Diagnostic[][], contentDir: 
 
 function printGroup(group: Diagnostic[], contentDir: string, places: number): void {
 	const item = located(group[0] as Diagnostic, contentDir);
-	print(`  ${markOf(item)} ${wrap(`${color.bold(item.message)}  ${color.dim(codeLink(item.code))}`, 4)}`);
+	print(`  ${markOf(item)} ${wrap(`${color.bold(readable(item.message))}  ${color.dim(codeLink(item.code))}`, 4)}`);
 	if (item.file) {
 		print(`    ${color.accent(placeOf(item, contentDir))}${item.fix ? `  ${color.green("can be repaired")}` : ""}`);
 	}

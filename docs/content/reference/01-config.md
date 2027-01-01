@@ -42,7 +42,7 @@ A wrong value stops the start, and so does a missing name inside an option, such
 
 ::options{from="../../../packages/pancakemd/src/types.ts#UserConfig" only="nav, logo, look, links, footer, announcement, editLink"}
 
-More about [`nav`](../guide/navigation.md#another-order-than-your-folders).
+More about [`nav`](../guide/navigation.md#another-order-than-your-folders), and [the header, the footer and the logo](../guide/header-footer.md).
 
 ```ts title="pancakemd.config.ts"
 export default defineConfig({

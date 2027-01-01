@@ -134,12 +134,16 @@ pub fn read_for_site(content: &Content, file: &Path) -> Option<String> {
     (!is_of_git && is_inside(content, "", &real)).then(|| std::fs::read(&real).ok().map(decode))?
 }
 
-/// Whether a file is in the repository once links are followed. `path` is how a page names it.
+/// Whether a file is in the repository once links are followed. `path` is how a page names it. The content of an old
+/// commit can be in the folder of the system for such files, which is not in the repository.
 pub fn is_inside(content: &Content, path: &str, file: &Path) -> bool {
+    let Ok(real) = file.canonicalize() else {
+        return false;
+    };
     let project = content.project.as_ref().map(|project| project.root.as_path());
-    let around = repository(content.folder_of(path), project);
-    file.canonicalize()
-        .is_ok_and(|real| around.is_some_and(|around| real.starts_with(around)))
+    let folder = content.folder_of(path);
+    repository(folder, project).is_some_and(|around| real.starts_with(around))
+        || folder.canonicalize().is_ok_and(|folder| real.starts_with(folder))
 }
 
 /// The folder with `.git`, or else the project around the content folder.

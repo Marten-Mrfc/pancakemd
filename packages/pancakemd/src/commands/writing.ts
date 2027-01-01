@@ -171,6 +171,7 @@ function withoutMarkup(text: string): string {
 		.replace(/<\/?[A-Za-z][^<>]*>/g, blank)
 		.replace(/\]\([^()\n]*(?:\([^()\n]*\)[^()\n]*)*\)|\]\[[^\]\n]*\]/g, blank)
 		.replace(/^[ \t]*\[[^\]\n]+\]:[ \t].*$/gm, blank)
+		.replace(/^[ \t]*>[ \t]*\[!\w+\]/gm, blank)
 		.replace(/^[ \t>]*:{3,}[\w-]*/gm, (mark) => ":::".padEnd(mark.length))
 		.replace(/(?<![\w:]):(?:icon|var|cmd|kbd|color)\[[^\]\n]*\]/g, code)
 		.replace(/(?<![\w:]):[\w-]+(?=\[)/g, blank)

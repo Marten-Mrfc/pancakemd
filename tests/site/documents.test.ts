@@ -643,3 +643,13 @@ describe("a wiki", () => {
 		expect(page).toContain("<p>The end.</p>");
 	});
 });
+
+test("the folder that is found anyway stays as understood when the config names it", async () => {
+	const site = testSite({
+		"pancakemd.config.json": '{ "title": "Lantern", "content": "docs" }',
+		"docs/index.md": "# Home\n\n[Port](/guide/setup.html#server-open)\n",
+		"docs/guide/setup.md": "# Setup\n\n## server.open\n\nText.\n",
+	});
+	expect((await site.build()).warnings).toEqual([]);
+	expect(site.out("index.html")).toContain('href="/guide/setup/#server-open"');
+});

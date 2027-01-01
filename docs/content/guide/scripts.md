@@ -34,7 +34,23 @@ export default behavior("html", (_, { signal }) => {
 
 In Chrome, a link to another page does not load a new document: the new page takes the place of the old one. So a script for `"html"` runs once, and `pancakemd:update` tells it about each next page. Scripts for other elements stop and start with them, so you do not have to do anything.
 
-Does a service give you a `<script>` tag to paste? Put it in [`head`](../reference/01-config.md#publishing) in the config.
+### A tag from a service
+
+Visitor counters, chat buttons and the like give you a `<script>` tag to paste. Write it as an option instead:
+
+```html
+<script defer data-domain="docs.example.com" src="https://stats.example.com/script.js"></script>
+```
+
+```ts title="pancakemd.config.ts"
+export default defineConfig({
+	head: [
+		{ script: { src: "https://stats.example.com/script.js", defer: true, "data-domain": "docs.example.com" } },
+	],
+});
+```
+
+It is then in the head of every page. With a script from another address, a link loads the next page as a whole, so a counter sees each visit without any work from you. Does your law ask for permission before you count? That is for you to arrange.
 
 ## Change a default script
 

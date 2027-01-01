@@ -66,3 +66,18 @@ test("old addresses are kept in every way to write them", () => {
 	expect(withRedirect(text("redirectFrom:\n  - /a/\n  - '/c'\ndraft: true\n"), "/b/", "/c/")).toBe(text("redirectFrom: [/a/, /b/]\ndraft: true\n"));
 	expect(withRedirect("# A", "/b/", "/c/")).toBe("---\nredirectFrom: /b/\n---\n\n# A");
 });
+
+test("links with only the name of a page follow it", async () => {
+	const made = testSite({
+		"content/index.md": page("[[Setup]], [[setup#First|go]], [[deep/faq]] and [[read this|Setup]].\n\n`[[Setup]]` [[Nowhere|Setup]]"),
+		"content/guide/Setup.md": page("## First\n\n[[faq]]", "Setup"),
+		"content/deep/faq.md": page("Text", "Questions"),
+	});
+	const result = await move(made.root, "guide/Setup.md", "start/Install.md", quiet);
+	expect(result.problems).toEqual([]);
+	expect(result.links).toBe(4);
+	expect(await made.read("content/index.md")).toContain("[[Install]], [[Install#First|go]], [[deep/faq]] and [[read this|Install]].\n\n`[[Setup]]` [[Nowhere|Install]]");
+	expect(await made.read("content/start/Install.md")).toContain("[[faq]]");
+	await move(made.root, "deep", "low", quiet);
+	expect(await made.read("content/index.md")).toContain("[[low/faq]]");
+});
