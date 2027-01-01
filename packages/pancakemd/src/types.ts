@@ -36,6 +36,8 @@ export interface Diagnostic {
 	near?: string;
 	/** What `pancakemd check --fix` changes. Only there when one answer is clear. */
 	fix?: Edit[];
+	/** The version of PancakeMD that gave this its new name. */
+	since?: string;
 }
 
 /** A text to replace in a source file. */

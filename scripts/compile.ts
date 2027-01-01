@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
@@ -117,6 +117,7 @@ for (const name of ["cli", "worker"]) {
 }
 writeFileSync(join(target, "theme.json"), JSON.stringify(await readyMade()));
 writeFileSync(join(target, "package.json"), '{ "type": "commonjs" }\n');
+copyFileSync(join(SOURCE, "../../CHANGELOG.md"), join(target, "CHANGELOG.md"));
 console.log(`compiled ${modules.length} modules to ${target}`);
 
 /**
@@ -155,7 +156,8 @@ async function compileToMachineCode(file: string, runtime: { runtime: false } | 
 			console.error(result.logs.map(String).join("\n"));
 			process.exit(1);
 		}
-		console.log(`compiled ${modules.length} modules to machine code in ${file}`);
+		copyFileSync(join(SOURCE, "../../CHANGELOG.md"), join(target, "CHANGELOG.md"));
+console.log(`compiled ${modules.length} modules to machine code in ${file}`);
 	} finally {
 		rmSync(start);
 		rmSync(theme);

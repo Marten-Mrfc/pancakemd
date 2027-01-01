@@ -2,6 +2,7 @@ import { CODE } from "./package-dir";
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { JSX_PRAGMA } from "./jsx-pragma";
+import { withRename } from "./renames";
 import type { Diagnostic } from "./types";
 
 export type { Diagnostic } from "./types";
@@ -46,7 +47,7 @@ export function errorDiagnostic(error: unknown, code: string, prefix = ""): Diag
 
 export function uniqueDiagnostics(list: Diagnostic[]): Diagnostic[] {
 	const seen = new Map(list.map((item) => [`${item.level}|${item.file}|${item.line}|${item.column}|${item.message}`, item]));
-	return [...seen.values()];
+	return [...seen.values()].map(withRename);
 }
 
 /** The same order whichever pages were made first. Problems of one line stay in the order of the component. */

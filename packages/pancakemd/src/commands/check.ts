@@ -9,12 +9,15 @@ import { fileLink } from "../file-link";
 import { banner, bar, color, duration, heading, info, pathText, plural, report, success, tally } from "../log";
 import { navProblems } from "../nav-config";
 import { displayPath, slashes } from "../paths";
+import { RENAMES } from "../renames";
 import { atOnce, notify, showProgress } from "../terminal";
 import { RenderPool } from "../pool";
 import type { Diagnostic, Edit, Fragment, Heading, Page } from "../types";
 import { type ExternalLink, checkExternalLinks } from "./external-links";
 import { type Repair, repair } from "./fix";
+import { copiesIn } from "./copies";
 import { outdatedPages } from "./outdated";
+import { unknownStyles } from "./style-names";
 
 export interface CheckOptions {
 	/** Also request every link to another website. */
@@ -27,6 +30,10 @@ export interface CheckOptions {
 	only?: string[];
 	/** Repair what has one clear answer, and return what is left. */
 	fix?: boolean;
+	/** Repair only names that PancakeMD itself changed. */
+	renamesOnly?: boolean;
+	/** Hears how many repairs were made. */
+	repaired?: (count: number) => void;
 	json?: boolean;
 	quiet?: boolean;
 	/** Without the name of the command above it, for `pancakemd dev`. */
@@ -48,7 +55,7 @@ export async function check(root: string, options: CheckOptions = {}): Promise<D
 	let { problems, config, pages, notes } = await look(root, options, talk);
 	const repairs: Repair[] = [];
 	for (let round = 0; options.fix && round < ROUNDS; round++) {
-		const made = repair(problems, config);
+		const made = repair(options.renamesOnly ? problems.filter(({ since }) => since) : problems, config);
 		if (made.length === 0) {
 			break;
 		}
@@ -56,6 +63,9 @@ export async function check(root: string, options: CheckOptions = {}): Promise<D
 		({ problems, config, pages, notes } = await look(root, options, talk));
 	}
 
+	if (repairs.length > 0) {
+		options.repaired?.(repairs.length);
+	}
 	if (options.json) {
 		console.log(JSON.stringify(problems.map((problem) => withPath(problem, config)), null, 2));
 	} else if (talk) {
@@ -109,6 +119,7 @@ async function look(root: string, options: CheckOptions, talk: boolean): Promise
 		...all.flatMap(pageProblems),
 		...parsed.flatMap(sameTitles),
 		...unusedVariables(config, all),
+		...unknownStyles(config),
 	];
 	const asked = all.filter(({ source }) => isAsked(source));
 	const notes: string[] = [];
@@ -122,7 +133,7 @@ async function look(root: string, options: CheckOptions, talk: boolean): Promise
 		notes.push(`${plural(links.size, "link")} to other websites${result.unsure > 0 ? `, ${result.unsure} could not be checked` : ""}`);
 	}
 	if (options.outdated) {
-		found.push(...outdatedPages(config, editions));
+		found.push(...outdatedPages(config, editions), ...outdatedCopies(config));
 	}
 	const problems = uniqueDiagnostics(found)
 		.filter(({ code }) => !options.skip?.some((skip) => code === skip || code.startsWith(`${skip}/`)))
@@ -244,7 +255,18 @@ function data(value: string): string {
 }
 
 function pageProblems(page: Page): Diagnostic[] {
-	return page.origin ? imageProblems(page) : [...headingProblems(page), ...imageProblems(page), ...emptyLinks(page)];
+	return page.origin ? imageProblems(page) : [...oldFields(page), ...headingProblems(page), ...imageProblems(page), ...emptyLinks(page)];
+}
+
+/** The engine lets unknown fields pass, because a site can have its own. These were ours. */
+function oldFields({ frontmatter, source }: Page): Diagnostic[] {
+	return RENAMES.filter(({ kind, from }) => kind === "field" && from in frontmatter).map(({ from }) => ({
+		level: "warning",
+		code: "frontmatter/unknown",
+		message: `unknown field \`${from}\``,
+		file: source,
+		near: `${from}:`,
+	}));
 }
 
 function headingProblems(page: Page): Diagnostic[] {
@@ -353,6 +375,20 @@ function unusedVariables(config: ResolvedConfig, pages: Page[]): Diagnostic[] {
 			message: `variable ${name} is not used on any page`,
 			file: config.variables,
 			line,
+		}));
+}
+
+/** Full copies of default components do not follow the defaults. */
+function outdatedCopies(config: ResolvedConfig): Diagnostic[] {
+	return copiesIn(config)
+		.filter(({ isFresh, original }) => !isFresh && original)
+		.map(({ file, version }) => ({
+			level: "warning",
+			code: "component/outdated-copy",
+			message: `the default changed since this copy was made, with PancakeMD ${version}`,
+			file,
+			line: 1,
+			hint: "Run pancakemd eject --update to take in what changed",
 		}));
 }
 

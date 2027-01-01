@@ -19,7 +19,7 @@ export interface EjectOptions {
 type Kind = "tsx" | "css" | "client.ts";
 
 /** Where the version comes from that a new file adds to or copies. */
-interface Origin {
+export interface Origin {
 	dir: string;
 	/** The same folder, as an import in the components of the project. */
 	path: string;
@@ -29,7 +29,8 @@ const SLOT = /^(\w+)\.(before|after)$/i;
 /** Parts whose props are likely to change between versions; wrapping them is safer than copying. */
 const CHANGES_OFTEN = new Set(["Layout", "Head", "Search", "Sidebar"]);
 const NOUNS: Record<Kind, string> = { tsx: "component file", css: "styles", "client.ts": "browser script" };
-const COPIED = /^\/\/ Copied from pancakemd \S+ \((\w+)\)/;
+/** The first line of a full copy: the version it came from, and a mark of how the original was. */
+export const COPIED = /^\/\/ Copied from pancakemd (\S+) \((\w+)\)/;
 
 export function eject(config: ResolvedConfig, names: string[], options: EjectOptions): void {
 	const origins = originsOf(config);
@@ -59,7 +60,7 @@ export function eject(config: ResolvedConfig, names: string[], options: EjectOpt
 }
 
 /** The theme and the packages of the site, the one that wins first. */
-function originsOf(config: ResolvedConfig): Origin[] {
+export function originsOf(config: ResolvedConfig): Origin[] {
 	const packages = config.packages.filter((item) => existsSync(item.components)).map((item) => ({ dir: item.components, path: importPath(item, config.components) }));
 	return [{ dir: config.theme, path: "pancakemd/theme" }, ...packages].reverse();
 }
@@ -195,16 +196,16 @@ export default {
 };
 
 /** The file itself, with imports that work from the project and a mark to tell later whether the original changed. */
-function copy(original: string, { dir, path }: Origin): string {
+export function copy(original: string, { dir, path }: Origin): string {
 	const source = readFileSync(original, "utf8");
 	const body = source.replace(/(from\s+|import\s+|import\()"\.\/([\w./-]+)"/g, (_match, start: string, file: string) => {
 		const isShared = path === "pancakemd/theme" && existsSync(join(dir, `${file}.ts`)) && !file.endsWith(".client");
 		return `${start}"${path}/${isShared ? "lib/" : ""}${file}"`;
 	});
-	return `// Copied from pancakemd ${VERSION} (${fingerprint(source)}). See what changed since: pancakemd eject --diff\n${body}`;
+	return `// Copied from pancakemd ${VERSION} (${fingerprint(source)}). Take in later changes: pancakemd eject --update\n${body}`;
 }
 
-function fingerprint(source: string): string {
+export function fingerprint(source: string): string {
 	return Bun.hash(source).toString(36);
 }
 
@@ -219,7 +220,7 @@ function compare(config: ResolvedConfig, names: string[]): void {
 	for (const file of copies) {
 		const own = join(config.components, file);
 		const origin = originsOf(config).find(({ dir }) => existsSync(join(dir, file)));
-		const before = COPIED.exec(readFileSync(own, "utf8"))?.[1];
+		const before = COPIED.exec(readFileSync(own, "utf8"))?.[2];
 		if (!origin) {
 			info(`${linkedPath(own)}: this default component no longer exists\n`);
 			continue;
