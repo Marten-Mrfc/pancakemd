@@ -570,3 +570,187 @@ export default { integrations: [starlight({ title: "Lantern", logo: { src: "./sr
 		expect(site.has("content/blog/.authors.yml")).toBe(false);
 	});
 });
+
+describe("from tools whose pages PancakeMD can read", () => {
+	const svg = `<svg xmlns="http://www.w3.org/2000/svg"/>`;
+
+	test("Mintlify: components, snippets, sidebar, colours and redirects", async () => {
+		const site = await moved({
+			"docs.json": JSON.stringify({
+				name: "Lantern",
+				colors: { primary: "#16a34a", light: "#07c983" },
+				favicon: "/favicon.svg",
+				logo: { light: "/logo/light.svg", dark: "/logo/dark.svg" },
+				navigation: { tabs: [{ tab: "Guides", groups: [{ group: "Start", pages: ["index", "quickstart"] }, { group: "Basics", pages: ["basics/code"] }] }, { tab: "API", openapi: "api/openapi.json" }] },
+				navbar: { primary: { label: "Dashboard", href: "https://app.acme.dev" } },
+				footer: { socials: { github: "https://github.com/acme/lantern" } },
+				redirects: [{ source: "/old", destination: "/quickstart" }, { source: "/v1/:slug*", destination: "/:slug*" }],
+			}),
+			"README.md": "# About the repository",
+			"favicon.svg": svg,
+			"logo/light.svg": svg,
+			"logo/dark.svg": svg,
+			"images/a.svg": svg,
+			"images/b.svg": svg,
+			"snippets/shared.mdx": "Shared <Icon icon=\"flag\" /> text.",
+			"api/openapi.json": JSON.stringify({ openapi: "3.0.0", info: { title: "API", version: "1" }, paths: { "/lamps": { get: { summary: "List lamps", responses: { 200: { description: "ok" } } } } } }),
+			"index.mdx": `---\ntitle: Welcome\nsidebarTitle: Hello\nmode: wide\n---\nimport Shared from "/snippets/shared.mdx";\n\n<Shared />\n\n<Frame caption="A lamp">\n  <img className="block dark:hidden" src="/images/a.svg" alt="Lamp" />\n  <img className="hidden dark:block" src="/images/b.svg" alt="Lamp" />\n</Frame>\n\n<CardGroup cols={2}>\n  <Card title="Start" icon="rocket" href="/quickstart">\n    Go **now**.\n  </Card>\n</CardGroup>`,
+			"quickstart.mdx": `---\ntitle: Start\n---\n\n<Steps>\n  <Step title="Install">\n    Run this:\n\n    \`\`\`bash\n    npm i\n      lamp\n    \`\`\`\n  </Step>\n  <Step title="Light it">\n    <Note>Hot</Note>\n  </Step>\n</Steps>\n\n<CodeGroup>\n\n\`\`\`js one.js {1}\na();\n\`\`\`\n\n\`\`\`py two.py\nb()\n\`\`\`\n\n</CodeGroup>\n\n<ParamField query="limit" type="number" default="10" required>\n  How many.\n</ParamField>\n\n<AccordionGroup>\n  <Accordion title="Why?">\n    Because.\n  </Accordion>\n</AccordionGroup>`,
+			"basics/code.mdx": "---\ntitle: Code\n---\n\n[Start](../quickstart)",
+		});
+		expect(site.codes).toEqual([]);
+		expect(site.pages).toBe(4);
+		expect(site.has("content/README.md")).toBe(false);
+		expect(site.read("content/_snippets/shared.mdx")).toBe("Shared :icon[flag] text.\n");
+		const index = site.read("content/index.mdx");
+		expect(index).toStartWith('---\ntitle: Welcome\nsidebarLabel: Hello\n---\n\n::include{file="/_snippets/shared.mdx"}');
+		expect(index).toContain('![Lamp](/images/a.svg "A lamp"){dark=/images/b.svg}');
+		expect(index).toContain('::::cards{cols=2}\n:::card[Start]{href="/quickstart" icon=rocket}\nGo **now**.\n:::\n::::');
+		const start = site.read("content/quickstart.mdx");
+		expect(start).toContain(":::\n\n");
+		expect(start).toContain("## Install\n\nRun this:\n\n```bash\nnpm i\n  lamp\n```\n\n## Light it\n\n:::note\nHot\n:::");
+		expect(start).toContain(':::code-group\n```js title="one.js" {1}\na();\n```');
+		expect(start).toContain('<Field name="limit" type="number" default="10" required>\n\nHow many.\n\n</Field>');
+		expect(start).toContain(":::details[Why?]\nBecause.\n:::");
+		const config = JSON.parse(site.read("pancakemd.config.json"));
+		expect(config.nav).toEqual([{ label: "Start", items: ["index", "quickstart"] }, { label: "Basics", items: ["basics/code"] }]);
+		expect(config.redirects).toEqual({ "/old": "/quickstart" });
+		expect(config.links.map(({ label }: { label: string }) => label)).toEqual(["Dashboard", "GitHub"]);
+		expect(site.read("components/brand.css")).toContain("--pc-accent: light-dark(#16a34a, #07c983);");
+		expect(notesOf(site)).toContain("/v1/:slug*");
+		const { pages } = await build(site.out, { quiet: true });
+		expect(pages).toBeGreaterThan(4);
+	});
+
+	test("GitBook: blocks, hidden folder with pictures and groups", async () => {
+		const site = await moved({
+			".gitbook.yaml": "redirects:\n  old/page: guide/install.md\n",
+			"SUMMARY.md": "# Table of contents\n\n* [Welcome](README.md)\n\n## Use it\n\n* [Install](guide/install.md)\n  * [On Linux](guide/linux.md)\n* [Site](https://acme.dev)\n",
+			"README.md": '---\ncover: .gitbook/assets/a (1).png\n---\n\n# Lantern\n\n{% hint style="info" %}\nRead **this**.\n{% endhint %}\n\n{% content-ref url="guide/install.md" %}\n[install.md](guide/install.md)\n{% endcontent-ref %}\n\n![A](<.gitbook/assets/a (1).png>)\n\n<figure><img src=".gitbook/assets/b.png" alt="B"><figcaption><p>Cap</p></figcaption></figure>\n',
+			".gitbook/assets/a (1).png": "x",
+			".gitbook/assets/b.png": "x",
+			"guide/install.md": '# Install\n\n{% stepper %}\n{% step %}\n## One\n\nDo it.\n{% endstep %}\n{% endstepper %}\n\n{% code title="a.js" %}\n```javascript\na()\n```\n{% endcode %}\n',
+			"guide/linux.md": "# On Linux\n\nText\n",
+		});
+		expect(site.codes).toEqual([]);
+		const home = site.read("content/README.md");
+		expect(home).toContain(":::info\nRead **this**.\n:::\n\n[Install](guide/install.md)");
+		expect(home).toContain("(<./assets/a%20(1).png>)");
+		expect(home).toContain('![B](./assets/b.png "Cap")');
+		expect(site.has("content/assets/a (1).png")).toBe(true);
+		expect(site.read("content/guide/install.md")).toContain(":::steps\n\n## One\n\nDo it.\n\n:::");
+		expect(site.read("content/guide/install.md")).toContain('```javascript title="a.js"');
+		const config = JSON.parse(site.read("pancakemd.config.json"));
+		expect(config.redirects).toEqual({ "/old/page": "/guide/install" });
+		expect(config.nav.guide).toEqual([{ label: "Install", items: ["install", "linux"] }, { label: "Site", href: "https://acme.dev" }]);
+	});
+
+	test("mdBook: order, code from files and addresses in .html", async () => {
+		const site = await moved({
+			"book.toml": '[book]\ntitle = "Lantern"\n\n[output.html.redirect]\n"/old.html" = "guide/install.html"\n',
+			"src/SUMMARY.md": "# Summary\n\n[Preface](preface.md)\n\n# Guide\n\n- [Install](guide/install.md)\n",
+			"src/preface.md": "# Preface\n\nSee [install](guide/install.html).\n",
+			"src/guide/install.md": "# Install\n\n```rust,ignore\n# fn main() {\nlet a = 1;\n# }\n```\n\n```rust\n{{#include ../../listings/a.rs}}\n```\n",
+			"listings/a.rs": "fn a() {}\n",
+		});
+		expect(site.codes).toEqual([]);
+		expect(site.read("content/preface.md")).toContain("[install](./guide/install.md)");
+		expect(site.read("content/guide/install.md")).toContain('```rust\nlet a = 1;\n```\n\n```rust file="../../snippets/listings/a.rs"');
+		await build(site.out, { quiet: true });
+		expect(site.read("dist/guide/install.html")).toContain("url=/guide/install/");
+		expect(site.read("dist/old.html")).toContain("url=/guide/install/");
+		expect(site.read("dist/_redirects")).toContain("/guide/install.html /guide/install/ 301\n");
+	});
+
+	test("Nextra and Fumadocs: order from their own files, tabs by position and trees of files", async () => {
+		const nextra = await moved({
+			"package.json": '{ "dependencies": { "nextra": "4" } }',
+			"next.config.mjs": 'export default { async redirects() { return [{ source: "/old", destination: "/guide/install", permanent: true }] } };',
+			"content/_meta.js": 'export default { index: "Introduction", guide: "User guide", "-- more": { type: "separator", title: "More" }, about: { title: "About us" }, site: { title: "Site", href: "https://acme.dev" }, secret: { display: "hidden" } };',
+			"content/index.mdx": '# Lantern\n\n<Tabs items={["npm", "yarn"]}>\n  <Tabs.Tab>npm i</Tabs.Tab>\n  <Tabs.Tab>yarn add</Tabs.Tab>\n</Tabs>\n\n<FileTree>\n  <FileTree.Folder name="content" defaultOpen>\n    <FileTree.File name="index.mdx" />\n  </FileTree.Folder>\n  <FileTree.File name="a.js" />\n</FileTree>\n\n<Cards>\n  <Cards.Card title="Install" href="/guide/install" />\n</Cards>',
+			"content/guide/_meta.js": 'export default { tune: "", install: "Install it" };',
+			"content/guide/install.mdx": '# Install\n\n```js filename="a.js" {1} copy\na()\n```',
+			"content/guide/tune.mdx": "# Tune\n\nx",
+			"content/about.mdx": "# About\n\nx",
+			"content/secret.mdx": "# Secret\n\nx",
+			"public/a.png": "x",
+		});
+		expect(nextra.codes).toEqual([]);
+		const config = JSON.parse(nextra.read("pancakemd.config.json"));
+		expect(config.nav).toEqual(["index", { label: "User guide", items: ["guide/tune", "guide/install"] }, { label: "More", items: ["about", { label: "Site", href: "https://acme.dev" }] }]);
+		expect(config.redirects).toEqual({ "/old": "/guide/install" });
+		const index = nextra.read("content/index.mdx");
+		expect(index).toContain(":::tab[npm]\nnpm i\n:::");
+		expect(index).toContain(":::files\n- content/\n  - index.mdx\n- a.js\n:::");
+		expect(nextra.read("content/secret.mdx")).toContain("sidebar: false");
+		expect(nextra.read("content/guide/install.mdx")).toContain('```js title="a.js" {1}\n');
+
+		const fumadocs = await moved({
+			"source.config.ts": "export default {};",
+			"content/docs/meta.json": '{ "pages": ["index", "---Learn---", "guide", "..."] }',
+			"content/docs/index.mdx": '---\ntitle: Hello\nfull: true\n---\n\n<Callout type="warn" title="Hot">Lamp</Callout>\n\n<Widget />',
+			"content/docs/guide/meta.json": '{ "title": "User guide", "pages": ["tune", "install"] }',
+			"content/docs/guide/install.mdx": "---\ntitle: Install\n---\n\nx",
+			"content/docs/guide/tune.mdx": "---\ntitle: Tune\n---\n\n[Install](/docs/guide/install)",
+			"content/docs/zoo.mdx": "---\ntitle: Zoo\n---\n\nx",
+		});
+		expect(fumadocs.codes).toEqual(['component/unknown unknown component "Widget"']);
+		expect(notesOf(fumadocs)).toContain("components/Widget.tsx");
+		expect(fumadocs.read("content/docs/index.mdx")).toBe("---\ntitle: Hello\n---\n\n:::warning[Hot]\nLamp\n:::\n\n<Widget />\n");
+		expect(JSON.parse(fumadocs.read("pancakemd.config.json")).nav.docs).toEqual(["index", { label: "Learn", items: [{ label: "User guide", items: ["guide/tune", "guide/install"] }, "zoo"] }]);
+	});
+
+	test("Hugo, Jekyll, docsify, Quarto and DocFX", async () => {
+		const hugo = await moved({
+			"hugo.toml": 'baseURL = "https://acme.dev/"\ntitle = "Lantern"',
+			"content/_index.md": '+++\ntitle = "Lantern"\n+++\n\nHi',
+			"content/docs/_index.md": "---\ntitle: Docs\nweight: 1\n---\n\nx",
+			"content/docs/install.md": '---\ntitle: Install\nlinkTitle: Inst\nweight: 20\naliases: [/old-install/]\n---\n\n{{% alert title="Hot" color="warning" %}}\nLamp\n{{% /alert %}}',
+			"static/a.png": "x",
+		});
+		expect(hugo.codes).toEqual([]);
+		expect(hugo.read("content/index.md")).toBe("---\ntitle: Lantern\n---\n\nHi\n");
+		expect(hugo.read("content/docs/install.md")).toBe('---\ntitle: Install\nsidebarLabel: Inst\norder: 20\nredirectFrom: "/old-install/"\n---\n\n:::warning[Hot]\nLamp\n:::\n');
+		expect(hugo.has("content/public/a.png")).toBe(true);
+
+		const jekyll = await moved({
+			"_config.yml": "title: Lantern\nurl: https://acme.dev\nbaseurl: /lantern",
+			"index.md": "---\ntitle: Home\nlayout: home\nnav_order: 1\n---\n\n[i]({% link docs/install.md %})",
+			"docs/guide.md": "---\ntitle: Guide\nhas_children: true\n---\n\nx",
+			"docs/install.md": "---\ntitle: Install\nparent: Guide\nnav_order: 2\npermalink: /install-it/\n---\n\nx",
+			"docs/tune.md": "---\ntitle: Tune\nparent: Guide\nnav_order: 1\n---\n\nx",
+		});
+		expect(jekyll.codes).toEqual([]);
+		expect(jekyll.read("content/docs/install.md")).toContain('redirectFrom: "/install-it/"');
+		const settings = JSON.parse(jekyll.read("pancakemd.config.json"));
+		expect(settings).toMatchObject({ site: "https://acme.dev", base: "/lantern", redirectHtml: true });
+		expect(settings.nav.docs).toEqual([{ label: "Guide", items: ["guide", "tune", "install"] }]);
+
+		const docsify = await moved({
+			"index.html": "<script>window.$docsify = { name: 'Lantern', repo: 'acme/lantern', loadSidebar: true }</script>",
+			"_sidebar.md": "* [Home](/)\n* Guide\n  * [Install](install.md)\n",
+			"README.md": "# Lantern\n\n!> Hot\n\n[i](install.md)",
+			"install.md": "# Install\n\n## One :id=first\n\nx",
+		});
+		expect(docsify.codes).toEqual([]);
+		expect(docsify.read("content/README.md")).toContain(":::warning\nHot\n:::");
+		expect(docsify.read("content/install.md")).toContain("## One {#first}");
+
+		const quarto = await moved({
+			"_quarto.yml": "project:\n  type: book\nbook:\n  title: Lantern\n  chapters:\n    - index.qmd\n    - intro.qmd\n",
+			"index.qmd": "---\ntitle: Hello\n---\n\n[intro](intro.qmd)",
+			"intro.qmd": "# Intro\n\n::: {.callout-tip}\nTip\n:::",
+		});
+		expect(quarto.codes).toEqual([]);
+		expect(quarto.read("content/index.md")).toContain("[intro](./intro.md)");
+
+		const docfx = await moved({
+			"docfx.json": '{ "build": { "globalMetadata": { "_appTitle": "Lantern" } } }',
+			"index.md": "# Lantern\n\n[!INCLUDE [x](includes/x.md)]",
+			"includes/x.md": "Shared",
+		});
+		expect(docfx.codes).toEqual([]);
+		expect(docfx.read("content/index.md")).toContain('::include{file="/_includes/x.md"}');
+		expect(JSON.parse(docfx.read("pancakemd.config.json")).title).toBe("Lantern");
+	});
+});

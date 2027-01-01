@@ -32,6 +32,7 @@ export interface ResolvedConfig {
 	inlineStyles?: boolean;
 	head: HeadTag[];
 	redirects: Record<string, string>;
+	redirectHtml: boolean;
 	searchEngines: boolean;
 	aiCrawlers: CrawlerRules;
 	webmcp: boolean;
@@ -150,6 +151,7 @@ export async function loadConfig(root: string, overrides: Pick<UserConfig, "site
 		offline: user.offline ?? false,
 		inlineStyles: user.inlineStyles,
 		redirects: user.redirects ?? {},
+		redirectHtml: user.redirectHtml ?? false,
 		searchEngines: user.searchEngines ?? true,
 		aiCrawlers: crawlerRules(user.aiCrawlers),
 		webmcp: user.webmcp !== false,

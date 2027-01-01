@@ -67,7 +67,7 @@ export function hostFiles(options: HostOptions): Map<string, string> {
 	);
 	const lines = options.redirects.flatMap(({ from, to }) => {
 		const path = `${options.base}${from.slice(1)}`;
-		return [`${path} ${to} 301`, `${path.slice(0, -1)} ${to} 301`];
+		return path.endsWith("/") ? [`${path} ${to} 301`, `${path.slice(0, -1)} ${to} 301`] : [`${path} ${to} 301`];
 	});
 	const files = new Map([
 		["_headers", headers.join("\n")],
@@ -109,7 +109,7 @@ export function vercelConfig(options: HostOptions): object {
 		version: 3,
 		routes: [
 			...options.redirects.map(({ from, to }) => ({
-				src: `^${eitherWay(`${options.base}${from.slice(1, -1)}`)}/?$`,
+				src: `^${eitherWay(`${options.base}${from.slice(1).replace(/\/$/, "")}`)}/?$`,
 				status: 301,
 				headers: { Location: to },
 			})),

@@ -540,6 +540,11 @@ export interface UserConfig {
 	/** Old addresses and where they went: `{ "/old-page/": "/guide/new-page/" }`. Pages can use `redirectFrom` instead. */
 	redirects?: Record<string, string>;
 	/**
+	 * Lead `/guide/install.html` to `/guide/install/`, for every page. For a site that had such addresses before.
+	 * @default false
+	 */
+	redirectHtml?: boolean;
+	/**
 	 * Whether search engines may list the site. With `false`, every page asks them not to, and there is no sitemap.
 	 * @default true
 	 */

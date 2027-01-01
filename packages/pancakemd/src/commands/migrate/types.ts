@@ -1,10 +1,12 @@
-export type Dialect = "docusaurus" | "vitepress" | "starlight" | "mkdocs";
+export type Dialect = "docusaurus" | "vitepress" | "starlight" | "mkdocs" | "other";
 
 /** One entry of the old sidebar. */
 export interface NavItem {
 	label?: string;
 	/** Page as a path in the old folder of pages, such as "guide/install.md". */
 	file?: string;
+	/** Address on another site. */
+	href?: string;
 	items?: NavItem[];
 	/** Folder whose pages the old tool listed by itself. */
 	auto?: string;
@@ -38,6 +40,22 @@ export interface OldSite {
 	authors?: string;
 	/** Whether headings had the same ids as in PancakeMD. */
 	hasOwnSlugs?: boolean;
+	/** More files for the new project, by their path there. */
+	files?: Map<string, string>;
+	/** Pages that were read already, because PancakeMD's own reader knows the tool. */
+	given?: GivenPages;
+}
+
+export interface GivenPages {
+	pages: Page[];
+	/** Files that are no page. */
+	others: string[];
+	/** New paths of pages and files that need another one. */
+	renames: Map<string, string>;
+	/** Where pages were on the old site. */
+	addresses: Map<string, string>;
+	/** Texts that pages take in, which are no pages themselves. */
+	parts: Set<string>;
 }
 
 export interface Page {
@@ -84,3 +102,17 @@ export function record(value: unknown): Record<string, unknown> {
 export function list(value: unknown): unknown[] {
 	return Array.isArray(value) ? value : [];
 }
+
+/** A link for the header, with the name of a well-known site as it is written. */
+export function link(label: unknown, href: unknown): { label: string; href: string }[] {
+	const url = text(href);
+	if (!url || !/^https?:/.test(url)) {
+		return [];
+	}
+	const name = text(label) ?? URL.parse(url)?.hostname ?? url;
+	return [{ label: ICONS.test(name) ? (NAMES[name.toLowerCase()] ?? name.charAt(0).toUpperCase() + name.slice(1)) : name, href: url }];
+}
+
+const NAMES: Record<string, string> = { github: "GitHub", gitlab: "GitLab", youtube: "YouTube", npm: "npm", linkedin: "LinkedIn" };
+
+const ICONS = /^(github|gitlab|discord|slack|youtube|npm|mastodon|bluesky|linkedin|x|twitter)$/i;

@@ -20,6 +20,8 @@ export interface NativeEngine {
 	outsideFiles(): string[];
 	/** Files that a page takes code, texts or types from, as paths from the content folder. */
 	usedFiles(source: string): string[];
+	/** The text of a page in PancakeMD's own Markdown, whatever tool it was written for. */
+	pageText(source: string): string | null;
 	diagnostics(): string;
 	/** The sidebars and the sections in the header, before `nav` in the config. */
 	navigation(): string;

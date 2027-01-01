@@ -145,11 +145,13 @@ const COMMANDS: Record<string, Command> = {
 			["pancakemd check --fix", "Repair what has one clear answer"],
 			["pancakemd check --external", "Check links to other websites too"],
 			["pancakemd check --outdated", "Find pages and translations that fell behind"],
+			["pancakemd check --old-site https://docs.example.com", "Find old addresses that would break"],
 			["pancakemd check --skip heading", "Leave out what you do not mind"],
 		],
 		options: {
 			external: { type: "boolean", description: "Also ask other websites whether links to them still work" },
 			outdated: { type: "boolean", description: "Also find pages whose code changed after them, and translations that are missing or behind" },
+			"old-site": { type: "string", value: "<address>", description: "Also find addresses of your site as it was that lead nowhere now. Takes the address of that site, or a file with its sitemap" },
 			fix: { type: "boolean", short: "f", description: "Repair what has one clear answer, such as a misspelled name or link" },
 			only: { type: "string", value: "<paths>", description: "Report about these files and folders, such as guide,blog/new.md" },
 			skip: { type: "string", value: "<codes>", description: "Leave out problems by code, such as image/no-alt,heading" },
@@ -158,7 +160,7 @@ const COMMANDS: Record<string, Command> = {
 		run: async (root, values) => {
 			const { check } = await import("./commands/check");
 			const { external, outdated, json, fix } = values;
-			const problems = await check(root, { external: external === true, outdated: outdated === true, json: json === true, fix: fix === true, only: list(values.only), skip: list(values.skip) });
+			const problems = await check(root, { external: external === true, outdated: outdated === true, json: json === true, fix: fix === true, oldSite: string(values["old-site"]), only: list(values.only), skip: list(values.skip) });
 			return problems.length > 0 ? 1 : 0;
 		},
 	},
@@ -205,7 +207,7 @@ const COMMANDS: Record<string, Command> = {
 		},
 	},
 	migrate: {
-		summary: "Make a PancakeMD site from Docusaurus, VitePress, Starlight or MkDocs",
+		summary: "Make a PancakeMD site from Docusaurus, VitePress, Starlight, MkDocs, Mintlify, GitBook and ten others",
 		examples: [
 			["pancakemd migrate old-docs new-docs", "Make new-docs, and leave old-docs as it is"],
 		],

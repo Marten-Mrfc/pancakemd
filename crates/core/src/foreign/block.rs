@@ -56,6 +56,20 @@ fn attribute<'t>(text: &'t str, name: &str) -> Option<&'t str> {
     text[at..].split('"').next()
 }
 
+/// The title and line numbers that GitBook writes around a code block go behind its language.
+fn with_options(tag: &str, body: &str) -> String {
+    let title = attribute(tag, "title").map_or(String::new(), |title| format!(" title=\"{title}\""));
+    let numbers = match attribute(tag, "lineNumbers") {
+        Some("true") => " showLineNumbers",
+        _ => "",
+    };
+    let Some(at) = body.find("```") else {
+        return body.to_string();
+    };
+    let end = body[at..].find('\n').map_or(body.len(), |line| at + line);
+    format!("{}{title}{numbers}{}", body[..end].trim_end(), &body[end..])
+}
+
 impl Writer<'_> {
     /// Writes the block that the text starts with. Returns how much of the text it was.
     pub(super) fn foreign_block(&self, text: &str, indent: usize, out: &mut String) -> Option<usize> {
@@ -157,10 +171,28 @@ impl Writer<'_> {
             }
             "embed" => {
                 let url = attribute(tag, "url")?;
-                out.push_str(&format!("{space}<{url}>\n"));
+                match ["youtu.be/", "youtube.com/", "vimeo.com/"]
+                    .iter()
+                    .any(|site| url.contains(site))
+                {
+                    true => out.push_str(&format!("{space}<VideoPlayer src=\"{url}\" alt=\"Video\" />\n")),
+                    false => out.push_str(&format!("{space}<{url}>\n")),
+                }
                 Some(0)
             }
-            "code" | "endcode" | "content-ref" | "endcontent-ref" | "endembed" | "stepper" | "endstepper" | "step"
+            "stepper" => {
+                let (body, taken) = until(rest, |line| line.starts_with("{% endstepper"))?;
+                let mut inner = String::new();
+                self.blocks(body, &mut inner);
+                fenced("steps", &inner, space, out);
+                Some(taken)
+            }
+            "code" => {
+                let (body, taken) = until(rest, |line| line.starts_with("{% endcode"))?;
+                self.blocks(&with_options(tag, body), out);
+                Some(taken)
+            }
+            "endcode" | "content-ref" | "endcontent-ref" | "endembed" | "endstepper" | "step"
             | "endstep" | "columns" | "endcolumns" | "column" | "endcolumn" => {
                 out.push('\n');
                 Some(0)

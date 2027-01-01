@@ -7,6 +7,7 @@ import type { Diagnostic } from "../types";
 import { check } from "./check";
 import { type Move, docusaurusPosts, materialPosts, readAuthors, writeAuthors } from "./migrate/blog";
 import { readPage, titleOf, writePage } from "./migrate/frontmatter";
+import { newIcon } from "./migrate/icons";
 import { type Context, convert, newLink } from "./migrate/markdown";
 import { type Folder, type OldNav, applyNav, folderOf, isIndex, withoutNumber } from "./migrate/order";
 import { readOldSite } from "./migrate/tools";
@@ -40,7 +41,7 @@ export async function migrate(from: string, to: string | undefined, options: { q
 
 	const parts = [site, ...(site.more ?? [])].map((part) => readPart(part, notes));
 	followOriginals(parts);
-	const places = new Map(parts.flatMap(({ site: { pages, place }, pages: all, renames }) => all.map(({ file }): [string, string] => [join(pages, file), posix.join(place, renames.get(file) ?? file)])));
+	const places = new Map(parts.flatMap(({ site: { pages, place }, pages: all, renames }) => [...all.map(({ file }) => file), ...renames.keys()].map((file): [string, string] => [join(pages, file), posix.join(place, renames.get(file) ?? file)])));
 	const addresses = new Map(parts.flatMap(({ moved }) => [...moved]));
 	const extra = new Map<string, string>();
 	for (const part of parts) {
@@ -54,6 +55,9 @@ export async function migrate(from: string, to: string | undefined, options: { q
 		write(join(out, "content/data/authors.yml"), writeAuthors(authors));
 	}
 	const config = newConfig(site, { notes, extra }, parts.reduce<OldNav>((all, { nav }) => (Array.isArray(all) ? all : Array.isArray(nav) ? nav : { ...all, ...nav }), {}));
+	for (const [place, body] of site.files ?? []) {
+		write(join(out, place), body);
+	}
 	for (const [file, place] of extra) {
 		copy(file, join(out, place));
 	}
@@ -87,8 +91,8 @@ interface Part {
 }
 
 function readPart(site: OldSite, notes: Notes): Part {
-	const { pages, others } = readFiles(site);
-	const renames = new Map<string, string>();
+	const { pages, others } = site.given ?? readFiles(site);
+	const renames = site.given?.renames ?? new Map<string, string>();
 	const moved = new Map<string, string>();
 	const move = (page: Page, old: string) => {
 		const next = addressOf(posix.join(site.place, renames.get(page.file) ?? page.file));
@@ -99,6 +103,13 @@ function readPart(site: OldSite, notes: Notes): Part {
 	};
 	if (site.kind === "blog") {
 		docusaurusPosts(pages, site, renames, move, notes);
+	} else if (site.given) {
+		for (const page of pages) {
+			const old = site.given.addresses.get(page.file);
+			if (old) {
+				move(page, posix.join("/", site.place, old));
+			}
+		}
 	} else {
 		moveIndexes(pages, renames);
 		keepAddresses(pages, site, renames, move);
@@ -108,7 +119,7 @@ function readPart(site: OldSite, notes: Notes): Part {
 		changeFields(page, site, notes);
 	}
 	const posts = materialPosts(pages, site, move);
-	const own = pages.filter(({ file }) => languageOf(file, site) === undefined);
+	const own = pages.filter(({ file }) => languageOf(file, site) === undefined && !site.given?.parts.has(file));
 	const nav = site.kind ? {} : applyNav(site.nav(own), own, folders, site.place, renames);
 	for (const post of posts) {
 		delete post.changes.sidebar;
@@ -140,7 +151,7 @@ function followOriginals(parts: Part[]): void {
 function writePart({ site, pages, others, renames, folders }: Part, context: Context, out: string): void {
 	const content = join(out, "content", site.place);
 	for (const page of pages) {
-		page.body = home(page) + convert(page, context);
+		page.body = (site.given ? "" : home(page)) + convert(page, context);
 		const { image } = page.fields;
 		if (renames.has(page.file) && text(image)) {
 			page.changes.image = newLink(String(image), page, context);
@@ -156,7 +167,7 @@ function writePart({ site, pages, others, renames, folders }: Part, context: Con
 	}
 	const isSetting = site.kind === "blog" ? /(^|\/)(authors\.(ya?ml|json)|tags\.yml|\.[^/]+)$/ : /(^|\/)(_category_\.(json|ya?ml)|\.[^/]+)$/;
 	for (const file of others.filter((file) => !isSetting.test(file))) {
-		copy(join(site.pages, file), join(content, file));
+		copy(join(site.pages, file), join(content, renames.get(file) ?? file));
 	}
 }
 
@@ -280,12 +291,46 @@ function changeFields(page: Page, { dialect }: OldSite, notes: Notes): void {
 			Object.assign(changes, { search: exclude === true ? false : undefined }, typeof boost === "number" ? { boost } : {});
 		}
 	}
+	if (dialect === "other") {
+		otherFields(page);
+	}
 	if (fields.head !== undefined) {
 		const tags = headTags(fields.head);
 		changes.head = tags.length > 0 ? tags : undefined;
 		if (tags.length < list(fields.head).length) {
 			notes.add("Tags with text in them, such as inline scripts, were left out of the head of the page", page.file);
 		}
+	}
+}
+
+/** Fields of Mintlify, GitBook, Hugo and the others, which mean the same under another name. */
+function otherFields(page: Page): void {
+	const { fields, changes } = page;
+	for (const name of ["sidebarTitle", "linkTitle", "nav_title"]) {
+		move(page, name, "sidebarLabel");
+	}
+	for (const name of ["weight", "nav_order"]) {
+		move(page, name, "order");
+	}
+	move(page, "tag", "badge");
+	const old = [fields.redirect_from, fields.aliases].flat().filter((path): path is string => typeof path === "string" && path.startsWith("/"));
+	if (old.length > 0) {
+		const all = [...new Set([changes.redirectFrom, ...old].flat().filter(Boolean))];
+		Object.assign(changes, { redirect_from: undefined, aliases: undefined, redirectFrom: all.length === 1 ? all[0] : all });
+	}
+	const address = text(fields.url);
+	if (address && /^https?:/.test(address)) {
+		drop(page, "url");
+		changes.link = address;
+	}
+	if (fields.icon !== undefined) {
+		changes.icon = newIcon(String(fields.icon).toLowerCase());
+	}
+	if (fields.nav_exclude === true || fields.hidden === true) {
+		changes.sidebar = false;
+	}
+	for (const name of ["layout", "mode", "parent", "grand_parent", "has_children", "has_toc", "nav_exclude", "hidden", "permalink", "slug", "full", "cover", "coverY", "coverLight", "theme", "bookCollapseSection", "bookFlatSection", "bookToc"]) {
+		drop(page, name);
 	}
 }
 
@@ -425,6 +470,6 @@ function report({ out, pages, notes, problems }: Migration, site: OldSite, writt
 		console.log("");
 	}
 	const place = relative(process.cwd(), out).split(sep).join("/");
-	const next = [place && `cd ${place}`, "npm install", problems.length > 0 && "npx pancakemd check", "npm run dev"];
+	const next = [place && `cd ${place}`, "npm install", problems.length > 0 && "npx pancakemd check", "npm run dev", text(site.config.site) && `npx pancakemd check --old-site ${site.config.site}${text(site.config.base) ?? ""}`];
 	nextSteps(next.filter((step): step is string => Boolean(step)));
 }

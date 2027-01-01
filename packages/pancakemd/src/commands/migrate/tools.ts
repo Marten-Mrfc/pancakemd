@@ -1,7 +1,8 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { basename, dirname, join, posix, resolve } from "node:path";
 import { runConfig } from "./config-file";
-import { type NavItem, type Notes, type OldSite, type Page, list, record, text } from "./types";
+import { OTHER_TOOLS, readOther } from "./others";
+import { type NavItem, type Notes, type OldSite, type Page, link, list, record, text } from "./types";
 
 const SCRIPTS = ["ts", "js", "mjs", "mts", "cjs", "cts"];
 
@@ -28,12 +29,16 @@ export async function readOldSite(folder: string, notes: Notes): Promise<OldSite
 			return readVitepress(join(root, place), notes);
 		}
 	}
+	const other = await readOther(root, notes);
+	if (other) {
+		return other;
+	}
 	const inside = ["website", "docs", "documentation", "site"].find((name) => {
-		const files = ["mkdocs.yml", ...SCRIPTS.flatMap((end) => [`docusaurus.config.${end}`, `astro.config.${end}`])];
+		const files = ["mkdocs.yml", "docs.json", "mint.json", "book.toml", "SUMMARY.md", "hugo.toml", "_config.yml", ...SCRIPTS.flatMap((end) => [`docusaurus.config.${end}`, `astro.config.${end}`])];
 		return files.some((file) => existsSync(join(root, name, file)));
 	});
 	const hint = inside ? ` Did you mean ${posix.join(folder, inside)}?` : "";
-	throw new Error(`${folder} is not a site of Docusaurus, VitePress, Starlight or MkDocs.${hint} Plain Markdown needs no conversion: run pancakemd dev there.`);
+	throw new Error(`${folder} is not a site of Docusaurus, VitePress, Starlight, MkDocs, ${OTHER_TOOLS.slice(0, -1).join(", ")} or ${OTHER_TOOLS.at(-1)}.${hint} Plain Markdown needs no conversion: run pancakemd dev there.`);
 }
 
 function first(root: string, files: string[]): string | undefined {
@@ -228,6 +233,7 @@ async function readVitepress(root: string, notes: Notes): Promise<OldSite> {
 			site: text(record(config.sitemap).hostname),
 			head: config.head,
 			base: text(config.base),
+			redirectHtml: config.cleanUrls === true ? undefined : true,
 			logo: logoOf(typeof logo === "string" ? logo : (record(logo).light ?? record(logo).src), record(logo).dark),
 			links: list(theme.socialLinks).map(record).flatMap((item) => link(item.icon, item.link)),
 		},
@@ -341,6 +347,7 @@ function readMkdocs(file: string): OldSite {
 		statics: [],
 		snippets: folders,
 		config: {
+			redirectHtml: config.use_directory_urls === false ? true : undefined,
 			title: text(config.site_name),
 			languages: languageList(text(theme.language), []),
 			description: text(config.site_description),
@@ -413,16 +420,3 @@ function logoOf(light: unknown, dark: unknown, replacesTitle = false): unknown {
 	}
 	return main && text(dark) ? { light: main, dark: text(dark) } : main;
 }
-
-const ICONS = /^(github|gitlab|discord|slack|youtube|npm|mastodon|bluesky|linkedin|x|twitter)$/i;
-
-function link(label: unknown, href: unknown): { label: string; href: string }[] {
-	const url = text(href);
-	if (!url || !/^https?:/.test(url)) {
-		return [];
-	}
-	const name = text(label) ?? URL.parse(url)?.hostname ?? url;
-	return [{ label: ICONS.test(name) ? (NAMES[name.toLowerCase()] ?? name.charAt(0).toUpperCase() + name.slice(1)) : name, href: url }];
-}
-
-const NAMES: Record<string, string> = { github: "GitHub", gitlab: "GitLab", youtube: "YouTube", npm: "npm", linkedin: "LinkedIn" };

@@ -16,6 +16,7 @@ import type { Diagnostic, Edit, Fragment, Heading, Page } from "../types";
 import { type ExternalLink, checkExternalLinks } from "./external-links";
 import { type Repair, repair } from "./fix";
 import { copiesIn } from "./copies";
+import { lostAddresses, readOldSite } from "./old-site";
 import { outdatedPages } from "./outdated";
 import { unknownStyles } from "./style-names";
 
@@ -24,6 +25,8 @@ export interface CheckOptions {
 	external?: boolean;
 	/** Also compare the dates in git: of pages with the code they show, and of translations with their originals. */
 	outdated?: boolean;
+	/** Address of the site as it was, or a file with its sitemap: every address there has to lead somewhere. */
+	oldSite?: string;
 	/** Codes to leave out, such as "image" or "image/no-alt". */
 	skip?: string[];
 	/** Files and folders to report about, from the current folder or from the content folder. */
@@ -134,6 +137,12 @@ async function look(root: string, options: CheckOptions, talk: boolean): Promise
 	}
 	if (options.outdated) {
 		found.push(...outdatedPages(config, editions), ...outdatedCopies(config));
+	}
+	if (options.oldSite) {
+		const old = await readOldSite(options.oldSite);
+		const lost = lostAddresses(old, config, editions);
+		found.push(...lost);
+		notes.push(`${plural(old.length, "page")} of the old site`);
 	}
 	const problems = uniqueDiagnostics(found)
 		.filter(({ code }) => !options.skip?.some((skip) => code === skip || code.startsWith(`${skip}/`)))

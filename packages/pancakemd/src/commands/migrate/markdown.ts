@@ -2,7 +2,9 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, posix, relative, resolve } from "node:path";
 import { slashes } from "../../paths";
 import { keepAnchors } from "./anchors";
-import { newIcon } from "./icons";
+import { ASIDES, BLOCK_TAGS, KNOWN, aside, attributes, badge, block, icon, label, tagBlock } from "./blocks";
+import { titleOf } from "./frontmatter";
+import { otherInfo, otherTags } from "./tags";
 import { byAddress } from "./tools";
 import type { Notes, OldSite, Page } from "./types";
 
@@ -19,30 +21,6 @@ export interface Context {
 	extra: Map<string, string>;
 }
 
-const ASIDES: Record<string, string> = {
-	important: "info",
-	secondary: "note",
-	abstract: "info",
-	summary: "info",
-	tldr: "info",
-	todo: "info",
-	hint: "tip",
-	check: "success",
-	done: "success",
-	question: "info",
-	help: "info",
-	faq: "info",
-	attention: "warning",
-	failure: "danger",
-	fail: "danger",
-	missing: "danger",
-	error: "danger",
-	snippet: "example",
-	quote: "note",
-	cite: "note",
-};
-const KNOWN = /^(info|note|tip|success|warning|caution|danger|example|bug|details)$/;
-
 export function convert(page: Page, context: Context): string {
 	const { dialect } = context.site;
 	const whole = include(page.body, join(context.site.pages, page.file), context);
@@ -53,6 +31,7 @@ export function convert(page: Page, context: Context): string {
 		dialect === "vitepress" && vitepress,
 		dialect === "starlight" && starlight,
 		dialect === "mkdocs" && mkdocs,
+		dialect === "other" && other,
 		dialect !== "mkdocs" && html,
 		relink,
 	].filter((step) => step !== false);
@@ -124,7 +103,15 @@ function openMdx(body: string): string {
 /** Takes code out of the text, so that nothing in it is seen as Markdown. */
 function mask(source: string, page: Page, context: Context): { text: string; restore: (text: string) => string } {
 	const kept: string[] = [];
-	const keep = (code: string) => `\uE100${kept.push(code) - 1}\uE101`;
+	/** Blocks without their indentation, because the lines around them can lose theirs. */
+	const isBlock = new Set<number>();
+	const keep = (code: string, isPlain = false) => {
+		const place = kept.push(code) - 1;
+		if (isPlain) {
+			isBlock.add(place);
+		}
+		return `\uE100${place}\uE101`;
+	};
 	const out: string[] = [];
 	const lines = source.split("\n");
 	for (let i = 0; i < lines.length; i++) {
@@ -138,17 +125,30 @@ function mask(source: string, page: Page, context: Context): { text: string; res
 		const end = lines.findIndex((other, j) => j > i && new RegExp(`^[\\s>]*${fence[0]}{${fence.length},}\\s*$`).test(other));
 		const last = end < 0 ? lines.length : end;
 		const code = codeBlock(info, lines.slice(i + 1, last), page, context);
-		out.push(indent + keep([`${fence}${code.info}`, ...code.lines, ...(end < 0 ? [] : [lines[end] ?? ""])].join("\n")));
+		const all = [`${fence}${code.info}`, ...code.lines, ...(end < 0 ? [] : [lines[end] ?? ""])];
+		const isPlain = /^[ \t]*$/.test(indent);
+		out.push(indent + keep((isPlain ? all.map((line, j) => (j > 0 && line.startsWith(indent) ? line.slice(indent.length) : line.trimStart() === "" ? "" : line)) : all).join("\n"), isPlain));
 		i = last;
 	}
 	const text = out.join("\n").replace(/(?<!`)(`+)(?!`)((?:(?!\n\n)[\s\S])*?[^`])\1(?!`)/g, (code) => keep(code));
-	const restore = (result: string): string => result.replace(/\uE100(\d+)\uE101/g, (_all, index: string) => restore(kept[Number(index)] ?? ""));
+	const restore = (result: string): string =>
+		result.replace(/(^[ \t]*)?\uE100(\d+)\uE101/gm, (_all, indent: string | undefined, index: string) => {
+			const code = restore(kept[Number(index)] ?? "");
+			const space = indent ?? "";
+			return isBlock.has(Number(index)) ? space + code.replace(/\n(?=[^\n])/g, `\n${space}`) : space + code;
+		});
 	return { text, restore };
 }
 
 const VITEPRESS_MARKS: Record<string, string> = { highlight: "", hl: "", focus: "focus=", "++": "ins=", "--": "del=", warning: "", error: "" };
 
-function codeBlock(info: string, source: string[], page: Page, { site, notes }: Context): { info: string; lines: string[] } {
+function codeBlock(info: string, source: string[], page: Page, context: Context): { info: string; lines: string[] } {
+	const { site, notes } = context;
+	if (site.dialect === "other") {
+		const made = otherInfo(info).replace(/\bfile="([^"#]+)/, (_all, path: string) => `file="${snippet(path, page, context)}`);
+		const isBook = site.name === "mdBook" && /^rust\b/.test(made);
+		return { info: made, lines: isBook ? source.filter((line) => !/^\s*#(?: |$)/.test(line)) : source };
+	}
 	const marks = new Map<string, number[]>();
 	const mark = (kind: string, line: number) => marks.set(kind, [...(marks.get(kind) ?? []), line]);
 	const lines: string[] = [];
@@ -276,18 +276,6 @@ function skipBlank(lines: string[], from: number): number {
 	return next < 0 ? lines.length : next;
 }
 
-/** A directive with one colon more than any directive inside it. */
-function block(indent: string, head: string, inner: string[]): string[] {
-	const deepest = Math.max(2, ...inner.map((line) => /^\s*(:{3,})/.exec(line)?.[1]?.length ?? 0));
-	const colons = ":".repeat(deepest + 1);
-	const body = inner.map((line) => (line === "" ? "" : indent + line));
-	return [`${indent}${colons}${head}`, ...body, `${indent}${colons}`, ""];
-}
-
-function label(text: string): string {
-	return text.replace(/(?<!\\)[[\]]/g, "\\$&").trim();
-}
-
 /** `::: tip Title` and `:::tip Title` become `:::tip[Title]`. */
 function containers(text: string): string {
 	return text.replace(/^([ \t>]*)(:{3,})[ \t]*([a-zA-Z][\w-]*)([^\n]*)$/gm, (_line, indent: string, colons: string, name: string, rest: string) => {
@@ -312,7 +300,7 @@ function docusaurus(text: string, page: Page, context: Context): string {
 		.replace(/^<TOCInline\b[^>]*\/>\s*$/gm, "")
 		.replace(/<Link\s+([^>]*?)\bto=/g, "<a $1href=")
 		.replace(/<\/Link>/g, "</a>")
-		.replace(BLOCK_TAGS(["Admonition", "admonition"]), (...found) => tagBlock(found, (props) => aside(props.type, props.title), page, context));
+		.replace(BLOCK_TAGS(["Admonition", "admonition"]), (...found) => tagBlock(found, (props) => aside(props.type, props.title)));
 }
 
 function vitepress(text: string, page: Page, { notes }: Context): string {
@@ -363,9 +351,29 @@ function starlight(text: string, page: Page, context: Context): string {
 	let result = single;
 	for (let before = ""; before !== result; ) {
 		before = result;
-		result = result.replace(BLOCK_TAGS(names), (...found) => tagBlock(found, (props, name) => heads[name]?.(props) ?? name, page, context));
+		result = result.replace(BLOCK_TAGS(names), (...found) => tagBlock(found, (props, name) => heads[name]?.(props) ?? name));
 	}
 	return result;
+}
+
+/** The reader of PancakeMD already did the syntax of the tool. What is left are components and places of files. */
+function other(text: string, page: Page, context: Context): string {
+	const { site, places } = context;
+	if (/^\s*\{\{#\w+/m.test(text)) {
+		context.notes.add("Lines such as {{#include file}} outside of a code block were not filled in. Put the file in a code block with file=", page.file);
+	}
+	const titled = text.replace(/^([ \t]*)\[([^\]\n]+\.md)\]\(([^)\s]+)\)[ \t]*$/gm, (all, indent: string, name: string, path: string) => {
+		const file = posix.join(posix.dirname(page.file), path);
+		const target = name === posix.basename(path) ? site.given?.pages.find((other) => other.file === file) : undefined;
+		const title = target && titleOf(target);
+		return title ? `${indent}[${label(title)}](${path})` : all;
+	});
+	const spaced = otherTags(titled, page, context.notes).replace(/^([ \t]*:{3,}[ \t]*)\n(?=[ \t]*(?:[^\s:]|:{3,}[a-z]))/gm, "$1\n\n");
+	return spaced.replace(/^([ \t]*:{2,3}include\{file=")([^"#]+)/gm, (all, open: string, path: string) => {
+		const file = path.startsWith("/") ? join(site.pages, path) : resolve(dirname(join(site.pages, page.file)), path);
+		const place = places.get(file);
+		return place ? `${open}/${place}` : all;
+	});
 }
 
 function mkdocs(text: string, page: Page, { notes }: Context): string {
@@ -453,47 +461,11 @@ function tabs(text: string, group: string): string {
 		.replace(/<\/TabItem>/g, "</Tab>");
 }
 
-function attributes(given: string): Record<string, string> {
-	const found = given.matchAll(/([\w:-]+)=(?:"([^"]*)"|'([^']*)'|\{\s*["'`]([^"'`]*)["'`]\s*\}|\{([^{}]*)\})/g);
-	return Object.fromEntries([...found].map(([, name = "", ...values]) => [name, values.find((value) => value !== undefined) ?? ""]));
-}
-
-/** Writes an icon when PancakeMD has it. */
-function icon(name: string | undefined, write: (name: string) => string): string {
-	const known = name && newIcon(name);
-	return known ? write(known) : "";
-}
-
-function badge(given: string, inner?: string): string {
-	const { text = inner ?? "", type, variant } = attributes(given);
-	const tones: Record<string, string> = { caution: "warning", default: "", note: "note" };
-	const kind = type ?? variant ?? "";
-	const tone = tones[kind] ?? kind;
-	return `:badge[${label(text)}]${tone ? `{tone=${tone}}` : ""}`;
-}
-
-function aside(type = "note", title?: string): string {
-	return `${KNOWN.test(type) ? type : (ASIDES[type] ?? "note")}${title ? `[${label(title)}]` : ""}`;
-}
-
-/** An element without another of the same kind inside it. */
-function BLOCK_TAGS(names: string[]): RegExp {
-	const any = names.join("|");
-	return new RegExp(`([ \\t]*)<(${any})\\b((?:[^>"']|"[^"]*"|'[^']*')*)>((?:(?!<(?:${any})\\b)[\\s\\S])*?)</\\2>`, "g");
-}
-
-function tagBlock(found: unknown[], head: (props: Record<string, string>, name: string) => string, _page: Page, _context: Context): string {
-	const [, indent = "", name = "", given = "", inner = ""] = found as string[];
-	const lines = inner.replace(/^\s*\n|\s+$/g, "").split("\n");
-	const own = Math.min(...lines.filter((line) => line.trim() !== "").map((line) => line.length - line.trimStart().length));
-	const body = lines.map((line) => line.slice(Number.isFinite(own) ? own : 0).trimEnd());
-	return block(indent, head(attributes(given), name), body).slice(0, -1).join("\n");
-}
-
 /** Makes links to pages and files work from their new place. */
 function relink(text: string, page: Page, context: Context): string {
 	const fix = (url: string) => newLink(url, page, context);
 	return text
+		.replace(/(\]\(\s*<)([^>\n]*[\s()][^>\n]*)(?=>)/g, (_all, open: string, url: string) => open + fix(url).replaceAll(" ", "%20"))
 		.replace(/(\]\(\s*<?)([^\s)<>]+)/g, (_all, open: string, url: string) => open + fix(url))
 		.replace(/^(\s*\[[^\]^\n]+\]:\s*<?)([^\s<>]+)/gm, (_all, open: string, url: string) => open + fix(url))
 		.replace(/(\b(?:href|src|image|to|dark|poster)=")([^"\n]+)(")/g, (_all, open: string, url: string, close: string) => open + fix(url) + close)

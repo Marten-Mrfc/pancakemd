@@ -279,6 +279,11 @@ impl Engine {
     }
 
     #[napi]
+    pub fn page_text(&self, source: String) -> Option<String> {
+        read(&self.inner).text_of(&source)
+    }
+
+    #[napi]
     pub fn diagnostics(&self) -> Result<String> {
         to_json(&read(&self.inner).diagnostics())
     }

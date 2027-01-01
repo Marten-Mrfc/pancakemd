@@ -13,6 +13,15 @@ All notable changes to PancakeMD are written here. The format is [Keep a Changel
 - `pancakemd test` runs the code in your docs. Put `run` behind the language of a code block, and `:::output` below it is compared with what the code gives. `--update` writes the new output in your pages. It knows terminal sessions with `$`, twelve languages and your own commands through `code.run`
 - Change a text on the page itself in `pancakemd dev`: choose **Write on the page** in the menu in the corner, or hold Alt and click. You edit the Markdown of that paragraph, heading, item, row or code block, and it is saved in your file
 - Variables can take their value from your code: `version: { from: ../package.json#version }` in `variables.yml`, or `from` with a pattern in `match` for any other file
+- `pancakemd migrate` also takes sites of Mintlify, GitBook, Nextra, Fumadocs, mdBook, docsify, Hugo, Jekyll, Quarto, MyST, Jupyter Book, Sphinx and DocFX. Components, snippets, sidebar, redirects, logo and colours come along, and old addresses keep working
+- `pancakemd check --old-site https://docs.example.com` reads the sitemap of your site as it was, and finds the addresses that would lead nowhere on the new one
+- `redirectHtml: true` leads `/guide/install.html` to `/guide/install/` on every page, for a site that had such addresses before
+- Pages of GitBook show their steppers, the titles of code blocks and videos, also without `migrate`
+
+### Fixed
+
+- A redirect from an address that ends in `.html` works on every host, also when the page has the same name
+- `pancakemd migrate` closes code blocks that were indented inside a component
 
 ## [0.2.0] - 2026-12-31
 
