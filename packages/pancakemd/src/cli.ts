@@ -186,6 +186,27 @@ const COMMANDS: Record<string, Command> = {
 			return problems.length > 0 ? 1 : 0;
 		},
 	},
+	move: {
+		summary: "Give a page or folder another place, and repair every link to it",
+		examples: [
+			["pancakemd move guide/setup.md guide/install.md", "Another name"],
+			["pancakemd move guide/faq.md help/", "To another folder"],
+			["pancakemd move guide handbook", "A whole folder"],
+		],
+		names: "<from> <to>",
+		options: {
+			"no-redirect": { type: "boolean", description: "Do not lead the old address to the new one, for a page that nobody has seen yet" },
+		},
+		run: async (root, values, names) => {
+			const [from, to, ...rest] = names;
+			if (from === undefined || to === undefined || rest.length > 0) {
+				throw new UsageError("Expected a page or folder, and its new place");
+			}
+			const { move } = await import("./commands/move");
+			const { problems } = await move(root, from, to, { redirect: values["no-redirect"] !== true });
+			return problems.length > 0 ? 1 : 0;
+		},
+	},
 	new: {
 		summary: "Start a new site: a package.json and one page",
 		examples: [
