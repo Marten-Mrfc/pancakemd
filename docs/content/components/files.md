@@ -1,8 +1,9 @@
 ---
 title: File tree
-description: Draws folders and files from a nested list.
+description: Folders and files, drawn from a nested list.
 seoTitle: "File tree in Markdown | PancakeMD"
 seoDescription: "Draw a folder structure from a nested Markdown list, with comments, folders that open and links to the pages about a file."
+keywords: [file tree, folder structure, directory, project layout]
 ---
 
 ::::demo
@@ -11,22 +12,23 @@ seoDescription: "Draw a folder structure from a nested Markdown list, with comme
   - content/
     - **index.md** The home page
     - guide/
-      - 01-install.md
+      - install.md
       - …
   - package.json
 :::
 ::::
 
-A name that ends in `/`, or has a list under it, is a folder. The text after the first space is a comment, and a bold name stands out. Put a name with spaces in backticks. A click on a file copies its path.
+Show the files that matter, and write `…` for the rest. A click on a file copies its path.
 
-## Options
-
-| Option | What it does |
+| You write | You get |
 |---|---|
-| `depth=1` | How many levels are open at the start. Default: all |
-| A title between brackets | Name of the tree for screen readers |
+| A name that ends in `/`, or has a list below it | A folder that opens and closes |
+| Text after the first space | A comment beside the name |
+| `**index.md**` | A name that stands out |
+| `` `my file.md` `` | A name with a space in it |
+| `[config.ts](./config.md)` | A link to the page that explains the file |
 
-A file can link to the page that explains it:
+## With links and closed folders
 
 ::::demo
 :::files[Settings]{depth=1}
@@ -36,3 +38,16 @@ A file can link to the page that explains it:
     - Aside.css — Your own look for one component
 :::
 ::::
+
+## Options
+
+| Option | What it does |
+|---|---|
+| `depth=1` | How many levels are open at the start. Default: all |
+| A title between brackets | Name of the tree for screen readers |
+
+To show what is inside one of the files, use a [code block](./code-blocks.md) with a `title`.
+
+## Change its looks
+
+The looks are in `FileTree.css`. `npx pancakemd eject FileTree` starts a stylesheet of your own.

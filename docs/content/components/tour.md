@@ -1,8 +1,9 @@
 ---
 title: Code tour
-description: Explains a longer code block step by step, and highlights the lines of each step.
+description: A longer code block explained step by step, with the lines of each step lit up.
 seoTitle: "Code walkthrough in Markdown | PancakeMD"
 seoDescription: "Explain a longer code block step by step, with the lines of each step highlighted while the reader moves on."
+keywords: [walkthrough, annotated code, code hike, explain code]
 ---
 
 :::tour[A small image for a static site]
@@ -39,8 +40,22 @@ WORKDIR /site
 :::
 ````
 
-Each step starts with a line or a range, counted from the top of the block. A step without one shows the whole block. Lines that do not exist are reported during the build.
+Each step starts with a line or a range, counted from the top of the block. A step without one shows the whole block. A line that does not exist gives a warning.
 
-Readers move with the buttons, the arrow keys, or a click on a line. A long block scrolls along inside the tour. Without JavaScript the steps are a list below the code.
+## When to use it
 
-For one or two remarks, mark the lines in the [code block](./code-blocks.md) instead.
+Use a tour for 10 to 40 lines that readers have to understand, and not only copy. Explain why a line is there: what it does is often clear from the code.
+
+| Your case | Use |
+|---|---|
+| One or two remarks | [Notes](./code-blocks.md#notes), or a label on the [marked lines](./code-blocks.md#options) |
+| The code changes at each step | [A code group with `morph`](./code-groups.md#versions-of-the-same-code) |
+| Readers type it themselves | [Steps](./steps.md) |
+
+## For every reader
+
+Readers move with the buttons, the arrow keys, or a click on a line. A long block scrolls along inside the tour. Without scripts, on paper and in the Markdown copy, the steps are a list below the code.
+
+## Change its looks
+
+The looks are in `Tour.css`. `npx pancakemd eject Tour` starts a stylesheet of your own.

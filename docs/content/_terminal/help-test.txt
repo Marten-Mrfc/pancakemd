@@ -1,0 +1,11 @@
+Usage  pancakemd test [folder] [options]
+
+Examples:
+  pancakemd test               Run every code block with `run` behind its language
+  pancakemd test --update      Write the new output in your pages
+  pancakemd test --only guide  Run those of one folder
+
+Options:
+  -u, --update        Write what the code gives in your pages, where it differs
+      --only <paths>  Run the code of these files and folders, such as guide,blog/new.md
+      --timeout <s>   Seconds that one code block may take (default: 30)

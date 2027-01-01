@@ -3,55 +3,73 @@ title: Asides
 description: Tips, warnings and other remarks that stand apart from the text.
 seoTitle: "Markdown callouts and admonitions | PancakeMD"
 seoDescription: "How to write callouts in Markdown: note, tip, warning, danger and more, with a title of your own. GitHub alerts such as [!NOTE] work too."
-keywords: [admonition, callout, alert, note, warning]
+keywords: [admonition, callout, alert, note, warning, tip, danger]
 ---
 
 ::::demo
-:::tip[No restart needed]
-The server reads its config again when the file changes.
+:::warning[Everybody is signed out]
+Changing this key ends all sessions. Do it when few people are working.
 :::
 ::::
 
-Without a title, an aside gets the name of its variant.
+The title is optional. Without one, the aside is called after its variant.
+
+## When to use it
+
+Use an aside for what a reader must not miss, or may skip. Two or three on a page is enough: when everything stands out, nothing does.
+
+| What you want to say | Use |
+|---|---|
+| Something that everybody has to read anyway | Normal text |
+| A long explanation for a few readers | [Details](./details.md) |
+| A dangerous step that most people should not take | [Spoiler](./spoiler.md) |
+| What readers need before they start | [Requirements](./quotes-and-buttons.md#requirements) |
 
 ## Variants
 
-Each variant has its own icon, and one colour for its frame, tint and text.
+Choose by what happens when a reader skips it:
 
-:::note
-The old address keeps working until March.
-:::
-
-:::info
-Uploads are limited to 20 MB.
-:::
-
-:::tip
-Press the up arrow to run the last command again.
-:::
-
-:::success
-The page now shows your own logo.
+:::danger
+They lose something. This deletes every backup, and cannot be undone.
 :::
 
 :::warning
-Other users are signed out when you change this key.
+They get into trouble. Other users are signed out when you change this key.
 :::
 
-:::danger
-This deletes every backup, and cannot be undone.
+:::tip
+They work slower. Press the up arrow to run the last command again.
 :::
 
-These exist too: `important`, `caution`, `example`, `experimental`, `deprecated`, `bug` and `performance`.
+:::info
+They miss a fact. Uploads are limited to 20 MB.
+:::
 
-The alerts of GitHub work as well: `> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]` and `> [!CAUTION]`.
+:::note
+They miss some background. The old address keeps working until March.
+:::
+
+:::success
+They don't know that it worked. The page now shows your own logo.
+:::
+
+There is also `important`, `caution`, `example`, `experimental`, `deprecated`, `bug` and `performance`.
+
+The alerts of GitHub give the same blocks. Use them in files that people also read on GitHub:
+
+:::demo
+> [!TIP]
+> Press the up arrow to run the last command again.
+:::
+
+`[!NOTE]`, `[!IMPORTANT]`, `[!WARNING]` and `[!CAUTION]` work too.
 
 ## Options
 
 | Option | What it does |
 |---|---|
-| `icon` | Another [icon](./badges-and-icons.md), or `icon=false` for none |
-| `tone` | Another colour: `info`, `tip`, `success`, `warning`, `danger`, `note` or `special` |
+| `icon=moon` | Another [icon](./badges-and-icons.md#icons). `icon=false` leaves it out |
+| `tone=special` | Another colour: `info`, `tip`, `success`, `warning`, `danger`, `note` or `special` |
 | `collapsible` | Closed until the reader opens it. Add `open` to start open |
 | `id=name` | Lets you link to it with `#name` |
 
@@ -61,14 +79,14 @@ Servers in different countries then start a report at the same moment.
 :::
 ::::
 
-## Colours
+## Change its looks
 
-Set `--pc-aside-info`, `--pc-aside-warning`, `--pc-aside-danger`, `--pc-aside-success`, `--pc-aside-tip`, `--pc-aside-note`, `--pc-aside-example` or `--pc-aside-experimental` in your [styles](../guide/05-styles.md). The default colours keep a contrast of 4.5:1 in light and dark, so check yours too.
+One token for each colour goes in your [styles](../guide/styles.md): `--pc-aside-info`, `-warning`, `-danger`, `-success`, `-tip`, `-note`, `-example` and `-experimental`. Text and frame both use it, so keep a contrast of 4.5 to 1:
 
-```css
+```css title="components/brand.css"
 :root {
 	--pc-aside-info: light-dark(#4338ca, #a5b4fc);
 }
 ```
 
-Two or three on a page is enough: use one for what a reader may skip, or must not miss. The rest is normal text.
+For more than the colour, `npx pancakemd eject Aside` gives you `Aside.css`.

@@ -1,0 +1,10 @@
+Usage  pancakemd preview [folder] [options]
+
+Examples:
+  pancakemd preview --open  Look at the finished site in the browser
+
+Options:
+  -p, --port <n>     Port to listen on (default: config port, 4321)
+      --host [addr]  Listen on an address other than localhost; alone, on all
+  -o, --open         Open the site in your browser
+      --out <dir>    Folder to serve (default: config out, dist)

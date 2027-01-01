@@ -1,8 +1,9 @@
 ---
 title: Chart
-description: Draws a Markdown table as bars or lines.
+description: A Markdown table, drawn as bars or lines.
 seoTitle: "Charts from a Markdown table | PancakeMD"
 seoDescription: "Draw a bar or line chart from a normal Markdown table. Change a number in the table, and the chart follows."
+keywords: [graph, bar chart, line chart, plot, data, statistics, visualisation]
 ---
 
 ::::demo
@@ -16,13 +17,22 @@ seoDescription: "Draw a bar or line chart from a normal Markdown table. Change a
 :::
 ::::
 
-The first column names the rows. Every other column becomes a series with its own colour, and its own dashes or stripes. Numbers may have a unit, a currency and thousands separators.
+Change a number in the table, and the chart follows. The first column names the rows. Every other column becomes a series with its own colour, and its own dashes or stripes. Numbers may have a unit, a currency and thousands separators.
 
-The chart is drawn during the build. The table stays below it for readers who want the numbers, and agents read the table in the `.md` copy.
+## When to use it
+
+A chart shows how large a difference is. For two or three values, a sentence is clearer.
+
+| Your case | Use |
+|---|---|
+| Which one is larger, and how much | Bars, as above |
+| How something changes over time | [Lines](#lines) |
+| Exact values to look up | [Table](./tables.md) |
+| How parts work together | [Diagram](./diagrams.md) |
 
 ## Lines
 
-`type=line` suits values over time. Hover, tap or press the arrow keys to read the values of one moment.
+`type=line` is for values over time. Point at it, tap it or press the arrow keys to read the values of one moment.
 
 :::chart[Hours of daylight in the middle of each month]{type=line}
 | Month | Amsterdam | Equator |
@@ -47,4 +57,11 @@ An empty cell leaves a gap in the line. The points stand at equal distances, so 
 
 The eight colours were chosen so that neighbours can be told apart with every kind of colour vision, and each has a contrast of at least 3 to 1 with what is behind it. The dashes and stripes help readers who see no colour, and on paper. To use your own, set `--pc-chart-1` to `--pc-chart-8` on `.pc-chart`.
 
-For two or three values, a sentence is clearer than a chart.
+## For every reader
+
+The chart is drawn during the build, so it also shows without scripts and on paper. The table stays below it for readers who want the numbers, and the Markdown copy has the table. With lines, the arrow keys go from moment to moment.
+
+
+## Change its looks
+
+The looks are in `Chart.css`. `npx pancakemd eject Chart` starts a stylesheet of your own.

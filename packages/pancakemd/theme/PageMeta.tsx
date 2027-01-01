@@ -31,7 +31,7 @@ export default function PageMeta({ site, page }: LayoutProps, { t }: RenderConte
 			{updated && page.lastUpdated && (
 				<p class="pc-updated">
 					{before}
-					<time datetime={new Date(page.lastUpdated).toISOString()}>{formatDate(page.lastUpdated, site.language.code)}</time>
+					<time datetime={new Date(page.lastUpdated).toISOString()} data-pc-seen={!site.dev}>{formatDate(page.lastUpdated, site.language.code)}</time>
 					{after}
 				</p>
 			)}

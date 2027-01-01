@@ -1,6 +1,9 @@
 ---
 title: Checklist
-description: Tasks that readers tick off. Their browser remembers what is done.
+description: Tasks that readers tick off, and that stay ticked when they come back.
+seoTitle: "Interactive checklist in Markdown | PancakeMD"
+seoDescription: "Turn a Markdown task list into a checklist that readers tick off. Their browser remembers it, and nothing is sent."
+keywords: [todo, tasks, task list, checkbox, progress]
 ---
 
 ::::demo
@@ -11,7 +14,17 @@ description: Tasks that readers tick off. Their browser remembers what is done.
 :::
 ::::
 
-A normal Markdown list with `- [ ]` inside `:::checklist`. Ticks stay in the reader's own browser and are not sent anywhere.
+It is a normal task list with `:::checklist` around it. The ticks stay in the reader's own browser, and nothing is sent.
+
+## When to use it
+
+Use it for things that somebody checks in any order, such as before a release. It works best with one line for each task.
+
+| Your case | Use |
+|---|---|
+| The order matters | [Steps with `checkable`](./steps.md#let-readers-tick-them-off) |
+| It is a list of facts, and nobody ticks anything | A normal list |
+| A team has to see who did what | An issue or a project tool. Ticks here are for one reader |
 
 ## Options
 
@@ -21,6 +34,9 @@ A normal Markdown list with `- [ ]` inside `:::checklist`. Ticks stay in the rea
 | `- [x]` | Ticked from the start |
 | `id=name` | Keeps the ticks when you add another checklist above this one |
 
-Changing the number of items clears the ticks, because they would point to other items.
+When you add or remove a task, the ticks are cleared, because they would point to other tasks.
 
-For a procedure in a fixed order, use [steps](./steps.md) with `checkable`.
+
+## Change its looks
+
+The looks are in `Checklist.css`. `npx pancakemd eject Checklist` starts a stylesheet of your own.

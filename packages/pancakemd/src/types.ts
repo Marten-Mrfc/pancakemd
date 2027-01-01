@@ -436,6 +436,7 @@ export interface ApiConfig {
 	samples?: SampleLanguage[];
 }
 
+/** @internal */
 export const SAMPLE_LANGUAGES = ["curl", "javascript", "python", "go", "php", "ruby", "java"] as const;
 export type SampleLanguage = (typeof SAMPLE_LANGUAGES)[number];
 
@@ -508,6 +509,7 @@ export interface AssistantLink {
 
 export type Assistant = "chatgpt" | "claude" | "perplexity" | AssistantLink;
 
+/** @internal */
 export const LOOKS = ["print"] as const;
 
 export type Look = (typeof LOOKS)[number];

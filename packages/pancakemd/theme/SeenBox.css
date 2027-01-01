@@ -1,0 +1,85 @@
+.pc-seen {
+	position: fixed;
+	z-index: 5;
+	inset-block-end: max(1rem, env(safe-area-inset-bottom));
+	inset-inline: 1rem;
+	display: flex;
+	gap: 0.25rem 0.75rem;
+	align-items: center;
+	inline-size: fit-content;
+	margin-inline: auto;
+	padding: 0.4rem 0.5rem 0.4rem 1rem;
+	border: 1px solid var(--pc-border-strong);
+	border-radius: var(--pc-radius-l);
+	background: var(--pc-overlay);
+	color: var(--pc-text);
+	font-size: var(--pc-text-sm);
+	line-height: 1.4;
+	transition: opacity var(--pc-normal) var(--pc-ease);
+}
+
+@starting-style {
+	.pc-seen {
+		opacity: 0;
+	}
+}
+
+.pc-seen p {
+	margin: 0;
+}
+
+.pc-seen button {
+	flex: none;
+	min-block-size: 2rem;
+	border-radius: var(--pc-radius);
+}
+
+.pc-seen-next {
+	padding-inline: 0.6rem;
+	color: var(--pc-accent-text);
+	font-weight: 600;
+}
+
+.pc-seen-close {
+	display: grid;
+	place-items: center;
+	inline-size: 2rem;
+	color: var(--pc-muted);
+}
+
+.pc-seen-close::before {
+	content: "×" / "";
+	font-size: 1.25rem;
+	line-height: 1;
+}
+
+.pc-seen button:hover {
+	background: var(--pc-surface);
+	color: var(--pc-strong);
+}
+
+@media (pointer: coarse) {
+	.pc-seen button {
+		min-block-size: 2.75rem;
+	}
+
+	.pc-seen-close {
+		inline-size: 2.75rem;
+	}
+}
+
+[data-pc-new] {
+	box-shadow:
+		-0.6rem 0 0 var(--pc-bg),
+		-0.8rem 0 0 var(--pc-accent);
+}
+
+@media print {
+	.pc-seen {
+		display: none;
+	}
+
+	[data-pc-new] {
+		box-shadow: none;
+	}
+}

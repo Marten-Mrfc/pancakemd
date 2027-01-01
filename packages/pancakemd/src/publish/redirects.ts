@@ -74,7 +74,7 @@ export function readRedirects(
 		add(from, `${base}${route.slice(1)}${hash ? `#${hash}` : ""}`, configFile);
 	}
 	const pages = html ? [...found.values(), ...[...routes].map((route) => ({ from: route, to: `${base}${route.slice(1)}` }))] : [];
-	for (const { from, to } of pages.filter(({ from }) => from !== "/")) {
+	for (const { from, to } of pages.filter(({ from }) => from !== "/" && from !== "/404/")) {
 		const file = `${from.slice(0, -1)}.html`;
 		files.set(file, files.get(file) ?? { from: file, to });
 	}

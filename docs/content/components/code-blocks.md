@@ -1,9 +1,9 @@
 ---
 title: Code blocks
-description: How to show code, mark lines in it, and take it from a file.
+description: Colours, marked lines, file names, notes and diffs, all from a normal Markdown code block.
 seoTitle: "Markdown code blocks with highlighting | PancakeMD"
 seoDescription: "Syntax highlighting, line numbers, marked lines, diffs, file names and code taken from a real file, all from a normal Markdown code block."
-keywords: [syntax highlighting, highlight a line, line numbers]
+keywords: [syntax highlighting, highlight a line, line numbers, diff, annotate, theme, terminal]
 ---
 
 :::demo
@@ -18,9 +18,22 @@ export function discount(cart: Cart, percent = 10): Cart {
 ```
 :::
 
+Write the language behind the first three backticks, and then the options. This block has a file name, a marked line with a label, and a marked text. Readers copy the whole block with the button at the top.
+
+## When to use something else
+
+| Your case | Use |
+|---|---|
+| The same in several languages or files | [Code groups](./code-groups.md) |
+| A long block that needs an explanation | [Code tour](./tour.md) |
+| Code that has to keep working | [Code that stays right](./tested-code.md) |
+| A command with a name or address of the reader | [Fill-in values](./try.md) |
+| Output of a server | [Logs](./logs.md) |
+| A session in a terminal | [Terminal replay](./replay.md) |
+
 ## Options
 
-Write options after the language. Lines count from 1, and a range is written as `4-6`.
+Lines count from 1, and a range is written as `4-6`.
 
 | Option | What it does |
 |---|---|
@@ -33,7 +46,9 @@ Write options after the language. Lines count from 1, and a range is written as 
 | `collapse={5-20}` | Folds lines away |
 | `showLineNumbers` | Numbers the lines. `startLine=10` starts at 10 |
 | `wrap` | Wraps long lines and keeps their indentation. Markdown wraps by itself; `wrap=false` turns that off |
-| `types` | Shows [the type of a name](#types-on-hover) when readers point at it |
+| `file="../src/cart.ts"` | Takes the code from [a real file](./tested-code.md#code-from-files) |
+| `run` | [Runs the code](./tested-code.md#examples-that-run) with `pancakemd test` |
+| `types` | Shows [the type of a name](./tested-code.md#types-on-hover) when readers point at it |
 | `lang="ts"` | The language inside a `diff` block |
 | `frame="terminal"` | Treats the block as a terminal. `frame="code"` does the opposite |
 
@@ -82,42 +97,6 @@ Give a block the language `ansi` to show what a program printed in its own colou
 
 To save the output with its colours, tell the program that it writes to a terminal. For many that is `FORCE_COLOR=1`, as in `FORCE_COLOR=1 npx pancakemd build > build.txt`.
 
-## Results
-
-`:::output` below a code block shows what the code gives. It takes text, pictures, tables and more code. `:::output[After the first run]` gives it a name of its own for screen readers.
-
-::::demo
-```python
-print(sum([3, 5, 8]))
-```
-
-:::output
-```text
-16
-```
-:::
-::::
-
-A [Jupyter notebook](../guide/18-any-folder.md#jupyter-notebooks) gets these results by itself.
-
-## Code from files
-
-With `file`, the block shows the code of a real file, for example one that your tests run. The dev server updates the page when that file changes.
-
-````md
-```ts file="../../examples/cart.ts"
-```
-````
-
-The path starts at the page, or at the content folder when it begins with `/`. It may leave the content folder, but not the repository. Take a part of the file with something after `#`:
-
-| Address | What it takes |
-|---|---|
-| `cart.ts#L4-L9` | Lines 4 to 9 |
-| `cart.ts#discount` | The region `discount`, between a comment with `#region discount` and one with `#endregion` |
-
-Line numbers shift when someone edits the file; a region does not. The build stops when the file or the region is gone.
-
 ## Notes
 
 End a line with a comment that has only a number, and write a numbered list below the block. Point at a number, or at its note, to see which lines belong to it.
@@ -136,42 +115,6 @@ lamp.on("motion", () => {
 :::
 
 The numbers are not copied. Any comment style works, such as `# (1)` or `<!-- (1) -->`.
-
-## Types on hover
-
-With `types`, readers see what TypeScript knows about a name: they point at it, tap it, or go along the names with the arrow keys. Comments from the code come along.
-
-:::demo
-```ts types title="porch.ts"
-interface Lamp {
-	/** From 0 to 100. */
-	level: number;
-}
-/**
- * Fades a lamp to another level.
- *
- * @param to The level at the end.
- */
-declare function fade(lamp: Lamp, to: number): Promise<number>;
-declare const lamps: Map<string, Lamp>;
-// ---cut---
-const porch = lamps.get("porch");
-
-if (porch) {
-	const before = await fade(porch, 80);
-}
-```
-:::
-
-It needs TypeScript 7 or newer in your project. The build uses it, and it does not reach your readers:
-
-```npm
-npm install -D typescript@latest
-```
-
-It works for `ts`, `tsx`, `js` and `jsx`. JSX also needs the types of your library, such as `@types/react`. Each block stands on its own, so import what it uses. Packages come from your `node_modules`, and settings from your `tsconfig.json` if you have one. Lines above `// ---cut---` count for TypeScript, but readers do not see them.
-
-The build warns about a mistake in such a block, so an example that no longer fits your library does not go unnoticed. Is the mistake on purpose? Put `// @ts-expect-error` above the line. Code from a file gets types too, but no warnings. After you change types in another file, restart the dev server to see them.
 
 ## Inline code
 
@@ -196,7 +139,7 @@ export default defineConfig({
 
 Paths start at the content folder. The build warns when the page or heading is gone. In a block only the first use of a name is a link, and strings and comments stay as they are.
 
-## Colours
+## Editor themes
 
 Pick an editor theme for light pages, for dark pages, or for both:
 
@@ -223,3 +166,5 @@ Every colour is also a token that you can set in your own stylesheet:
 ```
 
 The tokens are `--pc-code-bg`, `-text`, `-comment`, `-punctuation`, `-keyword`, `-string`, `-constant`, `-function`, `-type`, `-property`, `-attribute` and `-error`.
+
+For frames, corners and spacing, `npx pancakemd eject Code` starts a stylesheet of your own.

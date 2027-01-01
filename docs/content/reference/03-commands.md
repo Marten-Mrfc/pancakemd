@@ -1,40 +1,51 @@
 ---
 title: Commands
-description: What each `pancakemd` command does, with its options.
+description: What each command does, with its options and real output.
 seoTitle: "All commands | PancakeMD"
 seoDescription: "What pancakemd new, dev, build, preview, check, fix, migrate and the other commands do, with their options."
-keywords: [CLI, terminal]
+keywords: [CLI, terminal, flags, arguments, options, shortcuts, environment variables]
 ---
+
+```sh
+npx pancakemd <command> [folder]
+```
 
 | Command | What it does |
 |---|---|
+| **Every day** | |
 | [`dev`](#dev) | Serves the site and updates it while you write |
 | [`build`](#build) | Writes the finished site to `dist/` |
 | [`preview`](#preview) | Serves that folder, to look at it before you publish |
 | [`check`](#check) | Finds mistakes without building, and repairs them |
+| [`test`](#test) | Runs the code in your docs, and compares what it prints with the page |
+| [`move`](#move) | Gives a page or folder another place, and repairs every link to it |
+| **Start and update** | |
 | [`new`](#new) | Starts a site |
 | [`migrate`](#migrate) | Makes a site from Docusaurus, VitePress, Starlight or MkDocs |
+| [`upgrade`](#upgrade) | Updates PancakeMD and your files |
+| **Go further** | |
 | [`eject`](#eject) | Starts a change to a default component |
 | [`mcp`](#mcp) | Lets a coding assistant search and read your docs |
 | [`indexnow`](#indexnow) | Tells search engines which pages changed |
 | [`doctor`](#doctor) | Finds out why something does not work |
 | [`completion`](#completion) | Makes :kbd[Tab] complete commands in your shell |
 
-Put `npx` in front, as in `npx pancakemd dev`. Without a command, `pancakemd` runs `dev`. `dev`, `build`, `preview`, `check` and `doctor` take a folder, for example `pancakemd build docs`. Add `--help` to any command for its options and examples, and `--debug` for full error details.
+Without a command, `pancakemd` runs `dev`. Without a folder, it uses the current one. These work with every command:
+
+:::fields{prefix=every}
+- `--help`, `-h`: Shows the options and examples of the command.
+- `--version`, `-v`: Shows the version.
+- `--debug`: Prints full details about an error.
+:::
 
 ## Dev
 
 ```ansi file="../_terminal/dev.ansi" title="npx pancakemd dev"
 ```
 
-| Option | What it does |
-|---|---|
-| `-p`, `--port <n>` | Port to use. Without it, the next free one is taken |
-| `--host [address]` | Lets other devices connect, such as your phone. Also needed when the site is opened under a name other than `localhost`, such as that of a tunnel |
-| `-o`, `--open` | Opens the browser |
-| `--poll` | Looks for changed files every moment instead of waiting for the system to tell |
+::options{from="../_terminal/help-dev.txt#options" prefix=dev}
 
-`dev` already polls by itself on network drives, on Windows drives in WSL, and when the system cannot follow more files. A folder that a container shares with Windows may need `--poll`.
+`--host` is also needed when you open the site under another name than `localhost`, such as that of a tunnel. `dev` already polls by itself on network drives, on Windows drives in WSL, and when the system cannot follow more files. A folder that a container shares with Windows may need `--poll`.
 
 ### Keys
 
@@ -43,10 +54,11 @@ While `dev` runs in a terminal, one key is enough:
 | Key | What it does |
 |---|---|
 | :kbd[o] | Opens the site in your browser |
-| :kbd[y] | Copies the address :since[0.1.0] |
-| :kbd[p] | Shows a QR code that opens the site on your phone. Start with `--host` for it :since[0.1.0] |
+| :kbd[y] | Copies the address |
+| :kbd[p] | Shows a QR code that opens the site on your phone. Start with `--host` for it |
 | :kbd[k] | Runs [`check`](#check) on every page |
 | :kbd[f] | Runs `check --fix` |
+| :kbd[t] | Runs [`test`](#test) |
 | :kbd[r] | Reads the config and all files again |
 | :kbd[c] | Clears the screen |
 | :kbd[h] | Shows the keys |
@@ -59,17 +71,11 @@ While `dev` runs in a terminal, one key is enough:
 ```ansi file="../_terminal/build.ansi" title="npx pancakemd build"
 ```
 
-| Option | What it does |
-|---|---|
-| `--strict` | Fails when there are warnings, so a broken page does not go online |
-| `--site <url>`, `--base <path>` | The [public address](../guide/08-publishing.md#set-the-address), for this build only |
-| `--out <folder>` | Another output folder. `build` empties it first, so it must be empty or hold an earlier build |
-| `--clean` | Makes every file again. Without it, files that would come out the same stay in the output folder |
-| `--sizes` | Shows how much readers download for the ten heaviest pages |
-| `--max-size <kB>` | Fails when a page is heavier than this, with its styles, scripts and images |
-| `--timings` | Shows how long each part took |
-| `--profile` | Shows which components and pages take the most time |
-| `-w`, `--workers <n>` | Number of workers that render pages |
+::options{from="../_terminal/help-build.txt#options" prefix=build}
+
+The output folder is emptied first, so `--out` takes one that is empty or holds an earlier build. `--site` and `--base` set the [public address](../guide/publishing.md#set-the-address) for one build.
+
+`--compare` is for [showing a change](../guide/publishing.md#show-what-a-change-does-to-the-site) to somebody who reviews it.
 
 :::details[What --sizes shows]
 ```ansi file="../_terminal/sizes.ansi" title="npx pancakemd build --sizes"
@@ -82,7 +88,9 @@ While `dev` runs in a terminal, one key is enough:
 npx pancakemd preview
 ```
 
-It serves what `build` made, compressed and cached as a good host does. When there is no build yet, it offers to make one. `--port`, `--host`, `--open` and `--out` work as above.
+It serves what `build` made, compressed and cached as a good host does. When there is no build yet, it offers to make one.
+
+::options{from="../_terminal/help-preview.txt#options" prefix=preview}
 
 ## Check
 
@@ -91,14 +99,9 @@ It serves what `build` made, compressed and cached as a good host does. When the
 
 It reports broken links, missing files, unknown components, skipped heading levels, images without alternative text, links without text, pages with the same title in one folder and variables that no page uses. [Problems](./08-problems.md) explains each one. The command fails when it finds something. In GitHub Actions, each problem also shows beside its line in the pull request.
 
-| Option | What it does |
-|---|---|
-| `-f`, `--fix` | Repairs what has one clear answer, and reports the rest. See [below](#repairs) |
-| `--only <paths>` | Reports only about these files and folders: `--only guide,blog/new.md`. Paths start in the current folder or in the content folder |
-| `--external` | Also asks other websites whether links to them still work. Good links are remembered for a day |
-| `--outdated` | Also reports pages that fell behind. See [below](#what-fell-behind) |
-| `--skip <codes>` | Leaves out problems by the code printed with them, or by the part before the `/`: `--skip image/no-alt,heading` |
-| `--json` | Prints the problems as JSON |
+::options{from="../_terminal/help-check.txt#options" prefix=check}
+
+`--only` takes paths from the current folder or from the content folder, with commas between them. `--skip` takes codes, or the part before the `/`.
 
 Some websites refuse programs. Such a link counts as "could not be checked", not as broken.
 
@@ -132,6 +135,33 @@ When you have read such a page and nothing has to change, write the day in its f
 
 The dates need the whole history, so use `fetch-depth: 0` in GitHub Actions. Changes that you did not commit yet count as made today.
 
+### Words and sentences
+
+`--writing` also reports the words that [`writing`](./01-config.md#writing) in the config avoids, words that stand there twice, and long sentences. With `--fix` it replaces the words. [One tone in all pages](../guide/checking.md#one-tone-in-all-pages) has an example.
+
+### Names without a page
+
+`--coverage` compares the files in [`covers`](./01-config.md#covers) with your pages, and reports each name that no page mentions. [What no page explains yet](../guide/checking.md#what-no-page-explains-yet) has an example.
+
+## Move
+
+```sh
+npx pancakemd move guide/setup.md guide/install.md
+```
+
+It gives a page or a whole folder another place, and repairs every link, picture and `file=` that leads there or stands in the page. Translations move along, names in your config change, and the old address leads to the new one.
+
+::options{from="../_terminal/help-move.txt#options" prefix=move}
+
+## Test
+
+```ansi file="../_terminal/test.ansi" title="npx pancakemd test"
+```
+
+It runs the code blocks with `run` behind their language, and compares what they print with `:::output` on the page. It fails when something differs. [Code that stays right](../components/tested-code.md#examples-that-run) explains how to write them.
+
+::options{from="../_terminal/help-test.txt#options" prefix=test}
+
 ## New
 
 ```sh
@@ -148,7 +178,17 @@ Makes `package.json`, `content/index.md` and a `.gitignore`. It never changes a 
 npx pancakemd migrate ./old-docs ./new-docs
 ```
 
-Makes a new site and leaves the old folder as it is. Without a second folder, it uses the name of the old one with `-pancakemd` behind it. [Moving from another tool](../guide/09-moving.md) tells what is converted.
+Makes a new site and leaves the old folder as it is. Without a second folder, it uses the name of the old one with `-pancakemd` behind it. [Moving from another tool](../guide/moving.md) tells what is converted.
+
+## Upgrade
+
+```sh
+npx pancakemd@latest upgrade
+```
+
+It installs the newest version, repairs your files where something changed, and shows what is new. [Updating PancakeMD](../guide/updating.md) explains each step, and how to go back.
+
+::options{from="../_terminal/help-upgrade.txt#options" prefix=upgrade}
 
 ## Eject
 
@@ -156,15 +196,9 @@ Makes a new site and leaves the old folder as it is. Without a second folder, it
 npx pancakemd eject Footer
 ```
 
-Makes `components/Footer.tsx`, which shows the default and has room for your additions. `pancakemd eject Footer.before` makes a file for something above the footer instead. Without a name, it lists the components; `--css` and `--script` keep those with styles or a browser script. [Changing components](../guide/06-components.md) explains when to use which option.
+Makes `components/Footer.tsx`, which shows the default and has room for your additions. `pancakemd eject Footer.before` makes a file for something above the footer instead. Without a name, it lists the components; `--css` and `--script` keep those with styles or a browser script. [Changing components](../guide/components.md) explains when to use which option.
 
-| Option | What it does |
-|---|---|
-| `--css` | Makes a style file with the names of the classes |
-| `--script` | Makes a browser script that runs the default one |
-| `--full` | Copies the whole component. It no longer follows updates |
-| `--diff` | Shows what changed in the defaults since you copied them |
-| `--site <folder>` | Uses another site folder |
+::options{from="../_terminal/help-eject.txt#options" prefix=eject}
 
 ## MCP
 
@@ -190,11 +224,7 @@ npx pancakemd indexnow
 
 Tells Bing, Yandex, Naver and Seznam which pages of the published site changed. It needs `indexNow: true` and `site` in the [config](./01-config.md#search-engines-and-ai), the build in `dist/`, and a site that is published already. A page without a date counts as changed.
 
-| Option | What it does |
-|---|---|
-| `--days <n>` | Pages that changed in this many days. The default is 7 |
-| `--all` | All pages, for the first time |
-| `--site <url>`, `--base <path>` | The same as for `build` |
+::options{from="../_terminal/help-indexnow.txt#options" prefix=indexnow}
 
 ## Doctor
 
@@ -204,11 +234,10 @@ npx pancakemd doctor
 
 It looks at the installation, the config, the port and git, and tells what to do about each problem. Add what it prints when you report a bug.
 
-`doctor --fix` repairs what it can: `.gitignore`, `tsconfig.json`, a git history that is not complete and a `package-lock.json` of npm 10 that makes build servers download twice :since[0.1.0].
+`doctor --fix` repairs what it can: `.gitignore`, `tsconfig.json`, a git history that is not complete and a `package-lock.json` of npm 10 that makes build servers download twice.
 
 ## Completion
 
-:since[0.1.0]
 
 ```sh
 npx pancakemd completion powershell
@@ -225,7 +254,7 @@ It prints what makes :kbd[Tab] complete commands, options, components and exampl
 
 ## In your terminal
 
-PancakeMD uses colours when a terminal shows its output. In a file, a pipe or the log of a build service it writes plain text. A modern terminal gets more :since[0.1.0], and PancakeMD leaves out what yours does not know:
+PancakeMD uses colours when a terminal shows its output. In a file, a pipe or the log of a build service it writes plain text. A modern terminal gets more, and PancakeMD leaves out what yours does not know:
 
 | What you see | Where |
 |---|---|

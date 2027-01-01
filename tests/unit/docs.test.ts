@@ -1,8 +1,12 @@
 import { expect, test } from "bun:test";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { LAYOUT_PARTS } from "../../packages/pancakemd/src/components";
 import { CONFIG_OPTIONS } from "../../packages/pancakemd/src/config-options";
+import { build } from "../../packages/pancakemd/src/build";
+import { helpText } from "../support/help-text";
+import { testSite } from "../support/site";
+import { tutorialFiles } from "../support/tutorial";
 import directives from "../../packages/pancakemd/theme/directives";
 
 const DOCS = join(import.meta.dir, "../../docs/content");
@@ -48,4 +52,25 @@ function namesOf(component: string): string[] {
 test("commands in the docs work for someone with only Node", () => {
 	const files = readdirSync(DOCS, { recursive: true, encoding: "utf8" }).filter((file) => file.endsWith(".md"));
 	expect(files.filter((file) => /\bbunx\b|setup-bun/.test(read(file)))).toEqual([]);
+});
+
+test("the site of the tutorial builds without a warning", async () => {
+	const files = tutorialFiles();
+	expect(Object.keys(files).sort()).toEqual(["components/brand.css", "content/guide/01-install.md", "content/guide/02-first-lamp.md", "content/index.md"]);
+	const { warnings, pages } = await build(testSite(files).root, {});
+	expect(warnings).toEqual([]);
+	expect(pages).toBe(3);
+});
+
+test("the options of a command are those that it has", () => {
+	const shown = readdirSync(join(DOCS, "_terminal")).flatMap((file) => /^help-(.+)\.txt$/.exec(file)?.[1] ?? []);
+	expect(shown.filter((command) => read(`_terminal/help-${command}.txt`) !== helpText(command))).toEqual([]);
+	expect(shown.length).toBeGreaterThan(5);
+}, 30_000);
+
+test("files of the theme that the components pages name exist", () => {
+	const text = pages("components").map((file) => read(`components/${file}`)).join("\n");
+	const names = [...text.matchAll(/The (?:looks|files) are [^\n]*|has the looks of[^\n]*/g)].flatMap(([line]) => [...line.matchAll(/`([A-Z]\w+\.(?:css|client\.ts))`/g)].map(([, file = ""]) => file));
+	const ejected = [...text.matchAll(/pancakemd eject ([A-Z]\w+)/g)].map(([, name]) => `${name}.css`);
+	expect([...new Set([...names, ...ejected])].filter((file) => !existsSync(join(THEME, file)))).toEqual([]);
 });

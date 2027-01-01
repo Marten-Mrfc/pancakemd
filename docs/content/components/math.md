@@ -1,11 +1,22 @@
 ---
 title: Math
-description: How to write formulas in LaTeX, number them and choose their font.
+description: Formulas in LaTeX, drawn by the build and shown without a script.
 seoTitle: "LaTeX math in Markdown | PancakeMD"
 seoDescription: "Write formulas in LaTeX between dollar signs. The build turns them into MathML, which browsers show without a script."
+keywords: [latex, katex, mathjax, mathml, equation, formula, tex]
 ---
 
-Formulas are off until you turn them on in the config, because most sites use the dollar sign for prices:
+::::demo
+The light at distance $r$ is $E = \frac{I}{r^2}$.
+
+$$
+x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
+$$
+::::
+
+## Turn it on
+
+Formulas are off at first, because many sites use the dollar sign for prices:
 
 ```ts title="pancakemd.config.ts"
 export default defineConfig({
@@ -13,25 +24,15 @@ export default defineConfig({
 });
 ```
 
-Then write LaTeX between dollar signs:
+Then write LaTeX between dollar signs: one on each side inside a sentence, and two for a formula on a line of its own. A `math` code block does the same as `$$`.
 
-```md
-The light at distance $r$ is $E = \frac{I}{r^2}$.
+Amounts such as $5 and $10 stay text. Write `\$` where one is still read as a formula, such as an amount before code with a dollar sign in it.
 
-$$
-x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
-$$
-```
+A mistake in a formula gives a warning with the reason, and the page shows the source.
 
-The light at distance $r$ is $E = \frac{I}{r^2}$.
+## For every reader
 
-$$
-x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
-$$
-
-A `math` code block does the same as `$$`. With formulas on, amounts such as $5 and $10 stay text, because a formula has no space before its last dollar sign. Write `\$` where one is still read as a formula, such as an amount before code with a dollar sign in it.
-
-The build turns formulas into MathML, which browsers show without a script. The LaTeX stays in the page for screen readers and for copying. A mistake gives a warning with the reason, and the page shows the source.
+The build turns formulas into MathML, which browsers show without a script. The LaTeX stays in the page for screen readers and for copying, and in the Markdown copy for assistants.
 
 ## Your own commands
 

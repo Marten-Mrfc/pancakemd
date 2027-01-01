@@ -124,7 +124,7 @@ test("components reach each other through pancakemd/components, so an override i
 });
 
 test("every layout part has a file and is in the guide", () => {
-	const guide = readFileSync(join(REPO, "docs/content/guide/06-components.md"), "utf8");
+	const guide = readFileSync(join(REPO, "docs/content/guide/components.md"), "utf8");
 	expect([...LAYOUT_PARTS].filter((name) => !existsSync(join(THEME, `${name}.tsx`)))).toEqual([]);
 	expect([...LAYOUT_PARTS].filter((name) => !guide.includes(`\`${name}\``))).toEqual([]);
 });

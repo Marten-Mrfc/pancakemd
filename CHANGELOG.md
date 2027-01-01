@@ -14,6 +14,8 @@ All notable changes to PancakeMD are written here. The format is [Keep a Changel
 - `pancakemd move guide/setup.md guide/install.md` gives a page or a whole folder another place. It repairs every link, picture and code file that points there or stands in it, takes the translations along, changes the names in the config, and leads the old address to the new one
 - `pancakemd check --coverage` finds what your code exports and no page mentions. Name the code with `covers: "../src/index.ts"` in the config. It reads TypeScript, JavaScript, Python, Rust, Go, Ruby, Java and C#, and other languages with a pattern
 - `pancakemd build --compare main` makes a preview for a reviewer. It marks each word, block and line of code that changed since that branch, tag or commit, shows what is gone, and lists the pages that are new, changed, moved or removed. On GitHub the list also stands on the page of the workflow run
+- Readers who come back to a page see which parts changed since they read it, and go from one to the next. Their browser remembers this, and nothing is sent. `components/PageMeta.client.ts` with `export default null` turns it off
+- Search the docs from the address bar: a site with an address says with OpenSearch how to search it, so Chrome can offer it in its list of site searches. And `https://docs.example.com/?search=install` opens the search box with that word, also as a link in a mail or an app
 - `pancakemd check --writing` reads your texts: it finds sentences of more than 35 words, words that stand there twice, and words that you avoid. Name those with `writing: { words: { utilize: "use" } }` in the config, and `--fix` replaces them, but never in code or links
 - `:::playground` around code blocks in HTML, CSS and JavaScript: readers change the code and see at once what it does. A script without a page shows what it logs. The code runs apart from your site
 - Change a text on the page itself in `pancakemd dev`: choose **Write on the page** in the menu in the corner, or hold Alt and click. You edit the Markdown of that paragraph, heading, item, row or code block, and it is saved in your file
@@ -22,9 +24,17 @@ All notable changes to PancakeMD are written here. The format is [Keep a Changel
 - `pancakemd check --old-site https://docs.example.com` reads the sitemap of your site as it was, and finds the addresses that would lead nowhere on the new one
 - `redirectHtml: true` leads `/guide/install.html` to `/guide/install/` on every page, for a site that had such addresses before
 - Pages of GitBook show their steppers, the titles of code blocks and videos, also without `migrate`
+- The icons `github`, `gitlab`, `slack` and `youtube`, for links in the header and the footer
+- `:color[--pc-accent]` shows the colour of a token, in the theme that the reader has on
+
+### Changed
+
+- The code of a problem in the terminal opens what to do about that one problem, and not the list of its kind
+- The documentation is written new. Each component says when to use it and what to use instead, and there are pages about writing good docs, updating, private sites and code that is tested
 
 ### Fixed
 
+- The example in the documentation for a link to GitHub used an icon that did not exist
 - A redirect from an address that ends in `.html` works on every host, also when the page has the same name
 - `pancakemd migrate` closes code blocks that were indented inside a component
 
@@ -37,7 +47,7 @@ All notable changes to PancakeMD are written here. The format is [Keep a Changel
 - A [skill for coding assistants](https://pancakemd.com/guide/ai/#an-assistant-that-writes-your-docs), which teaches them to write PancakeMD pages: `npx skills add Marten-Mrfc/pancakemd`
 - The menus, buttons and messages in Chinese (simplified), Italian, Japanese and Brazilian Portuguese
 - `pancakemd new` writes a `.gitignore`
-- The guide says how to [keep a site for some people only](https://pancakemd.com/guide/publishing/#only-for-some-people), and how to have [comments below a page](https://pancakemd.com/guide/print-offline/#comments-below-a-page)
+- The guide says how to [keep a site for some people only](https://pancakemd.com/guide/private-site/), and how to have [comments below a page](https://pancakemd.com/guide/feedback/#comments-below-a-page)
 - `/.well-known/agent-skills/index.json`, where agents look for the skill that explains your docs
 
 ### Changed

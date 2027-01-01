@@ -6,7 +6,7 @@ seoDescription: "Every option of pancakemd.config.ts with its type and default, 
 keywords: [settings, site title, logo, favicon]
 ---
 
-Without a config file, the title and description come from `package.json`, and pages from `content/`. Add one when you need more:
+You can do without this file. The title and description then come from `package.json`, and the pages from `content/`. Make it when you want something else:
 
 ```ts title="pancakemd.config.ts"
 import { defineConfig } from "pancakemd";
@@ -17,7 +17,10 @@ export default defineConfig({
 });
 ```
 
-A `pancakemd.config.json` with the same options works too. With this first line, your editor completes and explains them:
+Most sites need three options: [`title`](#site-title), [`site`](#site-site) once the site goes online, and [`look`](#look-look) for the colours.
+
+:::details[Write it as JSON]
+A `pancakemd.config.json` takes the same options. With this first line, your editor completes and explains them:
 
 ```json title="pancakemd.config.json"
 {
@@ -25,8 +28,11 @@ A `pancakemd.config.json` with the same options works too. With this first line,
 	"title": "Lantern"
 }
 ```
+:::
 
+:::details[What happens with a mistake]
 A wrong value stops the start, and so does a missing name inside an option, such as `links` with `url` where `href` should be. A name that PancakeMD does not know, and can do without, is only a warning and has no effect. Both messages say what was expected and on which line, and all mistakes show at once.
+:::
 
 ## Site
 
@@ -36,7 +42,7 @@ A wrong value stops the start, and so does a missing name inside an option, such
 
 ::options{from="../../../packages/pancakemd/src/types.ts#UserConfig" only="nav, logo, look, links, footer, announcement, editLink"}
 
-More about [`nav`](../guide/03-navigation.md#changing-the-sidebar-in-the-config).
+More about [`nav`](../guide/navigation.md#another-order-than-your-folders).
 
 ```ts title="pancakemd.config.ts"
 export default defineConfig({
@@ -53,27 +59,27 @@ export default defineConfig({
 
 ::options{from="../../../packages/pancakemd/src/types.ts#UserConfig" only="search, llms, images, lastUpdated, contributors, typography, autoTerms, math"}
 
-More about [steering the search](../guide/11-search.md) and [printed quotes](../guide/02-writing.md#quotes-and-dashes).
+More about [steering the search](../guide/search.md) and [printed quotes](../guide/writing.md#quotes-and-dashes).
 
 ## Code
 
 ::options{from="../../../packages/pancakemd/src/types.ts#UserConfig" only="code"}
 
-More about [links from code](../components/code-blocks.md#links-from-code).
+More about [links from code](../components/code-blocks.md#links-from-code), [editor themes](../components/code-blocks.md#editor-themes) and [code that runs](../components/tested-code.md#examples-that-run).
 
 ## API pages
 
 ::options{from="../../../packages/pancakemd/src/types.ts#UserConfig" only="api"}
 
-More about [documenting an API](../guide/12-api.md).
+More about [documenting an API](../guide/api.md).
 
 ## Publishing
 
-::options{from="../../../packages/pancakemd/src/types.ts#UserConfig" only="redirects, cloudflare, socialImages, feedback, printPage, offline, inlineStyles, head"}
+::options{from="../../../packages/pancakemd/src/types.ts#UserConfig" only="redirects, redirectHtml, cloudflare, socialImages, feedback, printPage, offline, inlineStyles, head"}
 
 ## Search engines and AI
 
-[AI assistants](../guide/19-ai.md) explains what each of these does, and [which to use to keep AI or search engines out](../guide/19-ai.md#who-may-read-your-site).
+[AI assistants](../guide/ai.md) explains what each of these does, and [which to use to keep AI or search engines out](../guide/ai.md#who-may-read-your-site).
 
 ::options{from="../../../packages/pancakemd/src/types.ts#UserConfig" only="searchEngines, aiCrawlers, webmcp, browserAi, agentCatalog, indexNow, assistants"}
 
@@ -81,24 +87,30 @@ More about [documenting an API](../guide/12-api.md).
 
 ::options{from="../../../packages/pancakemd/src/types.ts#UserConfig" only="content, out, components, extends, variables, styles, directives, fields, port"}
 
-More about [`extends`](../guide/16-sharing.md).
+More about [`extends`](../guide/sharing.md).
 
 ## Checks of your texts
 
-For `pancakemd check --coverage`:
+### Writing
 
-::options{from="../../../packages/pancakemd/src/types.ts#UserConfig" only="covers"}
-
-::options{from="../../../packages/pancakemd/src/types.ts#CoverageSource"}
-
-For `pancakemd check --writing`:
+What [`pancakemd check --writing`](../guide/checking.md#one-tone-in-all-pages) looks for.
 
 ::options{from="../../../packages/pancakemd/src/types.ts#UserConfig" only="writing"}
 
 ::options{from="../../../packages/pancakemd/src/types.ts#WritingOptions"}
 
+### Covers
+
+The code that [`pancakemd check --coverage`](../guide/checking.md#what-no-page-explains-yet) compares with your pages.
+
+::options{from="../../../packages/pancakemd/src/types.ts#UserConfig" only="covers"}
+
+Each entry of a list is a path, or has these:
+
+::options{from="../../../packages/pancakemd/src/types.ts#CoverageSource"}
+
 ## Languages and versions
 
 ::options{from="../../../packages/pancakemd/src/types.ts#UserConfig" only="languages, text, versions"}
 
-More about [languages](../guide/13-languages.md) and [versions](../guide/14-versions.md).
+More about [languages](../guide/languages.md) and [versions](../guide/versions.md).

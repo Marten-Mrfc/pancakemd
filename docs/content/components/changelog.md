@@ -1,8 +1,9 @@
 ---
 title: Changelog
-description: A release history with dates and tags, which readers can filter or follow by RSS.
+description: Releases with their dates and tags, which readers can filter and follow by RSS.
 seoTitle: "Changelog page from a CHANGELOG.md | PancakeMD"
 seoDescription: "Turn a CHANGELOG.md in the Keep a Changelog format into a release history with dates, filters, links to each version and an RSS feed."
+keywords: [release notes, versions, keep a changelog, history, rss, feed, what is new]
 ---
 
 ::::demo
@@ -16,7 +17,15 @@ seoDescription: "Turn a CHANGELOG.md in the Keep a Changelog format into a relea
 :::
 ::::
 
-Put the newest version at the top. When the page has two tags or more, the reader gets a filter above the first version. Every version has its own address, such as `#2-4-0`.
+Put the newest version at the top. When the page has two tags or more, readers get a filter above the first version. Every version has its own address, such as `#2-4-0`.
+
+Write what changes for the person who reads it. "Reports can be exported to CSV" says more than "Add CSV serializer".
+
+| Your case | Use |
+|---|---|
+| You have a `CHANGELOG.md` | [That file](#use-your-changelogmd), without writing anything twice |
+| News with a story and a picture | [Blog](../guide/blog.md) |
+| One option that came with a version | [`:since`](#mark-what-is-new-elsewhere) |
 
 ## Use your CHANGELOG.md
 
@@ -54,7 +63,7 @@ The headings that release-please, conventional-changelog and Changesets write ar
 
 With [`site`](../reference/01-config.md#site) set, a page with dated versions gets an RSS feed at its address plus `feed.xml`, such as `/changelog/feed.xml`, and the same as Atom (`atom.xml`) and JSON Feed (`feed.json`). Readers find it in the menu next to **Copy page**, and feed readers find it by themselves.
 
-A folder gets one too when its pages have a `date` in their frontmatter and it has an `index.md`, for example for a [blog](../guide/15-blog.md). `feed: false` in the frontmatter of the changelog or the index turns it off.
+A folder gets one too when its pages have a `date` in their frontmatter and it has an `index.md`, for example for a [blog](../guide/blog.md). `feed: false` in the frontmatter of the changelog or the index turns it off.
 
 ## Options
 
@@ -67,3 +76,8 @@ A folder gets one too when its pages have a `date` in their frontmatter and it h
 ## Mark what is new elsewhere
 
 `:since[2.4]` says from which version something exists: :since[2.4]
+
+
+## Change its looks
+
+The looks are in `Update.css`. `npx pancakemd eject Update` starts a stylesheet of your own.

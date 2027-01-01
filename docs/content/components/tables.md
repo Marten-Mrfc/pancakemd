@@ -1,11 +1,10 @@
 ---
 title: Tables
-description: Adds sorting, a caption, a fixed header or check marks to a Markdown table.
+description: Sorting, a caption, a fixed header or check marks for a Markdown table.
 seoTitle: "Sortable Markdown tables | PancakeMD"
 seoDescription: "Add sorting, a caption, a sticky header or a comparison with check marks to a normal Markdown table."
+keywords: [table, sort, compare, pricing, matrix, sticky header, csv]
 ---
-
-A Markdown table works as it is. When it is wider than the page, the reader can scroll it sideways. Leave the title of the first column empty when that column names the rows: a screen reader then reads the name of the row with each value. Put `:::table` around a table for more.
 
 ::::demo
 :::table[Size of a build]{sortable}
@@ -17,11 +16,22 @@ A Markdown table works as it is. When it is wider than the page, the reader can 
 :::
 ::::
 
-The text between the brackets is the caption. A click on a column title sorts up, then down, then back to your order.
+A plain Markdown table works without anything around it. Put `:::table` around it for more. The text between the brackets is the caption, and a click on a column title sorts up, then down, then back to your order.
 
-## Compare
+## When to use one
 
-With `compare`, the words `yes`, `no` and `partly` become marks, and the first column names the rows and stays in view.
+A table is for values that readers look up or compare. Put what they look for in the first column.
+
+| Your case | Use |
+|---|---|
+| Every row needs a sentence or more | [Fields](./fields.md), or headings |
+| The size of the differences matters | [Chart](./chart.md) |
+| Readers want to know which row is theirs | [Decision table](./decide.md) |
+| The rows come from a file | [A component of your own](../guide/reuse.md#data) that writes the table |
+
+## Compare plans or tools
+
+With `compare`, the words `yes`, `no` and `partly` become marks. The first column names the rows and stays in view:
 
 ::::demo
 :::table{compare}
@@ -42,3 +52,11 @@ With `compare`, the words `yes`, `no` and `partly` become marks, and the first c
 | `compare` | Marks for yes, no and partly |
 | `sticky` | The header stays in view while a long table scrolls in its own box |
 | `height=300` | The same, with a height you choose |
+
+## On a phone, and read aloud
+
+A table that is wider than the screen scrolls sideways in its own box. Leave the title of the first column empty when that column names the rows. A screen reader then reads the name of the row with each value.
+
+## Change its looks
+
+The looks are in `Table.css`. `npx pancakemd eject Table` starts a stylesheet of your own.

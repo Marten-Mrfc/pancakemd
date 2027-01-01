@@ -144,6 +144,15 @@ export const SKETCHES: Record<string, () => Child> = {
 		code(34, 52, [8, "special"], [18, "strong"], [22]),
 		code(34, 62, [8, "special"], [30, "strong"]),
 	],
+	"tested-code": () => [
+		box(24, 14, 112, 36),
+		code(34, 24, [16, "accent"], [30, "strong"], [14]),
+		code(34, 34, [10, "special"], [26, "strong"], [22, "success"]),
+		box(24, 56, 112, 20, "sunk"),
+		text(34, 64, 46, "strong"),
+		dot(122, 66, 6, "success"),
+		tick(122, 66),
+	],
 	playground: () => [
 		box(24, 12, 112, 66),
 		code(33, 21, [16, "special"], [26, "strong"], [14, "success"]),

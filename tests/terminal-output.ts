@@ -6,6 +6,7 @@
 import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { helpText } from "./support/help-text";
 
 const ROOT = join(import.meta.dir, "..");
 const PACKAGE = join(ROOT, "packages/pancakemd");
@@ -19,6 +20,23 @@ const LANTERN = {
 	"content/guide/install.md": "# Install\n\n:::tpi\nOne command is enough.\n:::\n\nRead [what it needs](./schedules.md#requirements) first.\n",
 	"content/guide/schedules.md": "# Schedules\n\n#### At sunset\n\nLamps go on when it gets dark.\n",
 };
+
+/** A page whose code gives something else since somebody changed it. */
+const COUNTING = `# Count your lamps
+
+\`\`\`js run
+const lamps = ["porch", "garden", "attic"];
+console.log(\`\${lamps.length} lamps\`);
+\`\`\`
+
+:::output
+\`\`\`text
+2 lamps
+\`\`\`
+:::
+`;
+/** The commands whose options the reference shows as it prints them. */
+const COMMANDS = ["dev", "build", "preview", "check", "test", "upgrade", "eject", "indexnow", "move"];
 
 const work = mkdtempSync(join(tmpdir(), "terminal-"));
 const lantern = join(work, "lantern");
@@ -70,6 +88,14 @@ mkdirSync(OUT, { recursive: true });
 run("check", lantern, "check");
 run("fix", lantern, "check", "--fix");
 run("build", library, "build");
+const counting = join(work, "counting");
+mkdirSync(join(counting, "content"), { recursive: true });
+writeFileSync(join(counting, "package.json"), '{ "name": "lantern" }\n');
+writeFileSync(join(counting, "content/count.md"), COUNTING);
+run("test", counting, "test");
 run("sizes", library, "build", "--sizes");
 await runDev(library);
+for (const command of COMMANDS) {
+	writeFileSync(join(OUT, `help-${command}.txt`), helpText(command));
+}
 rmSync(work, { recursive: true, force: true });

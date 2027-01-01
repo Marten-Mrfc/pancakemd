@@ -1,0 +1,11 @@
+Usage  pancakemd indexnow [folder] [options]
+
+Examples:
+  pancakemd indexnow        Send the pages that changed this week
+  pancakemd indexnow --all  Send every page, for a new site
+
+Options:
+      --days <n>     Send pages that changed in this many days (default: 7)
+      --all          Send every page in the sitemap
+      --site <url>   Public address, when the build got one too
+      --base <path>  Folder the site is served from, when the build got one too

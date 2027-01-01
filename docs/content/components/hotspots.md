@@ -3,6 +3,7 @@ title: Hotspots
 description: Numbered pins on a screenshot, with a short text for each.
 seoTitle: "Annotated screenshots in Markdown | PancakeMD"
 seoDescription: "Put numbered pins on a screenshot, with a short text for each, written as a Markdown list."
+keywords: [screenshot, annotate, pins, markers, callouts, image map]
 ---
 
 ::::demo
@@ -15,8 +16,31 @@ seoDescription: "Put numbered pins on a screenshot, with a short text for each, 
 :::
 ::::
 
-The two numbers are the distance from the left and from the top of the image. To find them, hold Alt in `pancakemd dev` and click the image: the position is copied.
+The two numbers are the distance from the left and from the top of the picture. You don't have to measure them: hold :kbd[Alt] in `pancakemd dev` and click the picture, and the position is copied.
 
-A screenshot with a `dark` version works too: `![The control panel](./panel.png){dark=./panel-dark.png}`. The pins stay on the same places.
+## When to use it
 
-On a phone the texts stand in a list below the image, and a tap on a pin marks its line. `legend=visible` shows that list on every screen. `numbers=false` draws dots instead of numbers.
+Use pins when a reader has to find several things on one screen. Three to six pins stay readable.
+
+| Your case | Use |
+|---|---|
+| One thing to point at | Crop the [screenshot](../guide/images.md) to that part |
+| Things to do in an order | [Steps](./steps.md), with a picture in the step |
+| What is inside a program or a system | [Diagram](./diagrams.md) |
+
+## Options
+
+| Option | What it does |
+|---|---|
+| `legend=visible` | Shows the texts as a list below the picture on every screen, and not only on a phone |
+| `numbers=false` | Draws dots instead of numbers |
+| A `dark` version | Write it at the picture: `![The control panel](./panel.png){dark=./panel-dark.png}`. The pins stay on the same places |
+
+## For every reader
+
+On a phone the texts stand in a list below the picture, and a tap on a pin marks its line. The pins are buttons, so :kbd[Tab] reaches them. The Markdown copy has the list.
+
+
+## Change its looks
+
+The looks are in `Hotspots.css`. `npx pancakemd eject Hotspots` starts a stylesheet of your own.

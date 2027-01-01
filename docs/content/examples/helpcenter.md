@@ -17,12 +17,12 @@ Chairside is a made-up booking program for salons. Its readers are not developer
 | On the site | Made with |
 |---|---|
 | [A front page that starts with the search field](https://pancakemd.com/demo/helpcenter/) | [Search field](../components/quotes-and-buttons.md#search-field) |
-| [The same page in Dutch, in a site that is only partly translated](https://pancakemd.com/demo/helpcenter/nl/) | [Languages](../guide/13-languages.md) |
+| [The same page in Dutch, in a site that is only partly translated](https://pancakemd.com/demo/helpcenter/nl/) | [Languages](../guide/languages.md) |
 | [A screenshot with numbered pins, also in the dark theme](https://pancakemd.com/demo/helpcenter/bookings/calendar/) | [Hotspots](../components/hotspots.md) |
 | [Steps for a computer or for a phone](https://pancakemd.com/demo/helpcenter/bookings/move/) | [Text for some readers](../components/audience.md) |
 | [A question that leads to the right answer](https://pancakemd.com/demo/helpcenter/bookings/no-shows/) | [Wizard](../components/wizard.md) |
 | [Which plan to take, and what is in each](https://pancakemd.com/demo/helpcenter/account/plans/) | [Decide](../components/decide.md), [tables](../components/tables.md) |
-| ["Was this page helpful?"](https://pancakemd.com/demo/helpcenter/start/) | [Feedback](../guide/20-print-offline.md#reader-feedback) |
+| ["Was this page helpful?"](https://pancakemd.com/demo/helpcenter/start/) | [Feedback](../guide/feedback.md) |
 
 ## Start from it
 

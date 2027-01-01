@@ -1,12 +1,31 @@
 ---
 title: Components
-description: The blocks you can use in a page besides plain Markdown.
+description: The blocks you can use in a page besides plain Markdown, with an example of each to copy.
 seoTitle: "Markdown components for documentation | PancakeMD"
 seoDescription: "Ready-made blocks for Markdown pages: callouts, tabs, steps, cards, charts, diagrams, quizzes, code tours and more. Each one with an example you can copy."
 order: 2
 ---
 
-You can use all of these without an import. To change how one looks or works, see [changing components](../guide/06-components.md).
+Every block here works in any page, without an import. Each example shows its own source: copy that, and change the words.
+
+## Which one do I need?
+
+| You want to | Use |
+|---|---|
+| Warn readers before they make a mistake | [Asides](./asides.md) |
+| Explain a procedure | [Steps](./steps.md), with [fill-in values](./try.md) for commands |
+| Show the same thing for Windows, macOS and Linux | [Tabs](./tabs.md), or [text for some readers](./audience.md) for a whole page |
+| Keep code and its output right | [Code that stays right](./tested-code.md) |
+| Explain code | [Notes](./code-blocks.md#notes) for a few lines, a [tour](./tour.md) for a long block |
+| Help somebody choose | A [decision table](./decide.md) or a [wizard](./wizard.md) |
+| Let readers try out code for the web | [Playground](./playground.md) |
+| Explain a screen | [Hotspots](./hotspots.md) |
+| Show how parts work together | [Diagrams](./diagrams.md) |
+| Compare numbers | [Chart](./chart.md), or a [table](./tables.md) for exact values |
+| List options or parameters | [Fields](./fields.md), also read from your code |
+| Hide what most people skip | [Details](./details.md) |
+
+Plain text, lists and headings do most of the work on a good page. [Writing good docs](../guide/good-docs.md) says when a block helps, and when it gets in the way.
 
 ## Everyday
 
@@ -34,6 +53,7 @@ You can use all of these without an import. To change how one looks or works, se
 
 :::gallery
 - [Code groups](./code-groups.md) — Code blocks behind tabs
+- [Code that stays right](./tested-code.md) — Code from real files, examples that run, and types
 - [Playground](./playground.md) — Code that readers change, with its result
 - [Code tour](./tour.md) — A long block explained step by step
 - [Fill-in values](./try.md) — Fields that fill in the commands on a page
@@ -71,6 +91,10 @@ You can use all of these without an import. To change how one looks or works, se
 - [Demo](./demo.md) — An example with its own source below it
 - [Glossary](./glossary.md) — Definitions of your terms where they are used
 - [Changelog](./changelog.md) — Releases with dates and tags, and a filter
-- [API pages](../guide/12-api.md) — A page for every endpoint in an OpenAPI file
-- [Landing page](../guide/10-landing-page.md) — A front page with a large title, buttons and a picture
+- [API pages](../guide/api.md) — A page for every endpoint in an OpenAPI file
+- [Landing page](../guide/landing-page.md) — A front page with a large title, buttons and a picture
 :::
+
+## Change one, or make your own
+
+`npx pancakemd eject Aside` puts a stylesheet for the component in your project, and [your own components](../guide/components.md) work in the same way as these. Every page here names the files of its component.

@@ -1,0 +1,7 @@
+  [31m✗[39m [2mcontent/[22mcount.md:3  [2mjs[22m
+    the output is not what the page shows
+    [31m- 2 lamps[39m
+    [32m+ 3 lamps[39m
+
+  [31m✗[39m Ran 1 code block on 1 page in 24 ms: [1m1 went wrong[22m
+    Is the new output right? [94mpancakemd test --update[39m writes it in your pages

@@ -1,8 +1,9 @@
 ---
 title: Fill-in values
-description: Fields for a host name or a path, which then appear in every command on the page.
+description: Fields for a name or an address, which then appear in every command on the page.
 seoTitle: "Commands with fill-in values | PancakeMD"
 seoDescription: "Let readers type their host name or path once, and see it in every command on the page. The values stay in their browser."
+keywords: [placeholder, variables, personalise, template, input, copy paste]
 ---
 
 ::::demo
@@ -17,12 +18,26 @@ ssh YOUR_USER@YOUR_DOMAIN systemctl reload nginx
 ```
 ::::
 
-Each item starts with the text to replace, exactly as it stands in the code. The rest is the label. When it holds more code, the last piece is the example in the empty field.
+A reader fills in two words, and can then copy every command on the page as it is. Nobody forgets to replace a name.
 
-The values also appear in `inline code`, and the copy buttons copy the filled-in text. A click on a marked name goes to its field. A name that no code on the page uses is reported during the build.
+## When to use it
 
-Values stay in the reader's browser, for every page of the site that asks for the same name, and are never sent. Without JavaScript the page still says what to replace.
+Use it when the same value stands in more than one command, or inside a long one. For a value that is the same for everybody, such as the newest version, use a [value from your files](../guide/reuse.md#values).
 
-:::warning
-Don't ask for passwords or keys. The values are stored as plain text in the browser.
+## How to write it
+
+- Each item starts with the text to replace, exactly as it stands in the code. Capitals make it stand out for readers without scripts.
+- The rest of the item is the label of the field.
+- When the label holds code too, the last piece is the example in the empty field.
+
+A name that no code on the page uses gives a warning.
+
+The values also appear in `inline code`, and the copy buttons copy the filled-in text. A click on a marked name goes to its field. Every page of the site that asks for the same name gets the same value.
+
+:::warning[Do not ask for passwords or keys]
+The values stay in the reader's browser and are never sent. But they are stored there as plain text.
 :::
+
+## Change its looks
+
+The looks are in `Try.css`. `npx pancakemd eject Try` starts a stylesheet of your own.

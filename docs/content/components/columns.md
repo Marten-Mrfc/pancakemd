@@ -1,8 +1,9 @@
 ---
 title: Columns
-description: Puts short texts side by side, and below each other on a phone.
+description: Short texts side by side, and below each other on a phone.
 seoTitle: "Columns in Markdown | PancakeMD"
 seoDescription: "Put two or more pieces of Markdown side by side, and below each other on a phone."
+keywords: [columns, grid, side by side, layout]
 ---
 
 ::::demo
@@ -17,9 +18,20 @@ seoDescription: "Put two or more pieces of Markdown side by side, and below each
 
 A line with `---` starts the next column. Two to four columns fit.
 
-## Written out
+## When to use them
 
-When a column holds other blocks, write each one out. Every level around a block has one colon more.
+Columns suit two or three short texts of about the same length, which readers want to see at the same time.
+
+| Your case | Use |
+|---|---|
+| Links to other pages | [Cards](./cards.md) |
+| Alternatives of which a reader needs one | [Tabs](./tabs.md) |
+| The same facts about several things | A [table](./tables.md) |
+| Two versions of a picture | [Compare](./compare.md) |
+
+## With other blocks inside
+
+When a column holds blocks of its own, write each column out. Every level around a block has one colon more:
 
 ::::::demo
 :::::columns
@@ -36,4 +48,8 @@ Any free port works.
 :::::
 ::::::
 
-Columns suit short texts of about the same length. For links, use [cards](./cards.md). For alternatives of which a reader needs one, use [tabs](./tabs.md).
+`<Columns>` and `<Column>` do the same as tags.
+
+## Change its looks
+
+The looks are in `Columns.css`. `npx pancakemd eject Columns` starts a stylesheet of your own.

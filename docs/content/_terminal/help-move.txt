@@ -1,0 +1,9 @@
+Usage  pancakemd move <from> <to> [options]
+
+Examples:
+  pancakemd move guide/setup.md guide/install.md  Another name
+  pancakemd move guide/faq.md help/               To another folder
+  pancakemd move guide handbook                   A whole folder
+
+Options:
+      --no-redirect  Do not lead the old address to the new one, for a page that nobody has seen yet

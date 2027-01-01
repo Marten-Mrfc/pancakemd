@@ -1,0 +1,12 @@
+Usage  pancakemd dev [folder] [options]
+
+Examples:
+  pancakemd dev              Serve this folder
+  pancakemd dev docs --open  Serve docs, and open it in the browser
+  pancakemd dev --host       Let your phone connect too
+
+Options:
+  -p, --port <n>     Port to listen on (default: config port, 4321)
+      --host [addr]  Listen on an address other than localhost; alone, on all
+  -o, --open         Open the site in your browser
+      --poll         Look for changes every moment, for drives that do not report them
