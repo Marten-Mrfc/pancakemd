@@ -24,6 +24,10 @@ describe("finding the blocks", () => {
 		const [block] = runBlocks("1. Run\n\n   ```js run\n   a\n     b\n   ```\n\n   :::output\n   ```text\n   one\n\n   two\n   ```\n   :::\n");
 		expect(block?.code).toEqual(["a", "  b"]);
 		expect(block?.output).toMatchObject({ lines: ["one", "", "two"], line: 10, indent: "   " });
+		const [plain] = runBlocks(`${fence("js run", "1")}\n:::output\n2\n:::\n`);
+		expect(plain?.output).toMatchObject({ lines: ["2"], line: 6, indent: "" });
+		const [picture] = runBlocks(`${fence("js run", "1")}\n:::output\n![Two](two.png)\n:::\n`);
+		expect(picture?.output).toBeUndefined();
 		const [far] = runBlocks(`${fence("js run", "1")}\nText\n${output("2")}`);
 		expect(far?.output).toBeUndefined();
 	});
