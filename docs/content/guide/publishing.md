@@ -69,10 +69,10 @@ Fill this in, and the files below are right for your repository:
              fetch-depth: 0 # (1)
          - run: npm install
          - run: npx pancakemd build --strict # (2)
-         - uses: actions/upload-pages-artifact@v4
+         - uses: actions/upload-pages-artifact@v5
            with:
              path: dist
-         - uses: actions/deploy-pages@v4
+         - uses: actions/deploy-pages@v5
    ```
 
    1. Fetches the whole history. The "last updated" dates and older [versions](./versions.md) come from it.

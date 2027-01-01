@@ -161,6 +161,16 @@ export default function SidebarEdge() {
 ```
 :::
 
+## Readers who come back
+
+Somebody read your page last month, and you changed two paragraphs. They get a small message with the number of parts that changed since their visit, and a button that leads from one to the next. The parts have a mark beside them.
+
+This needs the "last updated" date, which comes from git. Their own browser remembers what they read, for the last 100 pages, and nothing is sent. To leave it out:
+
+```ts title="components/PageMeta.client.ts"
+export default null;
+```
+
 ## The page for a wrong address
 
 It is there already, with a search field and the pages whose address is closest. To write your own, add `content/404.md`.

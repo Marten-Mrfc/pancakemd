@@ -21,7 +21,7 @@ npx pancakemd <command> [folder]
 | [`move`](#move) | Gives a page or folder another place, and repairs every link to it |
 | **Start and update** | |
 | [`new`](#new) | Starts a site |
-| [`migrate`](#migrate) | Makes a site from Docusaurus, VitePress, Starlight or MkDocs |
+| [`migrate`](#migrate) | Makes a site from Docusaurus, MkDocs, Mintlify, GitBook and 13 other tools |
 | [`upgrade`](#upgrade) | Updates PancakeMD and your files |
 | **Go further** | |
 | [`eject`](#eject) | Starts a change to a default component |
@@ -137,11 +137,15 @@ The dates need the whole history, so use `fetch-depth: 0` in GitHub Actions. Cha
 
 ### Words and sentences
 
-`--writing` also reports the words that [`writing`](./01-config.md#writing) in the config avoids, words that stand there twice, and long sentences. With `--fix` it replaces the words. [One tone in all pages](../guide/checking.md#one-tone-in-all-pages) has an example.
+`--writing` also reports the words that [`writing`](./01-config.md#checks-of-your-texts-writing) in the config avoids, words that stand there twice, and long sentences. With `--fix` it replaces the words. [One tone in all pages](../guide/checking.md#one-tone-in-all-pages) has an example.
 
 ### Names without a page
 
-`--coverage` compares the files in [`covers`](./01-config.md#covers) with your pages, and reports each name that no page mentions. [What no page explains yet](../guide/checking.md#what-no-page-explains-yet) has an example.
+`--coverage` compares the files in [`covers`](./01-config.md#checks-of-your-texts-covers) with your pages, and reports each name that no page mentions. [What no page explains yet](../guide/checking.md#what-no-page-explains-yet) has an example.
+
+### Lost addresses
+
+`--old-site` takes the address of your site as it is online now, or a file with its sitemap or one address on each line. It reports each address that would lead nowhere after you publish. Redirects in the config, in pages and in `public/_redirects` count, and addresses of old versions are left out. [Find addresses that would break](../guide/moving.md#find-addresses-that-would-break) has an example.
 
 ## Move
 

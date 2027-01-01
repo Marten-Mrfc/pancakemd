@@ -45,7 +45,6 @@ An answer that would leave no row is crossed out, so nobody ends without advice.
 
 Without scripts, on paper and in the Markdown copy of the page it is a normal table.
 
-
 ## Change its looks
 
 The looks are in `Decide.css`. `npx pancakemd eject Decide` starts a stylesheet of your own.

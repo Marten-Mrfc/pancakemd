@@ -170,12 +170,13 @@ export function chosen(only: string[] | undefined, { content }: ResolvedConfig):
 	if (!only) {
 		return () => true;
 	}
-	const places = only.map((path) => {
-		const place = [resolve(path), resolve(content, path)].find((candidate) => existsSync(candidate));
-		if (!place) {
+	// Both, because "components" can be the folder with your own components and a folder with pages.
+	const places = only.flatMap((path) => {
+		const found = [resolve(path), resolve(content, path)].filter((candidate) => existsSync(candidate));
+		if (found.length === 0) {
 			throw new Error(`There is no file or folder ${path}, here or in the content folder`);
 		}
-		return place;
+		return found;
 	});
 	return (file) => {
 		const path = diagnosticPath(file, content);

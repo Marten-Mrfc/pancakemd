@@ -12,7 +12,7 @@ keywords: [question, test, exam, multiple choice, course, learning]
   - That is what 404 says.
 - [x] Try again later
   - The server is too busy or being repaired. A `Retry-After` header may say how long to wait.
-- [ ] Log in and send the request again
+- [ ] Sign in and send the request again
   - That is what 401 asks for.
 :::
 ::::
@@ -39,7 +39,6 @@ A quiz without a right answer gives a warning.
 ## For every reader
 
 "Show the answer" is there for readers who do not want to guess, and for those without scripts. Nothing is stored or sent. In the Markdown copy, a line says that the ticked answers are the right ones.
-
 
 ## Change its looks
 

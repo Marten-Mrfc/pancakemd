@@ -67,7 +67,6 @@ Without a title, write `accTitle: From pull request to staging` in the diagram t
 
 Colours that you set in the diagram, such as `classDef dark fill:#223344`, stay as they are in both light and dark mode.
 
-
 ## For every reader
 
 - The drawing is part of the page, without a script. It follows dark mode, and readers can enlarge it.

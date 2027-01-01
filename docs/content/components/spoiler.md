@@ -39,7 +39,6 @@ Use it to make a reader stop and think: before a step that most people should no
 
 A link to a heading inside opens the section, and so does the search of the browser.
 
-
 ## Change its looks
 
 The looks are in `Spoiler.css`. `npx pancakemd eject Spoiler` starts a stylesheet of your own.

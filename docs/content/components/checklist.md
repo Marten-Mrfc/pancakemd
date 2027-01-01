@@ -36,7 +36,6 @@ Use it for things that somebody checks in any order, such as before a release. I
 
 When you add or remove a task, the ticks are cleared, because they would point to other tasks.
 
-
 ## Change its looks
 
 The looks are in `Checklist.css`. `npx pancakemd eject Checklist` starts a stylesheet of your own.

@@ -83,7 +83,6 @@ Turn it off for one page with `autoTerms: false` in its frontmatter, or for the 
 export default { autoTerms: false };
 ```
 
-
 ## Change its looks
 
 The looks are in `Term.css` for the marked words, and `Glossary.css` for the list. `npx pancakemd eject Term` starts a stylesheet of your own.

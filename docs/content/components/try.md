@@ -8,7 +8,7 @@ keywords: [placeholder, variables, personalise, template, input, copy paste]
 
 ::::demo
 :::try[Your server]
-- `YOUR_USER`: Name you log in with, such as `deploy`
+- `YOUR_USER`: Name you sign in with, such as `deploy`
 - `YOUR_DOMAIN`: Address of the server, such as `example.com`
 :::
 

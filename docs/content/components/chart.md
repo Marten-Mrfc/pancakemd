@@ -61,7 +61,6 @@ The eight colours were chosen so that neighbours can be told apart with every ki
 
 The chart is drawn during the build, so it also shows without scripts and on paper. The table stays below it for readers who want the numbers, and the Markdown copy has the table. With lines, the arrow keys go from moment to moment.
 
-
 ## Change its looks
 
 The looks are in `Chart.css`. `npx pancakemd eject Chart` starts a stylesheet of your own.

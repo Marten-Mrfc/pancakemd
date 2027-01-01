@@ -248,7 +248,7 @@ A repository, a wiki or an Obsidian vault works as it is. Your folder stays as i
 npx pancakemd migrate ./old ./new
 ```
 
-For Docusaurus, VitePress, Starlight and MkDocs. Your sidebar and addresses come along. We tried it on the docs of four real projects, together 722 pages. [How to move](./guide/moving.md)
+For Docusaurus, VitePress, Starlight, MkDocs and 13 others. Your sidebar and addresses come along. We tried it on the docs of four real projects, together 722 pages. [How to move](./guide/moving.md)
 :::::
 
 ## Good to know

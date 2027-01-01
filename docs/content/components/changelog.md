@@ -77,7 +77,6 @@ A folder gets one too when its pages have a `date` in their frontmatter and it h
 
 `:since[2.4]` says from which version something exists: :since[2.4]
 
-
 ## Change its looks
 
 The looks are in `Update.css`. `npx pancakemd eject Update` starts a stylesheet of your own.

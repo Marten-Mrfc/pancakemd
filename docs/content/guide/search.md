@@ -97,6 +97,16 @@ A result can also have a `trail`, such as `["Guide", "Setup"]`, and `sections` w
 Readers who speak to their computer can set off :kbd[/] by accident. They turn it off themselves: type `>` and choose "Turn off the / shortcut".
 :::
 
+## Link to a search
+
+An address with `?search=` opens the search box with that word, for a link in an error message, a mail or an app:
+
+```text
+https://docs.example.com/?search=install
+```
+
+The same works from the address bar. Chrome adds a site that somebody has visited to its [site searches](https://support.google.com/chrome/answer/95426), and they can turn it on there. Your site needs its address in `site` in the config for that.
+
 ## Search for other programs
 
 AI agents have their own ways in: an [MCP server](./ai.md#let-an-assistant-search-your-docs), and at Cloudflare [a search that answers in Markdown](./cloudflare.md#search-for-agents).

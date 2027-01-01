@@ -123,7 +123,6 @@ You get the usage, the commands and the options, with their values, defaults and
 
 For a whole API, [use its OpenAPI file](../guide/api.md).
 
-
 ## Change its looks
 
 The looks are in `Field.css`. `npx pancakemd eject Field` starts a stylesheet of your own.

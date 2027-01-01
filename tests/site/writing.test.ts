@@ -18,7 +18,7 @@ test("words to avoid are found in text, and not in code, links or names of compo
 			[
 				"Utilize the lamp on github. It simply works.",
 				"",
-				"`utilize` [GitHub](https://github.com/utilize) <span title=\"utilize\">fine</span> github.com reutilize",
+				"`utilize` [GitHub](https://github.com/utilize) <span title=\"utilize\">fine</span> github.com reutilize :icon[github] :cmd[utilize]",
 				"",
 				"```sh",
 				"utilize",
