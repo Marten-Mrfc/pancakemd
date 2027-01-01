@@ -788,7 +788,7 @@
 				"object",
 				"array"
 			],
-			"description": "Order, groups and extra links in the sidebar of a section: { \"guide\": [\"install\", { \"label\": \"Help\", \"items\": [\"faq\"] }, \"...\"] }. A site with pages directly in the content folder has one sidebar, so there it can be one list.",
+			"description": "Order, groups and extra links in the sidebar of a section: { \"guide\": [\"install\", { \"label\": \"Help\", \"items\": [\"faq\"] }, \"...\"] }. One list makes one sidebar for the whole site.",
 			"additionalProperties": {
 				"type": "array"
 			}

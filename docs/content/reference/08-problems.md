@@ -296,8 +296,6 @@ Only with [`check --outdated`](./03-commands.md#what-fell-behind).
   → Correct the name.
 - `nav/twice`: `nav` names a page twice.\
   → Remove one of them.
-- `nav/sections`: `nav` is one list, but each folder of this site has its own sidebar.\
-  → Write a list for each folder.
 - `nav/unknown-section`: `nav` names a folder that does not exist.\
   → Correct the name.
 :::

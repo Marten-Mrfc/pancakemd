@@ -187,13 +187,32 @@ impl Writer<'_> {
                 fenced("steps", &inner, space, out);
                 Some(taken)
             }
+            "columns" => {
+                let (body, taken) = until(rest, |line| line.starts_with("{% endcolumns"))?;
+                let mut columns = String::new();
+                let mut left = body;
+                while !left.is_empty() {
+                    let (first, after) = split_line(left);
+                    left = after;
+                    if !first.trim().starts_with("{% column") {
+                        continue;
+                    }
+                    let (inside, used) = until(after, |line| line.starts_with("{% endcolumn"))?;
+                    left = &after[used..];
+                    let mut inner = String::new();
+                    self.blocks(inside, &mut inner);
+                    fenced("column", &inner, "", &mut columns);
+                }
+                fenced("columns", &columns, space, out);
+                out.push('\n');
+                Some(taken)
+            }
             "code" => {
                 let (body, taken) = until(rest, |line| line.starts_with("{% endcode"))?;
                 self.blocks(&with_options(tag, body), out);
                 Some(taken)
             }
-            "endcode" | "content-ref" | "endcontent-ref" | "endembed" | "endstepper" | "step" | "endstep"
-            | "columns" | "endcolumns" | "column" | "endcolumn" => {
+            "endcode" | "content-ref" | "endcontent-ref" | "endembed" | "endstepper" | "step" | "endstep" => {
                 out.push('\n');
                 Some(0)
             }

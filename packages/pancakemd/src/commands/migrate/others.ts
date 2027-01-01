@@ -31,6 +31,8 @@ interface Tool {
 const LANGUAGE_FILES = ["toml", "yaml", "yml", "json"];
 const SPHINX = ["conf.py", "docs/conf.py", "docs/source/conf.py", "doc/conf.py", "source/conf.py"];
 
+const HUGO = [...LANGUAGE_FILES.map((end) => `hugo.${end}`), "config.toml", "config/_default/hugo.toml", "config/_default/hugo.yaml", "config/_default/config.toml"];
+
 /** In the order in which they are tried. */
 const TOOLS: Tool[] = [
 	{ name: "Mintlify", files: ["docs.json", "mint.json"], holds: /"navigation"\s*:/, config: mintlify },
@@ -43,7 +45,7 @@ const TOOLS: Tool[] = [
 	{ name: "MyST", files: ["myst.yml"] },
 	{ name: "Jupyter Book", files: ["_toc.yml"], hasHtml: true },
 	{ name: "Sphinx", files: SPHINX, hasHtml: true },
-	{ name: "Hugo", files: [...LANGUAGE_FILES.map((end) => `hugo.${end}`), "config.toml", "config/_default/hugo.toml", "config/_default/hugo.yaml", "config/_default/config.toml"], statics: ["static"], config: hugo },
+	{ name: "Hugo", files: HUGO, statics: ["static"], config: hugo },
 	{ name: "Jekyll", files: ["_config.yml"], hasHtml: true, config: jekyll },
 	{ name: "docsify", files: ["index.html", "docs/index.html"], holds: /\$docsify|docsify(?:@|\.min|\/)/, config: docsify },
 ];
@@ -65,6 +67,7 @@ export async function readOther(root: string, notes: Notes): Promise<OldSite | u
 	const engine = openEngine(config, { images: false, drafts: true });
 	engine.load();
 	const found = pagesOf(engine, config, tool);
+	fill(found.pages, tool, root, notes);
 	const menus = await readMenus(config.content, notes);
 	const place = tool.place?.(root) ?? "";
 	const old = { title: config.title, description: config.description, ...tool.config?.(root, notes) };
@@ -110,6 +113,39 @@ async function open(root: string, tool: Tool): Promise<ResolvedConfig> {
 	return isPart ? { ...quiet, content: root, contentIsProject: true, contentIgnore: ["_site", "vendor", "node_modules", "README.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "CHANGELOG.md", "LICENSE.md"], outline: undefined } : quiet;
 }
 
+/** Puts the values of the settings where a page asks for them. */
+function fill(pages: Page[], { name }: Tool, root: string, notes: Notes): void {
+	if (name === "Hugo") {
+		const site = record(first(root, HUGO).params);
+		for (const page of pages) {
+			const own = { ...site, ...page.fields, ...record(page.fields.params) };
+			page.body = page.body.replace(/\{\{([<%])\s*param\s+"?([\w.-]+)"?\s*[%>]\}\}/g, (all, _mark, path: string) => {
+				const value = path.split(".").reduce<unknown>((part, key) => record(part)[key], own);
+				return typeof value === "string" || typeof value === "number" ? String(value) : all;
+			});
+			// Hugo takes attributes from the line below. Only the width of a picture means something here.
+			page.body = page.body.split(CODE).map((part, i) => (i % 2 === 1 ? part : part.replace(/^(!\[.*\)|[^\n]+)\n\{((?:\s*(?:[.#][\w-]+|[\w-]+=(?:"[^"\n]*"|[^\s"}]+)))+)\s*\}[ \t]*$/gm, (_, line: string, given: string) => {
+				const width = line.startsWith("![") ? /\bwidth="?(\d+)/.exec(given)?.[1] : undefined;
+				return width ? `${line}{width=${width}}` : line;
+			}))).join("");
+		}
+	}
+	if (name === "Mintlify") {
+		const values = record(first(root, ["docs.json"]).variables);
+		for (const page of pages) {
+			// A value in the text stays one, and code gets what it is now.
+			page.body = page.body.split(CODE).map((part, i) => part?.replace(/\{\{\s*([\w.-]+)\s*\}\}/g, (all, key: string) => (!(key in values) ? all : i % 2 === 1 ? String(values[key]) : `:var[${key}]`)) ?? "").join("");
+			const [, prop] = /^_|\/_|^snippets\//.test(page.file) ? (/\{(\w+)\}/.exec(page.body.split(CODE).filter((_, i) => i % 2 === 0).join("")) ?? []) : [];
+			if (prop) {
+				notes.add(`This text got {${prop}} from each page that shows it, which PancakeMD cannot do. Write the word itself, or make a component`, page.file);
+			}
+		}
+	}
+}
+
+/** Code in a page, as a whole match between the other parts. */
+const CODE = /(^[ \t]*```[\s\S]*?^[ \t]*```[ \t]*$|`[^`\n]+`)/m;
+
 interface Found {
 	pages: Page[];
 	/** New paths of pages and files that need another one. */
@@ -134,7 +170,7 @@ function pagesOf(engine: NativeEngine, config: ResolvedConfig, { name }: Tool): 
 			return;
 		}
 		found.pages.push(page);
-		const next = route ? nameFor(file, route) : file.replace(/^(?!_)/, "_").replace(/\.(?!mdx?$)\w+$/, ".md");
+		const next = route ? nameFor(file, route) : file.replace(/^\.gitbook\//, "").replace(/^(?!_)/, "_").replace(/\.(?!mdx?$)\w+$/, ".md");
 		const free = taken.has(next) ? file : next;
 		taken.add(free);
 		if (free !== file) {
@@ -183,10 +219,15 @@ function yamlHead(source: string): string {
 		return source;
 	}
 	try {
-		return `---\n${Bun.YAML.stringify(Bun.TOML.parse(head), null, 2).trimEnd()}\n---\n${source.slice(whole.length)}`;
+		return `---\n${Bun.YAML.stringify(plainDates(Bun.TOML.parse(head)), null, 2).trimEnd()}\n---\n${source.slice(whole.length)}`;
 	} catch {
 		return source;
 	}
+}
+
+/** Dates of TOML are objects, which YAML cannot write. */
+function plainDates(value: unknown): unknown {
+	return JSON.parse(JSON.stringify(value));
 }
 
 function oldAddress({ file, fields }: Page, tool: string): string {
@@ -302,6 +343,7 @@ function mintlify(root: string, notes: Notes): Record<string, unknown> {
 		links: [...links.flatMap(({ label, name, type, href, url }) => link(label ?? name ?? type, href ?? url)), ...socials.flatMap(([name, href]) => link(name, href))],
 		redirects: redirects(list(docs.redirects).map(record).map(({ source, destination }) => [source, destination]), notes),
 		files: new Map([
+			...(Object.keys(record(docs.variables)).length > 0 ? [["variables.yml", `${Bun.YAML.stringify(docs.variables, null, 2).trimEnd()}\n`] as [string, string]] : []),
 			...(text(accent) ? [["components/brand.css", `:root {\n\t--pc-accent: ${text(light) ? `light-dark(${accent}, ${light})` : accent};\n}\n`] as [string, string]] : []),
 			...(isDrawn ? [[`content/icon${extname(icon)}`, readFileSync(join(root, icon), "utf8")] as [string, string]] : []),
 		]),
@@ -342,7 +384,8 @@ function mdbook(root: string, notes: Notes): Record<string, unknown> {
 }
 
 function gitbook(root: string, notes: Notes): Record<string, unknown> {
-	return { title: titleOfReadme(root), redirects: redirects(Object.entries(record(first(root, [".gitbook.yaml"]).redirects)), notes) };
+	const { root: folder, redirects: old } = first(root, [".gitbook.yaml"]);
+	return { title: titleOfReadme(join(root, text(folder) ?? "")), redirects: redirects(Object.entries(record(old)), notes) };
 }
 
 function titleOfReadme(root: string): string | undefined {
@@ -362,7 +405,7 @@ function docfx(root: string): Record<string, unknown> {
 }
 
 function hugo(root: string): Record<string, unknown> {
-	const settings = first(root, TOOLS.find(({ name }) => name === "Hugo")?.files ?? []);
+	const settings = first(root, HUGO);
 	const params = record(settings.params);
 	return { ...address(settings.baseURL ?? settings.baseurl), title: text(settings.title), description: text(params.description), links: link("GitHub", params.github_repo ?? params.githubRepo) };
 }

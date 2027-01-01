@@ -40,6 +40,7 @@ A fast docs framework. A Rust engine parses Markdown, directives and component t
 - `PANCAKEMD_COMPILED=1 bun run test:browser`: the browser tests on the bytecode; `PANCAKEMD_COMPILED=machine-code` on the machine code, and `PANCAKEMD_COMPILED=program` on the program, as in the published package
 - `bun run test:engines [name]`: what a reader operates, in Firefox and WebKit
 - `bun run shots [name]`: screenshots in `tests/.shots`
+- `bun tests/upgrade-rehearsal.ts`: the whole way from 0.1.1 on npm to this code, with changed components, and on to a next version. Needs npm and internet. `platforms.yml` runs it on Windows and macOS
 - `bun x tsc --noEmit -p packages/pancakemd && bun x tsc --noEmit -p tests`: type-check
 - `bun bench/run.ts 1000`: benchmark on copies of the kitchen sink pages
 - `bun bench/run.ts 1000 --compare main`: the same on this version and `main` by turns, with the difference and the budgets

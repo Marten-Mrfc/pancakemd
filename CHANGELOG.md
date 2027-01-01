@@ -30,12 +30,13 @@ All notable changes to PancakeMD are written here. The format is [Keep a Changel
 - `pancakemd migrate` also takes sites of Mintlify, GitBook, Nextra, Fumadocs, mdBook, docsify, Hugo, Jekyll, Quarto, MyST, Jupyter Book, Sphinx and DocFX. Components, snippets, sidebar, redirects, logo and colours come along, and old addresses keep working
 - `pancakemd check --old-site https://docs.example.com` reads the sitemap of your site as it was, and finds the addresses that would lead nowhere on the new one
 - `redirectHtml: true` leads `/guide/install.html` to `/guide/install/` on every page, for a site that had such addresses before
-- Pages of GitBook show their steppers, the titles of code blocks and videos, also without `migrate`
+- Pages of GitBook show their steppers, cards, columns, buttons, files, shared texts, the titles of code blocks and videos, also without `migrate`
 - The icons `github`, `gitlab`, `slack` and `youtube`, for links in the header and the footer
 - `:color[--pc-accent]` shows the colour of a token, in the theme that the reader has on
 
 ### Changed
 
+- `nav` as one list works on every site, and makes one sidebar for all pages. On a site with only folders it used to have no effect
 - `pancakemd check --outdated` looks at the part of a file that a page shows, such as `types.ts#Lamp`. A change elsewhere in that file is no reason to read the page again
 - The code of a problem in the terminal opens what to do about that one problem, and not the list of its kind
 - The documentation is written new. Each component says when to use it and what to use instead, and there are pages about writing good docs, updating, private sites and code that is tested
@@ -49,6 +50,7 @@ All notable changes to PancakeMD are written here. The format is [Keep a Changel
 - The example in the documentation for a link to GitHub used an icon that did not exist
 - A redirect from an address that ends in `.html` works on every host, also when the page has the same name
 - `pancakemd migrate` closes code blocks that were indented inside a component
+- Attributes of a directive, such as `{href=…}`, stay in a folder of another tool that also has tags like `{{< note >}}`
 - `pancakemd migrate` keeps a component in a table or a heading on its line, takes over the type of a `<Note>`, and turns `<Snippet text="…">` into a command
 
 ## [0.2.0] - 2026-12-31

@@ -124,6 +124,9 @@ pub(super) fn inline_at(text: &str) -> Option<(String, usize)> {
             _ => None,
         };
     }
+    if let Some(comment) = text.strip_prefix("{{/*") {
+        return comment.find("*/}}").map(|end| (String::new(), end + 8));
+    }
     if let Some(tag) = tag(text) {
         let shown = match tag.name {
             "kbd" => return Some((format!("<kbd>{}</kbd>", tag.word(0)?), tag.len)),
@@ -212,7 +215,10 @@ impl Writer<'_> {
                 } else {
                     format!(" \"{caption}\"")
                 };
-                out.push_str(&format!("{space}![{}](<{src}>{title})\n", balanced(alt)));
+                let width = tag.named(&["width"]).map(|width| width.trim_end_matches("px"));
+                let width = width.filter(|width| width.bytes().all(|b| b.is_ascii_digit()));
+                let width = width.map(|width| format!("{{width={width}}}")).unwrap_or_default();
+                out.push_str(&format!("{space}![{}](<{src}>{title}){width}\n", balanced(alt)));
                 return Some(before + split_line(below).0.len());
             }
             "include" if tag.word(0).is_some_and(route::is_markdown) => {
@@ -236,11 +242,19 @@ impl Writer<'_> {
                 out.push_str(&format!("{space}<VideoPlayer src=\"{address}\" alt=\"{alt}\" />\n"));
                 return Some(before + split_line(below).0.len());
             }
+            "gist" => {
+                let (user, id) = (tag.word(0)?, tag.word(1)?);
+                out.push_str(&format!("{space}<https://gist.github.com/{user}/{id}>\n"));
+                return Some(before + split_line(below).0.len());
+            }
             _ if tag.closes => return None,
             _ => {}
         }
         let (body, taken) = until_closed(below, tag.name)?;
         let used = before + taken + split_line(&below[taken..]).0.len();
+        if tag.name == "comment" {
+            return Some(used);
+        }
         let kind = if ASIDES.contains(&tag.name) {
             Some(tag.name.to_string())
         } else {
@@ -265,7 +279,14 @@ impl Writer<'_> {
         }
         let mut inner = String::new();
         if tag.name == "highlight" {
-            code(tag.word(0).unwrap_or("txt"), body.trim_start_matches('\n'), space, out);
+            let options = tag.word(1).or_else(|| tag.named(&["options"])).unwrap_or_default();
+            let lang = tag.word(0).or_else(|| tag.named(&["lang"])).unwrap_or("txt");
+            code(
+                &format!("{lang}{}", highlighted(options)),
+                body.trim_start_matches('\n'),
+                space,
+                out,
+            );
         } else if DETAILS.contains(&tag.name) {
             self.blocks(body, &mut inner);
             let title = tag.named(&["title", "summary", "label"]).or_else(|| tag.word(0));
@@ -326,6 +347,26 @@ fn capitalized_code(name: &str) -> String {
         true => capitalized(name),
         false => name.to_string(),
     }
+}
+
+/// Options of `highlight`, such as `linenos=inline, hl_Lines=1 3-4`, as PancakeMD writes them.
+fn highlighted(options: &str) -> String {
+    let options: Vec<(String, &str)> = options
+        .split(',')
+        .filter_map(|option| option.split_once('='))
+        .map(|(name, value)| (name.trim().to_ascii_lowercase(), value.trim()))
+        .collect();
+    let value = |name: &str| options.iter().find(|(known, _)| known == name).map(|(_, value)| *value);
+    let lines = value("hl_lines").map(|lines| lines.split_whitespace().collect::<Vec<_>>().join(","));
+    let numbers = value("linenos").is_some_and(|value| value != "false");
+    format!(
+        "{}{}{}",
+        lines.map(|lines| format!(" {{{lines}}}")).unwrap_or_default(),
+        if numbers { " showLineNumbers" } else { "" },
+        value("linenostart")
+            .map(|start| format!(" startLine={start}"))
+            .unwrap_or_default()
+    )
 }
 
 fn code(info: &str, text: &str, space: &str, out: &mut String) {

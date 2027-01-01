@@ -726,7 +726,7 @@ export interface UserConfig {
 	/**
 	 * Order, groups and extra links in the sidebar of a section, where the folders are not enough:
 	 * `{ guide: ["install", { label: "Help", items: ["faq"] }, "..."] }`. Pages you do not name keep their place at `"..."`.
-	 * A site with pages directly in the content folder has one sidebar, so there it can be one list.
+	 * One list makes one sidebar for the whole site.
 	 */
 	nav?: NavEntry[] | Record<string, NavEntry[]>;
 	/**

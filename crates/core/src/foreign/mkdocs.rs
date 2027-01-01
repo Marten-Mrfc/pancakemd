@@ -319,6 +319,19 @@ impl Writer<'_> {
         };
         let is_known = kind_of(kind).1 != Some("") || matches!(kind, "new" | "highlight");
         let next = split_line(rest).0.trim();
+        let width = inner.split_whitespace().find_map(|word| word.strip_prefix("width="));
+        let width = width.map(|width| width.trim_matches('"').trim_end_matches("px"));
+        if let Some(width) = width.filter(|width| width.bytes().all(|b| b.is_ascii_digit()))
+            && let Some(picture) = out.strip_suffix(")\n")
+            && picture
+                .rsplit('\n')
+                .next()
+                .is_some_and(|line| line.trim_start().starts_with("!["))
+        {
+            out.truncate(out.len() - 1);
+            out.push_str(&format!("{{width={width}}}\n"));
+            return Some(0);
+        }
         if !is_known || next.is_empty() {
             out.push('\n');
             return Some(0);

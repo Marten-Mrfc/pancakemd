@@ -28,16 +28,16 @@ const ORDERS: Record<string, (settings: unknown, folder: string) => unknown> = {
 	"_toc.yml": (settings) => [values(settings).root, ...list(values(settings).parts), ...list(values(settings).chapters), ...list(values(settings).sections), ...(Array.isArray(settings) ? settings : [])].filter(Boolean),
 	"myst.yml": (settings) => values(values(settings).project).toc,
 	"_quarto.yml": quartoOrder,
-	"docs.json": (settings) => values(settings).navigation,
-	"mint.json": (settings) => values(settings).navigation,
+	"docs.json": mintlifyOrder,
+	"mint.json": mintlifyOrder,
 	"toc.yml": (settings, folder) => (existsSync(join(folder, "docfx.json")) || existsSync(join(folder, "../docfx.json")) ? withLists(settings, folder) : undefined),
 	"conf.py": (_, folder) => toctrees(folder, "index"),
 };
 export const ORDER_FILES = Object.keys(ORDERS);
 
-const LABELS = ["name", "title", "text", "label", "caption", "group", "tab", "anchor", "dropdown", "version", "section", "part"];
+const LABELS = ["name", "title", "text", "label", "caption", "group", "tab", "anchor", "dropdown", "item", "product", "version", "section", "part"];
 const PAGES = ["file", "href", "path", "link", "url", "root", "topicHref"];
-const LISTS = ["items", "children", "chapters", "sections", "contents", "pages", "groups", "tabs", "anchors", "dropdowns", "versions", "languages"];
+const LISTS = ["items", "children", "chapters", "sections", "contents", "pages", "groups", "tabs", "anchors", "dropdowns", "products", "menu", "versions", "languages"];
 
 /** The order in such a file, or nothing when it has none. */
 export function bookOrder(file: string): Entry[] {
@@ -55,7 +55,7 @@ function entries(value: unknown): Entry[] {
 
 function entry(value: unknown): Entry[] {
 	if (typeof value === "string") {
-		return isPattern(value) ? [] : [{ text: "", href: value, line: 1, items: [] }];
+		return isPattern(value) || ENDPOINT.test(value) ? [] : [{ text: "", href: value, line: 1, items: [] }];
 	}
 	const own = values(value);
 	const first = (names: string[]) => names.map((name) => own[name]).find((found): found is string => typeof found === "string" && found !== "");
@@ -69,6 +69,15 @@ function entry(value: unknown): Entry[] {
 	const page = first(PAGES) ?? (isFile ? label : undefined);
 	const href = page && !isPattern(page) && !/toc\.(?:yml|json)$|\/$/.test(page) ? page : undefined;
 	return href || items.length > 0 ? [{ text: isFile ? "" : label, href, line: 1, items }] : [];
+}
+
+/** Mintlify lists pages of its API as "GET /users". */
+const ENDPOINT = /^(?:[\w./-]+ )?(?:GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|TRACE|WEBHOOK) /i;
+
+/** The links in `global` stand next to every list. */
+function mintlifyOrder(settings: unknown): unknown {
+	const { navigation } = values(settings);
+	return Array.isArray(navigation) ? navigation : [values(navigation), values(values(navigation).global)].flatMap((part) => LISTS.flatMap((name) => list(part[name])));
 }
 
 function isPattern(value: string): boolean {

@@ -9,6 +9,7 @@ mod code_names;
 mod colons;
 mod docc;
 mod docfx;
+mod gitbook;
 mod imports;
 mod insert;
 mod labels;
@@ -96,6 +97,9 @@ pub fn normalize(text: String, source: &str, content: &Content, role: Role) -> S
     }
     if docfx::is_used(&plain, content) {
         plain = docfx::plain(&plain, source, content).into();
+    }
+    if gitbook::is_used(&plain) {
+        plain = gitbook::plain(&plain).into();
     }
     if content.is_quarto() || quarto::is_used(source, &plain) {
         plain = quarto::plain(&plain, source, content).into();

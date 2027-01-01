@@ -733,6 +733,108 @@ describe("from tools whose pages PancakeMD can read", () => {
 		expect(JSON.parse(fumadocs.read("pancakemd.config.json")).nav.docs).toEqual(["index", { label: "Learn", items: [{ label: "User guide", items: ["guide/tune", "guide/install"] }, "zoo"] }]);
 	});
 
+	test("Mintlify: menus in tabs, global links, columns, tiles, colours and variables", async () => {
+		const site = await moved({
+			"docs.json": JSON.stringify({
+				name: "Lantern",
+				variables: { productName: "Acme" },
+				navigation: {
+					global: { anchors: [{ anchor: "Changes", href: "/changelog" }, { anchor: "Blog", href: "https://example.com/blog" }] },
+					tabs: [
+						{ tab: "Docs", anchors: [{ anchor: "Guides", pages: ["start"] }] },
+						{ tab: "Tools", menu: [{ item: "API", groups: [{ group: "Core", openapi: "/openapi.json", pages: ["api/overview", "GET /lamps"] }] }, { item: "SDKs", pages: ["sdk/fetch"] }] },
+					],
+				},
+			}),
+			"openapi.json": JSON.stringify({ openapi: "3.0.0", info: { title: "API", version: "1" }, paths: { "/lamps": { get: { summary: "List lamps", responses: { 200: { description: "ok" } } } } } }),
+			"a.svg": svg,
+			...Object.fromEntries(["changelog", "api/overview", "sdk/fetch"].map((name) => [`${name}.mdx`, page(name)])),
+			"snippets/hi.mdx": "Hi {name}.",
+			"start.mdx": [
+				'---\ntitle: Start\n---\nimport Hi from "/snippets/hi.mdx";',
+				"{{productName}} and `{{productName}}`.",
+				'<Hi name="you" />',
+				"<Columns cols={2}>\n  <Column>\n  **One**\n  </Column>\n  <Column>\n  Two\n  </Column>\n</Columns>",
+				'<Tile href="/changelog" title="News" description="What changed"><img src="/a.svg" alt="x" /></Tile>',
+				'<Color variant="compact">\n  <Color.Item name="blue" value="#3B82F6" />\n</Color>',
+				'<Prompt description="Write docs" actions={["copy"]}>\nYou write.\n</Prompt>',
+			].join("\n\n"),
+		});
+		expect(site.codes).toEqual([]);
+		const start = site.read("content/start.mdx");
+		expect(start).toContain(":var[productName] and `Acme`.");
+		expect(site.read("variables.yml")).toBe("productName: Acme\n");
+		expect(start).toContain("::::columns\n:::column\n**One**\n:::\n\n:::column\nTwo\n:::\n::::");
+		expect(start).toContain(':::card[News]{href="/changelog" image="/a.svg"}\nWhat changed\n:::');
+		expect(start).toContain("- blue :color[#3B82F6]");
+		expect(start).toContain('````text title="Write docs"\nYou write.\n````');
+		expect(notesOf(site)).toContain("This text got {name}");
+		expect(JSON.parse(site.read("pancakemd.config.json")).nav).toEqual([
+			{ label: "Docs", items: [{ label: "Guides", items: ["start"] }] },
+			{ label: "Tools", items: [{ label: "API", items: [{ label: "Core", items: ["api/overview"] }] }, { label: "SDKs", items: ["sdk/fetch"] }] },
+			"changelog",
+			{ label: "Blog", href: "https://example.com/blog" },
+		]);
+	});
+
+	test("GitBook: a root folder, groups over folders, cards, columns, files and shared text", async () => {
+		const site = await moved({
+			".gitbook.yaml": "root: ./docs/\n",
+			"docs/SUMMARY.md": '# Table of contents\n\n* [Welcome](README.md)\n\n## Use it <a href="#use" id="use"></a>\n\n* [First](one/README.md)\n  * [Child](one/child.md)\n* [Other](two/page.md "Short")\n',
+			"docs/README.md": [
+				"# Lamps",
+				'{% tabs %}\n\n{% tab title="Windows" icon="windows" %} For Windows {% endtab %}\n\n{% tab title="macOS" %}\nFor macOS\n{% endtab %}\n\n{% endtabs %}',
+				'<table data-view="cards"><thead><tr><th></th><th></th><th data-hidden data-card-cover data-type="files"></th><th data-hidden data-card-target data-type="content-ref"></th></tr></thead><tbody><tr><td><strong>One</strong></td><td>All of it</td><td><a href=".gitbook/assets/a.png">a.png</a></td><td><a href="one/">one</a></td></tr></tbody></table>',
+				'{% columns %}\n{% column width="50%" %}\n<a href="https://acme.dev" class="button primary" data-icon="rocket">Go</a>\n{% endcolumn %}\n\n{% column %}\nB\n{% endcolumn %}\n{% endcolumns %}',
+				'{% include ".gitbook/includes/part.md" %}',
+				'{% file src=".gitbook/assets/manual.pdf" %}\nThe manual\n{% endfile %}',
+				"{% if visitor.claims.beta %}\nBeta\n{% endif %}",
+			].join("\n\n"),
+			"docs/.gitbook/includes/part.md": "---\ntitle: Part\n---\n\nShared.\n",
+			"docs/.gitbook/assets/a.png": "x",
+			"docs/.gitbook/assets/manual.pdf": "x",
+			"docs/one/README.md": "# One\n\nText\n",
+			"docs/one/child.md": "# Child\n\nText\n",
+			"docs/two/page.md": "# Two\n\nText\n",
+		});
+		expect(site.codes).toEqual([]);
+		const home = site.read("content/README.md");
+		expect(home).toContain(":::tab[Windows]\nFor Windows\n:::");
+		expect(home).toContain(':::card[One]{href="one/" image="./assets/a.png"}\nAll of it\n:::');
+		expect(home).toContain(':::column\n:button[Go]{href="https://acme.dev"}\n:::');
+		expect(home).toContain('::include{file="/_includes/part.md"}');
+		expect(home).toContain("[The manual](<./assets/manual.pdf>)");
+		expect(notesOf(site)).toContain("{% if %}");
+		const config = JSON.parse(site.read("pancakemd.config.json"));
+		expect(config.title).toBe("Lamps");
+		expect(config.nav).toEqual(["README", { label: "Use it", items: [{ label: "First", items: ["one/README", "one/child"] }, "two/page"] }]);
+		await build(site.out, { quiet: true });
+		expect(site.read("dist/two/page/index.html")).toContain("Use it");
+	});
+
+	test("Hugo: dates in TOML, parameters, aliases, options of code and its own shortcodes", async () => {
+		const site = await moved({
+			"hugo.toml": "title = 'Docs'\n[params]\nshop = 'Lampstore'\n",
+			"content/_index.md": "+++\ntitle = 'Docs'\n+++\n\nHi.\n",
+			"content/lamps/a.svg": svg,
+			"content/lamps/one.md": [
+				"+++\ntitle = 'One'\ndate = 2025-01-15T12:00:00Z\naliases = ['/old', 'older']\n[params]\ncolor = 'red'\n+++",
+				'A {{% param "color" %}} one at {{< param shop >}}. {{/* hidden */}}',
+				"```go {linenos=table,hl_lines=[2],title=\"main.go\"}\na()\nb()\n```",
+				"![Lamp](a.svg)\n{width=300}",
+				'{{< mine a="b" >}}',
+			].join("\n\n"),
+		});
+		expect(site.codes).toEqual([]);
+		const one = site.read("content/lamps/one.md");
+		expect(one).toContain("date: 2025-01-15T12:00:00Z");
+		expect(one).toContain('redirectFrom: ["/old","/lamps/older"]');
+		expect(one).toContain("A red one at Lampstore. \n");
+		expect(one).toContain('```go title="main.go" {2} showLineNumbers\n');
+		expect(one).toContain("![Lamp](a.svg){width=300}\n");
+		expect(notesOf(site)).toContain("{{< mine >}}");
+	});
+
 	test("Hugo, Jekyll, docsify, Quarto and DocFX", async () => {
 		const hugo = await moved({
 			"hugo.toml": 'baseURL = "https://acme.dev/"\ntitle = "Lantern"',

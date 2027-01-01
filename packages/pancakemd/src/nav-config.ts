@@ -29,14 +29,8 @@ export function siteNavigation(engine: NavSource, config: NavOptions, problems: 
 	const report: Report = (problem) => problems.push({ level: "warning", file: config.file, ...problem });
 	const whole = navigation.sidebars[WHOLE_SITE];
 	if (Array.isArray(config.nav)) {
-		if (whole) {
-			navigation.sidebars[WHOLE_SITE] = new Arrangement("", whole, engine, config, report).arrange(config.nav);
-			return navigation;
-		}
-		const [first = "guide"] = Object.keys(navigation.sidebars);
-		const hint = `Write a list for each section, such as nav: { ${first}: ["..."] }`;
-		report({ code: "nav/sections", message: "nav is one list, but this site has a section for each folder", near: "nav", hint });
-		return navigation;
+		const items = new Arrangement("", whole ?? joined(navigation, config.base), engine, config, report).arrange(config.nav);
+		return { categories: [], sidebars: { [WHOLE_SITE]: items } };
 	}
 	for (const [id, entries] of Object.entries(config.nav)) {
 		const folder = whole?.find((item) => item.type === "group" && sectionId(item, config.base) === id);
@@ -57,6 +51,11 @@ export function siteNavigation(engine: NavSource, config: NavOptions, problems: 
 		report({ code: "nav/unknown-section", message: `nav has the section "${id}", which does not exist`, near: id, hint, fix: renamed(id, known, sections) });
 	}
 	return navigation;
+}
+
+/** The sections as groups of one sidebar. A section without a page of its own only has a name there. */
+function joined({ categories, sidebars }: Navigation, base: string): NavItem[] {
+	return categories.map(({ id, title, href }) => ({ type: "group", label: title, href: href === `${base}${id}/` ? href : undefined, items: sidebars[id] ?? [] }));
 }
 
 /** The same as JSON, which is there at once when nothing rearranges it. */

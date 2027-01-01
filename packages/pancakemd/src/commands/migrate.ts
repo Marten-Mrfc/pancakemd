@@ -316,7 +316,7 @@ function otherFields(page: Page): void {
 	if (fields.description === undefined) {
 		move(page, "subtitle", "description");
 	}
-	const old = [fields.redirect_from, fields.aliases].flat().filter((path): path is string => typeof path === "string" && path.startsWith("/"));
+	const old = [fields.redirect_from, fields.aliases].flat().filter((path): path is string => typeof path === "string" && path !== "").map((path) => (path.startsWith("/") ? path : posix.join("/", folderOf(page.file), path)));
 	if (old.length > 0) {
 		const all = [...new Set([changes.redirectFrom, ...old].flat().filter(Boolean))];
 		Object.assign(changes, { redirect_from: undefined, aliases: undefined, redirectFrom: all.length === 1 ? all[0] : all });
