@@ -47,7 +47,6 @@ Use a wizard when the second question depends on the first answer. It works well
 
 "Copy link" below the advice gives an address such as [`#report=no.yes`](#report=no.yes). Use that in an answer to a colleague or a customer.
 
-
 ## Change its looks
 
 The looks are in `Wizard.css`. `npx pancakemd eject Wizard` starts a stylesheet of your own.

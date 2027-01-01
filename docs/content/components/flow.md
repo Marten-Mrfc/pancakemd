@@ -53,7 +53,6 @@ A move to a state that does not exist gives a warning, with the names that do.
 | `start=paid` | The state to begin with. Without it, the first |
 | `#order` | A name, so that a link can open it at a state: [`#order=shipped`](#order=shipped) |
 
-
 ## Change its looks
 
 The looks are in `Flow.css`. `npx pancakemd eject Flow` starts a stylesheet of your own.

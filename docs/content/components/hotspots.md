@@ -40,7 +40,6 @@ Use pins when a reader has to find several things on one screen. Three to six pi
 
 On a phone the texts stand in a list below the picture, and a tap on a pin marks its line. The pins are buttons, so :kbd[Tab] reaches them. The Markdown copy has the list.
 
-
 ## Change its looks
 
 The looks are in `Hotspots.css`. `npx pancakemd eject Hotspots` starts a stylesheet of your own.

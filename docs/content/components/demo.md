@@ -28,7 +28,6 @@ The outer block needs one colon more than the blocks inside it. Code blocks insi
 
 Assistants that read the Markdown copy get only the source, because it says the same.
 
-
 ## Change its looks
 
 The looks are in `Demo.css`. `npx pancakemd eject Demo` starts a stylesheet of your own.

@@ -40,7 +40,6 @@ A quiz without a right answer gives a warning.
 
 "Show the answer" is there for readers who do not want to guess, and for those without scripts. Nothing is stored or sent. In the Markdown copy, a line says that the ticked answers are the right ones.
 
-
 ## Change its looks
 
 The looks are in `Quiz.css`. `npx pancakemd eject Quiz` starts a stylesheet of your own.

@@ -56,7 +56,6 @@ Without a `::choose` or tabs for the name on the page, and without scripts, all 
 All texts are in the page that is sent to the browser. For text that others may not read, see [Private site](../guide/private-site.md).
 :::
 
-
 ## Change its looks
 
 The looks are in `Choose.css`. `Only.css` has those of the texts. `npx pancakemd eject Choose` starts a stylesheet of your own.
