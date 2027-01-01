@@ -47,8 +47,12 @@ export function searchWith(hosted?: HostedSearch): Behavior<HTMLDialogElement> {
 					input.select();
 				}
 			}
+			const press = keepKeys(dialog);
 			load().then(
-				(ready) => ready.opened(),
+				(ready) => {
+					ready.opened();
+					press();
+				},
 				() => {
 					box = undefined;
 					const status = dialog.querySelector(".pc-search-status");
@@ -121,6 +125,23 @@ function keepTyping(): () => string {
 	return () => {
 		document.removeEventListener("keydown", keep, { capture: true });
 		return text;
+	};
+}
+
+/** Keeps the arrows and Enter that come before the script that answers them. The returned function presses them again. */
+function keepKeys(dialog: HTMLDialogElement): () => void {
+	const keys: KeyboardEvent[] = [];
+	const keep = (event: KeyboardEvent) => {
+		if (/^(Arrow(Up|Down)|Enter)$/.test(event.key)) {
+			keys.push(event);
+		}
+	};
+	dialog.addEventListener("keydown", keep);
+	return () => {
+		dialog.removeEventListener("keydown", keep);
+		for (const event of dialog.open ? keys : []) {
+			event.target?.dispatchEvent(new KeyboardEvent("keydown", event));
+		}
 	};
 }
 

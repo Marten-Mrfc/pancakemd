@@ -94,6 +94,20 @@ test("an arrow pressed before the results arrive moves through those results", a
 	expect(chosen).toBe(best + 1);
 });
 
+test("an arrow pressed before the script of the box is there still counts", async ({ page }) => {
+	const script = Promise.withResolvers<void>();
+	await page.route("**/search-box*", async (route) => {
+		await script.promise;
+		await route.continue();
+	});
+	await page.goto("/");
+	const dialog = await search(page, "lamp");
+	await page.keyboard.press("ArrowDown");
+	script.resolve();
+	await expect(dialog.getByRole("option").first()).toBeVisible();
+	await expect(dialog.getByRole("option").nth(1)).toHaveAttribute("aria-selected", "true");
+});
+
 test("Ctrl+Enter opens a new tab and keeps the results", async ({ page, context }) => {
 	await page.goto("/");
 	const dialog = await search(page, "details flicker");

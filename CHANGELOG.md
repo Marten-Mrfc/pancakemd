@@ -58,7 +58,7 @@ This version looks after a site that grows: it updates itself and your copies of
 
 ### Fixed
 
-- Enter right after typing in the search box could do nothing when the box had just opened
+- Enter and the arrow keys right after opening the search box could do nothing, most of all on a slow connection
 - `"content": "docs"` in the config no longer makes links to headings fail in a folder of another tool, which worked without the config
 - Problems in the terminal cut off addresses of thousands of characters
 - `check --only components` also reports about a folder `content/components/`, next to the one with your own components
