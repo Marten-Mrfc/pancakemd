@@ -92,6 +92,8 @@ export interface ResolvedConfig {
 	translations: string[];
 	/** From new to old; empty on a site without versions. */
 	versions: ResolvedVersion[];
+	/** Leaves the content of other versions in the cache, for the build that follows. */
+	keepsCheckouts?: boolean;
 	/** Mistakes in the config that do not stop the build. */
 	problems: Diagnostic[];
 }

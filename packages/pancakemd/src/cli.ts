@@ -63,6 +63,7 @@ const COMMANDS: Record<string, Command> = {
 		examples: [
 			["pancakemd build", "Write the site to dist"],
 			["pancakemd build --strict", "Fail on warnings, for a build service"],
+			["pancakemd build --compare main", "Mark what changed since that branch, for a reviewer"],
 			["pancakemd build --sizes", "See which pages are heavy"],
 		],
 		options: {
@@ -76,6 +77,7 @@ const COMMANDS: Record<string, Command> = {
 			sizes: { type: "boolean", description: "Show how much readers download for the heaviest pages" },
 			"max-size": { type: "string", value: "<kB>", description: "Exit with an error if a page is heavier than this" },
 			strict: { type: "boolean", description: "Exit with an error if there are warnings" },
+			compare: { type: "string", value: "<ref>", description: "Mark on the pages what changed since this branch, tag or commit" },
 		},
 		run: async (root, values) => {
 			warmUp();
@@ -83,7 +85,9 @@ const COMMANDS: Record<string, Command> = {
 			const options = { out: string(values.out), site: string(values.site), base: string(values.base), workers: count("--workers", values.workers) };
 			const limit = count("--max-size", values["max-size"]);
 			banner("build", root);
-			const report = await build(root, { ...options, timings: values.timings === true, profile: values.profile === true, clean: values.clean === true });
+			const ref = string(values.compare);
+			const make = ref ? (await import("./compare")).buildComparison(ref) : build;
+			const report = await make(root, { ...options, timings: values.timings === true, profile: values.profile === true, clean: values.clean === true });
 			if (values.sizes || limit !== undefined) {
 				const { overLimit, printWeights, weighPages } = await import("./publish/weight");
 				const pages = weighPages(report.out, report.base);
