@@ -34,6 +34,8 @@ const ALIKE = 0.6;
 const FENCE = /^[ \t>]*(`{3,}|~{3,})/;
 const ITEM = /^[ \t>]*(?:[-*+]|\d+[.)])[ \t]/;
 const ALONE = /^[ \t>]*(?:#{1,6}[ \t]|:{2,}|\||<\/?[A-Za-z][^>]*>\s*$)/;
+/** The first line of an aside as GitHub writes it, which can have a title. */
+const ALERT = /^[ \t]*>[ \t>]*\[!\w+\]/;
 const FIELD = /^(title|description):[ \t]*(.*)$/;
 const INCLUDE = /^[ \t]*::include\{[^}]*?file=["']([^"'#]+)[^}]*\}/gm;
 
@@ -131,7 +133,7 @@ function pieces(lines: string[]): Piece[] {
 			open = undefined;
 		} else if (!line.replaceAll(">", "").trim()) {
 			open = undefined;
-		} else if (ALONE.test(line)) {
+		} else if (ALONE.test(line) || ALERT.test(line)) {
 			found.push({ kind: "text", start: at, end: at + 1 });
 			open = undefined;
 		} else if (!open || ITEM.test(line)) {
@@ -154,7 +156,10 @@ function bonus({ kind }: Piece, [first = ""]: string[], tag: string): number {
 /** Roughly what a reader sees of some Markdown. */
 function plain(markdown: string): string {
 	return markdown
+		.replaceAll(/(?<!`)(`+)(?!`)[^\n]*?(?<!`)\1(?!`)/g, (code) => code.replace(/[<>[\](){}]/g, " "))
 		.replaceAll(/<!--[\s\S]*?-->/g, "")
+		.replaceAll(/\]\(<[^>]*>\)/g, "]")
+		.replaceAll(/^[ \t>]*\[!\w+\]/gm, " ")
 		.replaceAll(/!\[[^\]]*\]\([^)]*\)/g, "")
 		.replaceAll(/\]\([^)]*\)/g, "]")
 		.replaceAll(/\]\[[^\]]*\]/g, "]")

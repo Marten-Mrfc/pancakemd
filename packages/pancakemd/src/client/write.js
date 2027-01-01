@@ -4,7 +4,7 @@ import { element, mount, openFile } from "./panel.js";
 const PARTS = "h1, h2, h3, h4, h5, h6, p, li, tr, pre, dt, dd, summary";
 const TEXT = '[data-pc-region="main"]';
 /** Added by us, and not in the file. */
-const EXTRA = "ul, ol, button, svg, script, style, template, [aria-hidden='true'], .pc-anchor";
+const EXTRA = "ul, ol, button, svg, script, style, template, [aria-hidden='true']";
 const ADDRESS = "/__pancakemd/text";
 
 const STYLE = `
