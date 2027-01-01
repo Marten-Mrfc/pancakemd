@@ -31,36 +31,46 @@ export function searchWith(hosted?: HostedSearch): Behavior<HTMLDialogElement> {
 		};
 		let opening = false;
 		const open = async (start = "") => {
-			if (opening) {
+			if (opening || dialog.open) {
 				return;
 			}
-			if (!dialog.open) {
-				opening = true;
-				prepare();
-				const stop = keepTyping();
-				await Promise.race([loadStyles("SearchBox"), new Promise((resolve) => setTimeout(resolve, PATIENCE))]);
-				const typed = stop();
-				opening = false;
-				dialog.showModal();
-				input.value = typed || start || input.value;
-				if (!typed) {
-					input.select();
+			opening = true;
+			prepare();
+			let typed = "";
+			const keys: KeyboardEvent[] = [];
+			/** Catches what is typed before the box is there, and the arrows and Enter until its script is there. */
+			const keep = (event: KeyboardEvent) => {
+				if (event.key.length > 1) {
+					keys.push(event);
+				} else if (!dialog.open && !event.ctrlKey && !event.metaKey && !event.altKey) {
+					event.preventDefault();
+					event.stopPropagation();
+					typed += event.key;
 				}
+			};
+			document.addEventListener("keydown", keep, true);
+			await Promise.race([loadStyles("SearchBox"), new Promise((resolve) => setTimeout(resolve, PATIENCE))]);
+			opening = false;
+			dialog.showModal();
+			input.value = typed || start || input.value;
+			if (!typed) {
+				input.select();
 			}
-			const press = keepKeys(dialog);
-			load().then(
-				(ready) => {
-					ready.opened();
-					press();
-				},
-				() => {
-					box = undefined;
-					const status = dialog.querySelector(".pc-search-status");
-					if (status) {
-						status.textContent = t("search.broken");
-					}
-				},
-			);
+			load()
+				.then(
+					(ready) => {
+						ready.opened();
+						keys.forEach((event) => dialog.open && input.dispatchEvent(new KeyboardEvent("keydown", event)));
+					},
+					() => {
+						box = undefined;
+						const status = dialog.querySelector(".pc-search-status");
+						if (status) {
+							status.textContent = t("search.broken");
+						}
+					},
+				)
+				.finally(() => document.removeEventListener("keydown", keep, true));
 		};
 		const prepare = () => {
 			void loadStyles("SearchBox");
@@ -111,42 +121,7 @@ export function searchWith(hosted?: HostedSearch): Behavior<HTMLDialogElement> {
 	});
 }
 
-/** Catches what is typed between the shortcut and the moment the box is there. The returned function ends that. */
-function keepTyping(): () => string {
-	let text = "";
-	const keep = (event: KeyboardEvent) => {
-		if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
-			event.preventDefault();
-			event.stopPropagation();
-			text += event.key;
-		}
-	};
-	document.addEventListener("keydown", keep, { capture: true });
-	return () => {
-		document.removeEventListener("keydown", keep, { capture: true });
-		return text;
-	};
-}
-
-/** Keeps the arrows and Enter that come before the script that answers them. The returned function presses them again. */
-function keepKeys(dialog: HTMLDialogElement): () => void {
-	const keys: KeyboardEvent[] = [];
-	const keep = (event: KeyboardEvent) => {
-		if (/^(Arrow(Up|Down)|Enter)$/.test(event.key)) {
-			keys.push(event);
-		}
-	};
-	dialog.addEventListener("keydown", keep);
-	return () => {
-		dialog.removeEventListener("keydown", keep);
-		for (const event of dialog.open ? keys : []) {
-			event.target?.dispatchEvent(new KeyboardEvent("keydown", event));
-		}
-	};
-}
-
 /** Text the reader selected on the page, when it is short enough to search for. */
 function selected(): string {
-	const text = String(getSelection() ?? "").trim();
-	return text.length <= 60 && !text.includes("\n") ? text : "";
+	return /^.{1,60}$/.exec(String(getSelection() ?? "").trim())?.[0] ?? "";
 }
