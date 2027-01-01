@@ -19,6 +19,13 @@ test("finds a page and opens it with the keyboard only", async ({ page }) => {
 	await expect(dialog).toBeHidden();
 });
 
+test("an address with ?search= opens the box with those words, and then is an ordinary address", async ({ page }) => {
+	await page.goto("/?search=quiz+question");
+	await expect(page.locator(".pc-search input")).toHaveValue("quiz question");
+	await expect(page.locator(".pc-search [role=option]").first()).toBeVisible();
+	expect(new URL(page.url()).search).toBe("");
+});
+
 test("Enter right after typing opens what was typed", async ({ page }) => {
 	await page.goto("/");
 	await search(page, "details flicker");

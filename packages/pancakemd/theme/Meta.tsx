@@ -42,6 +42,7 @@ export default function Meta({ site, page, categories, languages }: LayoutProps,
 					["atom+xml", "atom.xml"],
 					["feed+json", "feed.json"],
 				].map(([type, file = ""]) => <link rel="alternate" type={`application/${type}`} title={page.title} href={`${site.base}${page.feed?.slice(1, -"feed.xml".length)}${file}`} />)}
+			{site.origin && site.search && page.route === "/" && <link rel="search" type="application/opensearchdescription+xml" title={site.title} href={`${site.base}opensearch.xml`} />}
 			{site.markdown && <link rel="describedby" type="text/plain" href={`${site.base}llms.txt`} />}
 			{site.catalog && <link rel="ard ai-catalog" type="application/json" href={site.catalog} />}
 			{site.agentSearch && (

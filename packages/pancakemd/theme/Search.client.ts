@@ -89,6 +89,11 @@ export function searchWith(hosted?: HostedSearch): Behavior<HTMLDialogElement> {
 			opener.ariaKeyShortcuts = KEYS;
 		}
 		const arrive = () => {
+			const asked = new URLSearchParams(location.search).get("search");
+			if (asked) {
+				history.replaceState(history.state, "", location.pathname);
+				void open(asked);
+			}
 			if (sessionStorage.getItem(ARRIVED)) {
 				void import("./search-arrival").then((module) => module.showArrival(ARRIVED, signal));
 			}

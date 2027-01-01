@@ -14,6 +14,15 @@ afterEach(() => {
 	}
 });
 
+test("a browser can search the site from its address bar", async () => {
+	const project = testSite({ "pancakemd.config.ts": `export default { title: "Lamps & more lights", ${SITE}, base: "/v1/" };`, "content/index.md": page("Hi."), "content/more.md": page("More.") });
+	await project.build();
+	expect(project.out("opensearch.xml")).toContain("<ShortName>Lamps &amp; more lig</ShortName>");
+	expect(project.out("opensearch.xml")).toContain('template="https://docs.example.com/v1/?search={searchTerms}"');
+	expect(project.out("index.html")).toContain('type="application/opensearchdescription+xml"');
+	expect(project.out("more/index.html")).not.toContain("opensearch");
+});
+
 describe("head", () => {
 	test("a page has a description, a canonical address and a social card", async () => {
 		const project = testSite({

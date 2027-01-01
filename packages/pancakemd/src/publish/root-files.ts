@@ -6,6 +6,7 @@ import type { Diagnostic } from "../types";
 import { catalogFiles } from "./agent-catalog";
 import { type HostOptions, hostFiles } from "./hosts";
 import { indexNowFiles } from "./index-now";
+import { openSearchFiles } from "./open-search";
 import { type Redirect, readRedirects, redirectPage } from "./redirects";
 import { PUBLIC } from "./names";
 import { robotsTxt } from "./robots";
@@ -31,6 +32,7 @@ export function rootFiles(config: ResolvedConfig, editions: LoadedEdition[]): Ro
 		["robots.txt", robotsTxt(config.aiCrawlers, config.searchEngines, config.base, config.site)],
 		...catalogFiles(config),
 		...indexNowFiles(config),
+		...openSearchFiles(config),
 		...hostFiles(host),
 	]);
 	for (const [name, content] of files) {
