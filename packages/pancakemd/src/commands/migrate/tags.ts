@@ -198,5 +198,5 @@ export function otherInfo(info: string): string {
 	const isRust = lang === "rust" && plain.startsWith(",");
 	const name = title?.[1] ?? title?.[2] ?? (isRust ? "" : plain.replace(/^,\S*/, "").trim());
 	const numbers = /(?<!\S)(?:lines|showLineNumbers|lineNumbers)(?!=\{?false)/.test(rest);
-	return [lang, file, name && `title="${name.replaceAll('"', "'")}"`, marked && `{${marked}}`, numbers && "showLineNumbers", start && `startLine=${start}`].filter(Boolean).join(" ");
+	return [lang, file, name && `title="${name.replaceAll('"', "'").replaceAll("`", "")}"`, marked && `{${marked}}`, numbers && "showLineNumbers", start && `startLine=${start}`].filter(Boolean).join(" ");
 }

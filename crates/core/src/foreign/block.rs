@@ -192,8 +192,8 @@ impl Writer<'_> {
                 self.blocks(&with_options(tag, body), out);
                 Some(taken)
             }
-            "endcode" | "content-ref" | "endcontent-ref" | "endembed" | "endstepper" | "step"
-            | "endstep" | "columns" | "endcolumns" | "column" | "endcolumn" => {
+            "endcode" | "content-ref" | "endcontent-ref" | "endembed" | "endstepper" | "step" | "endstep"
+            | "columns" | "endcolumns" | "column" | "endcolumn" => {
                 out.push('\n');
                 Some(0)
             }

@@ -362,18 +362,45 @@ function other(text: string, page: Page, context: Context): string {
 	if (/^\s*\{\{#\w+/m.test(text)) {
 		context.notes.add("Lines such as {{#include file}} outside of a code block were not filled in. Put the file in a code block with file=", page.file);
 	}
-	const titled = text.replace(/^([ \t]*)\[([^\]\n]+\.md)\]\(([^)\s]+)\)[ \t]*$/gm, (all, indent: string, name: string, path: string) => {
-		const file = posix.join(posix.dirname(page.file), path);
-		const target = name === posix.basename(path) ? site.given?.pages.find((other) => other.file === file) : undefined;
+	const titled = text.replace(/(?<!!)\[([^\]\n]*\.\w+|)\]\(<?([^)\s#>]+)>?\)/g, (all, name: string, path: string) => {
+		const file = path.startsWith("/") ? path.slice(1) : posix.join(posix.dirname(page.file), path);
+		const target = name === "" || name === posix.basename(path) ? site.given?.pages.find((other) => other.file === file) : undefined;
 		const title = target && titleOf(target);
-		return title ? `${indent}[${label(title)}](${path})` : all;
+		return title ? `[${label(title)}](${path})` : all;
 	});
-	const spaced = otherTags(titled, page, context.notes).replace(/^([ \t]*:{3,}[ \t]*)\n(?=[ \t]*(?:[^\s:]|:{3,}[a-z]))/gm, "$1\n\n");
+	const spaced = otherTags(looseTabs(titled), page, context.notes).replace(/^([ \t]*:{3,}[ \t]*)\n(?=[ \t]*(?:[^\s:]|:{3,}[a-z]))/gm, "$1\n\n");
 	return spaced.replace(/^([ \t]*:{2,3}include\{file=")([^"#]+)/gm, (all, open: string, path: string) => {
 		const file = path.startsWith("/") ? join(site.pages, path) : resolve(dirname(join(site.pages, page.file)), path);
 		const place = places.get(file);
 		return place ? `${open}/${place}` : all;
 	});
+}
+
+/** Sphinx has an extension for tabs without anything around them. Those that follow each other belong together. */
+function looseTabs(text: string): string {
+	const lines = text.split("\n");
+	const out: string[] = [];
+	const open: { colons: number; name: string }[] = [];
+	let tabs: string[] | undefined;
+	for (const [i, line] of lines.entries()) {
+		const [, colons = "", name = ""] = /^(:{3,})([a-z][\w-]*)?/.exec(line) ?? [];
+		const isLoose = name === "tab" && open.at(-1)?.name !== "tabs";
+		if (isLoose && open.length === 0) {
+			tabs ??= [];
+		}
+		(tabs ?? out).push(line);
+		if (name) {
+			open.push({ colons: colons.length, name });
+		} else if (colons && open.at(-1)?.colons === colons.length) {
+			open.pop();
+		}
+		const next = lines.slice(i + 1).find((other) => other.trim() !== "");
+		if (tabs && open.length === 0 && colons && !name && !/^:{3,}tab\[/.test(next ?? "")) {
+			out.push(...block("", "tabs", tabs));
+			tabs = undefined;
+		}
+	}
+	return [...out, ...(tabs ?? [])].join("\n");
 }
 
 function mkdocs(text: string, page: Page, { notes }: Context): string {

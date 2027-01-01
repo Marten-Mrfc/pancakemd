@@ -313,6 +313,9 @@ function otherFields(page: Page): void {
 		move(page, name, "order");
 	}
 	move(page, "tag", "badge");
+	if (fields.description === undefined) {
+		move(page, "subtitle", "description");
+	}
 	const old = [fields.redirect_from, fields.aliases].flat().filter((path): path is string => typeof path === "string" && path.startsWith("/"));
 	if (old.length > 0) {
 		const all = [...new Set([changes.redirectFrom, ...old].flat().filter(Boolean))];

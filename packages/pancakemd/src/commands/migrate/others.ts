@@ -293,7 +293,8 @@ function mintlify(root: string, notes: Notes): Record<string, unknown> {
 	return {
 		title: text(docs.name),
 		description: text(docs.description),
-		logo: text(logo) ?? (text(record(logo).light) && { light: record(logo).light, dark: record(logo).dark ?? record(logo).light }),
+		// The logo is all that Mintlify shows, so it has the name in it.
+		logo: (text(logo) ?? text(record(logo).light)) && { light: text(logo) ?? record(logo).light, dark: text(logo) ?? record(logo).dark ?? record(logo).light, replacesTitle: true },
 		links: [...links.flatMap(({ label, name, type, href, url }) => link(label ?? name ?? type, href ?? url)), ...socials.flatMap(([name, href]) => link(name, href))],
 		redirects: redirects(list(docs.redirects).map(record).map(({ source, destination }) => [source, destination]), notes),
 		files: new Map([
