@@ -1,6 +1,7 @@
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { dirname, join, posix, relative, resolve } from "node:path";
 import { slashes } from "../../paths";
+import { upwards } from "../npm";
 import { keepAnchors } from "./anchors";
 import { ASIDES, BLOCK_TAGS, KNOWN, aside, attributes, badge, block, icon, label, tagBlock } from "./blocks";
 import { titleOf } from "./frontmatter";
@@ -569,6 +570,10 @@ function snippet(path: string, page: Page, { site, extra, notes, places }: Conte
 	const file = path.startsWith("@") ? join(site.pages, path.replace(/^@\/?/, "")) : resolve(dirname(join(site.pages, page.file)), path);
 	if (!existsSync(file)) {
 		notes.add(`Could not find the code to insert here: ${path}`, page.file);
+		return path;
+	}
+	if (relative(upwards(site.root).find((folder) => existsSync(join(folder, ".git"))) ?? site.root, realpathSync(file)).startsWith("..")) {
+		notes.add(`Code from outside of the project was not copied: ${path}`, page.file);
 		return path;
 	}
 	const place = slashes(relative(site.root, file)).replace(/^(\.\.\/)+/, "").replace(/^snippets\//, "");
