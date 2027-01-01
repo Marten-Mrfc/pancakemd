@@ -96,6 +96,8 @@ npx pancakemd check --coverage
 
 Now you get every exported name that no page mentions. It reads TypeScript, JavaScript, Python, Rust, Go, Ruby, Java and C#, and for another language you [give a pattern](../reference/01-config.md#checks-of-your-texts-covers). Write `@internal` in the comment above a name that is not for your users.
 
+It also looks the other way around. When an example in TypeScript or JavaScript imports a name that your package no longer exports, you get its line, and the name that it probably has now. Pages with `changelog`, `migrate` or `upgrade` in their file name may show old names.
+
 ## Links to other websites
 
 ```sh

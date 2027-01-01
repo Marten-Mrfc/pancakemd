@@ -1,8 +1,9 @@
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import type { ResolvedConfig } from "../config";
 import type { LoadedEdition } from "../editions";
 import { displayPath } from "../paths";
+import { nearest } from "../suggest";
 import type { CoverageSource, Diagnostic, Page } from "../types";
 
 const MARKDOWN = /\.(md|mdx|markdown)$/i;
@@ -54,6 +55,7 @@ export function coverage(config: ResolvedConfig, editions: LoadedEdition[]): Cov
 	return {
 		problems: [
 			...problems,
+			...goneNames(config, editions),
 			...missing.map(({ name, file, line, column }): Diagnostic => ({
 				level: "warning",
 				code: "code/undocumented",
@@ -66,6 +68,142 @@ export function coverage(config: ResolvedConfig, editions: LoadedEdition[]): Cov
 		],
 		note: `${names.size - missing.length} of ${names.size} names in your code are in your docs`,
 	};
+}
+
+interface Entry {
+	/** What an example imports it as, such as "lamps" or "lamps/react". */
+	path: string;
+	names: Set<string>;
+}
+
+/** Entries of packages that the config covers. One whose names are not all known is left out. */
+function entriesOf({ covers, root }: ResolvedConfig): Entry[] {
+	const files = covers.flatMap((source) => (typeof source === "string" ? filesOf(source, root) : source.match === undefined ? filesOf(source.files, root) : [])).filter((file) => SCRIPT.test(file));
+	return files.flatMap((file) => {
+		const path = importPath(file);
+		const names = path === undefined ? undefined : everyExport(file, new Set());
+		return path !== undefined && names && names.size > 0 ? [{ path, names }] : [];
+	});
+}
+
+const stem = (file: string) => file.replace(/^.*[\\/]/, "").replace(/(?:\.d)?\.[cm]?[jt]sx?$/, "");
+
+/** How users import a source file, from the package.json above it. The built file has the same name there. */
+function importPath(file: string): string | undefined {
+	let folder = dirname(file);
+	while (!existsSync(join(folder, "package.json"))) {
+		if (folder === dirname(folder)) {
+			return undefined;
+		}
+		folder = dirname(folder);
+	}
+	const { name, exports = {}, types, module, main = "index.js" } = JSON.parse(readFileSync(join(folder, "package.json"), "utf8")) as { name?: string; exports?: unknown; types?: string; module?: string; main?: string };
+	if (!name) {
+		return undefined;
+	}
+	const isMap = typeof exports === "object" && exports !== null && Object.keys(exports).some((key) => key.startsWith("."));
+	const entries: [string, unknown][] = isMap ? Object.entries(exports as object) : [[".", typeof exports === "string" ? exports : [exports, types, module, main]]];
+	const own = entries.filter(([key, target]) => !key.includes("*") && targets(target).some((to) => stem(to) === stem(file)));
+	const beside = own.filter(([, target]) => targets(target).some((to) => sameEnd(to, file)));
+	const isTop = relative(folder, file).split(/[\\/]/).length <= 2;
+	const [only] = own.length === 1 ? own : isTop ? own.filter(([key]) => key === ".") : beside;
+	return only && name + only[0].slice(1);
+}
+
+function targets(value: unknown): string[] {
+	return typeof value === "string" ? [value] : typeof value === "object" && value !== null ? Object.values(value).flatMap(targets) : [];
+}
+
+/** Whether the folder has the same name too, as in dist/react/index.js and src/react/index.ts. */
+function sameEnd(built: string, file: string): boolean {
+	return dirname(built).split("/").pop() === dirname(file).split(/[\\/]/).pop();
+}
+
+/** Every name that a module exports, also types and what is internal. Undefined when one comes from somewhere we cannot see. */
+function everyExport(file: string, seen: Set<string>): Set<string> | undefined {
+	if (seen.has(file)) {
+		return new Set();
+	}
+	seen.add(file);
+	const text = readFileSync(file, "utf8");
+	if (/^(?:export\s*=|module\.exports\b|exports\.|declare\s+module\b|export\s+(?:const|let|var)\s*[{[])/m.test(text)) {
+		return undefined;
+	}
+	const names = new Set([...text.matchAll(DECLARED)].map(([, , name = ""]) => name));
+	for (const [, , list = ""] of text.matchAll(LISTED)) {
+		for (const part of list.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, "").split(",")) {
+			names.add(part.trim().split(/\s+/).at(-1) ?? "");
+		}
+	}
+	for (const [, as, from = ""] of text.matchAll(ALL)) {
+		const origin = as ? undefined : moduleAt(file, from);
+		const inside = as ? [as] : origin && everyExport(origin, seen);
+		if (!inside) {
+			return undefined;
+		}
+		[...inside].forEach((name) => names.add(name));
+	}
+	return names;
+}
+
+const IMPORT = /^[ \t>]*(?:import|export)\s+(?:type\s+)?(?:[\w$]+\s*,\s*)?\{([^{}]*)\}\s*from\s*(["'])([^"'\n]+)\2/gm;
+const IMPORT_ALL = /^[ \t>]*import\s+(?:type\s+)?\*\s*as\s+([\w$]+)\s+from\s*(["'])([^"'\n]+)\2/gm;
+const IN_CODE = /^[ \t>]*(`{3,}|~{3,})[ \t]*(?:[cm]?[jt]sx?|javascript|typescript|vue|svelte|astro)\b[^\n]*\n([\s\S]*?)^[ \t>]*\1/gm;
+
+interface Used {
+	name: string;
+	/** What it is imported from. */
+	from: string;
+	/** Where the name stands in the code. */
+	at: number;
+}
+
+/** Names that some code takes from other modules. Lines that are shown as removed do not count. */
+function namesUsed(code: string): Used[] {
+	const listed = [...code.matchAll(IMPORT)].flatMap(({ 0: whole, 1: list = "", 3: from = "", index }) => {
+		const start = index + whole.indexOf("{") + 1;
+		const names = list.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, (comment) => " ".repeat(comment.length));
+		return [...names.matchAll(/(?<=(?:^|,)[\s>]*(?:type\s+)?)(?!type\s+[\w$])[\w$]+/g)].map(({ 0: name, index: at }) => ({ name, from, at: start + at }));
+	});
+	const members = [...code.matchAll(IMPORT_ALL)].flatMap(({ 1: as = "", 3: from = "" }) =>
+		[...code.matchAll(new RegExp(`(?<![\\w$.'"\`/-]|\\/\\/.*)${RegExp.escape(as)}\\.([A-Za-z_$][\\w$]*)`, "g"))].map(({ 0: whole, 1: name = "", index }) => ({ name, from, at: index + whole.length - name.length })),
+	);
+	const lineOf = (at: number) => code.slice(code.lastIndexOf("\n", at - 1) + 1, (code.indexOf("\n", at) + 1 || code.length + 1) - 1);
+	return [...listed, ...members].filter(({ name, at }) => name !== "default" && !/\[!code\s*--|^[ \t>]*-/.test(lineOf(at)));
+}
+
+/** Pages that show how things were. */
+const ABOUT_OLD = /(?:^|[\\/._-])(?:changelog|changes|releases?|migrat\w*|upgrad\w*)(?=[\\/._-])/i;
+
+/** Examples that use a name which the package does not have any more, or never had. */
+function goneNames(config: ResolvedConfig, editions: LoadedEdition[]): Diagnostic[] {
+	const entries = new Map(entriesOf(config).map(({ path, names }) => [path, names]));
+	if (entries.size === 0) {
+		return [];
+	}
+	return editions.filter(({ checkout }) => !checkout).flatMap(({ engine, config: own, folder }) => {
+		const pages = engine.pages().map((json) => JSON.parse(json) as Page).filter(({ fallback, origin, blog }) => !fallback && !origin && !blog).filter(({ source }) => !ABOUT_OLD.test(source));
+		return pages.flatMap(({ source }) => {
+			const text = readFileSync(resolve(own.content, source), "utf8");
+			return [...text.matchAll(IN_CODE)].flatMap(({ 0: whole, 2: code = "", index }) => {
+				const start = index + whole.indexOf("\n") + 1;
+				const gone = namesUsed(code).filter(({ name, from }) => entries.get(from)?.has(name) === false);
+				return gone.map(({ name, from, at }): Diagnostic => {
+					const before = text.slice(0, start + at);
+					const close = nearest(name, entries.get(from) ?? []);
+					return {
+						level: "warning",
+						code: "code/unknown-import",
+						message: `${from} does not export ${name}`,
+						file: folder + source,
+						line: before.split("\n").length,
+						column: before.length - before.lastIndexOf("\n"),
+						hint: close ? `Did you mean ${close}?` : "It may have gone, or have another name now",
+					};
+				});
+			});
+		});
+	});
 }
 
 function filesOf(pattern: string, root: string): string[] {

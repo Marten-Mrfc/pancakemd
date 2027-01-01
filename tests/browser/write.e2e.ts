@@ -1,6 +1,6 @@
 import { expect, test } from "../support/dev-site";
 
-const SOURCE = "---\ntitle: Lamps\n---\n\nThe porch is *dark*.\n\n- One\n- Two\n\n<Probe />\n";
+const SOURCE = "---\ntitle: Lamps\n---\n\nThe porch is *dark*.\n\n- One\n- Two\n\n## Lights out\n\n<Probe />\n";
 
 test("a text on the page can be changed there, and goes in the file", async ({ page, startDev }) => {
 	const site = await startDev({ "content/index.md": SOURCE, "components/Probe.tsx": "export default () => <p>Made by code alone</p>;\n" });
@@ -30,6 +30,10 @@ test("a text on the page can be changed there, and goes in the file", async ({ p
 	await page.keyboard.press("Escape");
 	await page.keyboard.press("Escape");
 	await expect(page.getByText("Click a text to change it")).toBeHidden();
+
+	await page.getByRole("heading", { name: "Lights out" }).click({ modifiers: ["Alt"] });
+	await expect(box).toHaveValue("## Lights out");
+	await page.keyboard.press("Escape");
 
 	await page.getByRole("heading", { name: "Lamps" }).click({ modifiers: ["Alt"] });
 	await box.fill("Lanterns");

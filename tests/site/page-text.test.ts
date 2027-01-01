@@ -35,6 +35,11 @@ const lamp = 1;
 \`\`\`
 
 ::include{file="./_part.md"}
+
+- \`<img src>\` and \`<source srcset>\`
+
+> [!NOTE] Why we did this
+> It was dark.
 `;
 
 async function site() {
@@ -56,6 +61,9 @@ test("finds what a text was written as", async () => {
 		["li", "Inside", "  - Inside", 14],
 		["tr", "Porch 12", "| Porch | 12 |", 18],
 		["p", "Keep it cool", ":::tip[Keep it cool]", 23],
+		["li", "<img src> and <source srcset>", "- `<img src>` and `<source srcset>`", 33],
+		["p", "Why we did this", "> [!NOTE] Why we did this", 35],
+		["p", "It was dark.", "> It was dark.", 36],
 		["pre", "const lamp = 1;", "const lamp = 1;", 28],
 	];
 	for (const [tag, text, markdown, line] of cases) {
