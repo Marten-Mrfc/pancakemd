@@ -45,6 +45,7 @@ All notable changes to PancakeMD are written here. The format is [Keep a Changel
 
 ### Fixed
 
+- Enter right after typing in the search box could do nothing when the box had just opened
 - `"content": "docs"` in the config no longer makes links to headings fail in a folder of another tool, which worked without the config
 - Problems in the terminal cut off addresses of thousands of characters
 - `check --only components` also reports about a folder `content/components/`, next to the one with your own components

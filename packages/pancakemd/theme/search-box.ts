@@ -352,7 +352,8 @@ export function searchBox(dialog: HTMLDialogElement, arrived: string, signal: Ab
 
 	/** A key right after typing waits for the results of what was typed, instead of using older ones. */
 	async function settle(act: () => void): Promise<void> {
-		if (shown !== input.value) {
+		// Opening the box also looks something up, and when that starts later it takes the place of this one.
+		while (shown !== input.value) {
 			clearTimeout(timer);
 			settling ??= update().finally(() => {
 				settling = undefined;
