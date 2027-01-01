@@ -106,8 +106,41 @@ test.skipIf(process.platform !== "linux")("dev copies its address, and shows a c
 test.skipIf(process.platform === "win32")("add lets you choose a section that the site does not have", async () => {
 	const site = testSite({ "content/index.md": page("Hi"), "content/blog.md": page("Mine") });
 	const { type, shows, exited } = inTerminal(site.root, ["add"]);
-	await type("\x1b[B\x1b[B\x1b[B\r", "What do you want to add?");
+	await type("faq\r", "What do you want to add?");
 	await shows("Added faq at /faq/");
 	expect(await exited).toBe(0);
 	expect(existsSync(join(site.root, "content/faq.md"))).toBe(true);
 });
+
+test.skipIf(process.platform === "win32")("add page asks for the kind, the folder and the title, and Escape goes back", async () => {
+	const site = testSite({ "content/index.md": page("Hi"), "content/guide/01-install.md": page("Install") });
+	const { type, shows, exited } = inTerminal(site.root, ["add"]);
+	await type("\r", "One new page");
+	await type("tut\r", "What kind of page?");
+	await type("\x1b", "Where does it go?");
+	await type("\r", "What kind of page?");
+	await type("\x1b[B\r", "Where does it go?");
+	await type("\r", "What is the title?");
+	await type("Maak een back-up\r", "Give the page a title");
+	await shows("Added a page at /guide/maak-een-back-up/");
+	expect(await exited).toBe(0);
+	const text = await site.read("content/guide/02-maak-een-back-up.md");
+	expect(text).toStartWith("---\ntitle: Maak een back-up\n");
+	expect(text).toContain("<Steps>");
+}, 20_000);
+
+test.skipIf(process.platform === "win32")("add language and cloudflare ask what they need, and change the config", async () => {
+	const site = testSite({ "content/index.md": page("Hallo"), "pancakemd.config.ts": 'export default {\n\ttitle: "Lantern",\n};\n' });
+	const language = inTerminal(site.root, ["add", "language"]);
+	await language.type("dutch\r", "What language is the site in now?");
+	await language.type("english\r", "Which language do you want to add?");
+	await language.shows("Added English at /en/");
+	expect(await language.exited).toBe(0);
+	const cloudflare = inTerminal(site.root, ["add", "cloudflare"]);
+	await cloudflare.type("docs.example.com\r", "What address does the site get?");
+	await cloudflare.type("n", "Is example.com a domain at Cloudflare?");
+	await cloudflare.type("y", "Ask below each page if it helped");
+	await cloudflare.shows("npx wrangler deploy");
+	expect(await cloudflare.exited).toBe(0);
+	expect(await site.read("pancakemd.config.ts")).toBe('export default {\n\ttitle: "Lantern",\n\tlanguages: ["nl", "en"],\n\tsite: "https://docs.example.com",\n\tcloudflare: { name: "lantern", feedback: true },\n};\n');
+}, 20_000);

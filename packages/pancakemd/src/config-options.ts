@@ -130,6 +130,21 @@ const feedback: OptionKind = {
 	expected: 'an address such as "https://example.com/feedback" or "/api/feedback"',
 	accepts: (value) => typeof value === "string" && /^(https?:\/\/[^/]|\/)/.test(value),
 };
+const SERVER = /^https?:\/\/[^/]+$/;
+const analytics: OptionKind = {
+	expected: 'an object such as { service: "plausible", id: "docs.example.com" }, with plausible, umami or posthog',
+	accepts: (value) => {
+		const { service, id, server = "https://example.com" } = Object(value);
+		return ["plausible", "umami", "posthog"].includes(service) && text.accepts(id) && SERVER.test(String(server));
+	},
+};
+const comments: OptionKind = {
+	expected: "an object with repo, repoId, category and categoryId, which pancakemd add comments fills in",
+	accepts: (value) => {
+		const { repo, repoId, category, categoryId, everywhere = false } = Object(value);
+		return /^[\w.-]+\/[\w.-]+$/.test(String(repo)) && [repoId, category, categoryId].every(text.accepts) && flag.accepts(everywhere);
+	},
+};
 const socialImages: OptionKind = { expected: 'true, false or "site"', accepts: (value) => flag.accepts(value) || value === "site" };
 const redirects: OptionKind = { expected: 'old and new addresses, such as { "/old/": "/new/" }', accepts: names.accepts };
 const crawlers: OptionKind = {
@@ -170,6 +185,8 @@ export const CONFIG_OPTIONS: Record<keyof UserConfig, OptionKind> = {
 	head,
 	assistants,
 	feedback,
+	analytics,
+	comments,
 	printPage: flag,
 	offline: flag,
 	inlineStyles: flag,

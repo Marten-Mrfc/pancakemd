@@ -16,6 +16,7 @@ A fast docs framework. A Rust engine parses Markdown, directives and component t
 - `examples/kitchen-sink`: a page per component with every option and the awkward cases; the browser tests run on it
 - `packages/pancakemd/examples`: whole sites that `pancakemd new --example` copies; `scripts/examples.ts` builds them for the documentation
 - `packages/pancakemd/section-files`: what `pancakemd add` copies into a site; each page or folder is a section, and `src/commands/sections.ts` says what it is
+- `packages/pancakemd/page-kinds`: the outlines of `pancakemd add page`; `src/commands/add-page.ts` says what each is for. Services are in `add-service.ts`: only what PancakeMD cannot do itself, and nothing of them loads with a page
 - `docs`: PancakeMD's own documentation, built with PancakeMD; update it when an option or component changes
 - `tests`: unit, site and browser tests, and screenshots; `tests/README.md` says how to add a component; `tests/readme-pictures.ts` takes the pictures of the README, `tests/pictures.ts` and `tests/terminal-output.ts` those and the command output in `docs`
 - `bench`: generates N pages and times build and dev mode; its README has the results

@@ -734,6 +734,30 @@
 			"type": "boolean",
 			"description": "Put the styles in the pages themselves, so that a first visit shows text without waiting for a second download. A page then takes about 55 kB more room on your host. By default only for sites of up to 2,000 pages."
 		},
+		"analytics": {
+			"type": "object",
+			"description": "Count visits with Plausible, Umami or PostHog, without cookies and without their script. pancakemd add plausible fills it in.",
+			"required": ["service", "id"],
+			"additionalProperties": false,
+			"properties": {
+				"service": { "enum": ["plausible", "umami", "posthog"] },
+				"id": { "type": "string", "description": "The domain in Plausible, the website ID in Umami, or the project token in PostHog" },
+				"server": { "type": "string", "pattern": "^https?://[^/]+$", "description": "Address of your own server, or https://eu.i.posthog.com for PostHog in Europe" }
+			}
+		},
+		"comments": {
+			"type": "object",
+			"description": "A discussion on GitHub below posts, through giscus. pancakemd add comments fills it in.",
+			"required": ["repo", "repoId", "category", "categoryId"],
+			"additionalProperties": false,
+			"properties": {
+				"repo": { "type": "string", "pattern": "^[\\w.-]+/[\\w.-]+$", "description": "Owner and name, such as acme/lantern" },
+				"repoId": { "type": "string" },
+				"category": { "type": "string" },
+				"categoryId": { "type": "string" },
+				"everywhere": { "type": "boolean", "default": false, "description": "On every page, and not only on posts" }
+			}
+		},
 		"feedback": {
 			"type": "string",
 			"pattern": "^(https?://[^/]|/)",

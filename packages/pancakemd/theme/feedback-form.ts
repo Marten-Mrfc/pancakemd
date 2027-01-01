@@ -46,6 +46,7 @@ export function feedbackForm(form: HTMLFormElement, signal: AbortSignal): Answer
 		helpful = answer.value;
 		mark();
 		if (await send(false)) {
+			document.dispatchEvent(new CustomEvent("pancakemd:event", { detail: { name: "feedback", data: { helpful: helpful === "yes" } } }));
 			more.hidden = false;
 			return;
 		}

@@ -35,6 +35,8 @@ The header gets a list of languages that keeps readers on the page they are on. 
 
 [Open this site](https://pancakemd.com/demo/helpcenter/nl/), or see [how it is made](../examples/helpcenter.md).
 
+`npx pancakemd add language nl` writes the option and starts the folder with your home page.
+
 ## Publish before everything is translated
 
 A page that is not in `nl/` shows the original text under Dutch menus, with a notice above it. Links and images keep working, so translate in any order.

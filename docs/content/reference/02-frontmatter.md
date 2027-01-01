@@ -43,6 +43,7 @@ A name that does not exist gives a warning with the closest one. For a field of 
 - `layout` string, default `docs`: `wide` has no table of contents, `centered` no sidebar, and `minimal` neither. `home` makes a [landing page](../guide/landing-page.md).
 - `toc` boolean, default `true`: `false` leaves out the table of contents.
 - `autoTerms` boolean, default `true`: `false` marks no [glossary terms](../components/glossary.md) by itself on this page.
+- `comments` boolean: `true` shows [comments](../guide/feedback.md#comments-below-a-page) below the page, and `false` leaves them out below a post.
 - `feedback` boolean, default `true`: `false` leaves out "Was this page helpful?", on a site that [asks it](../guide/feedback.md).
 :::
 

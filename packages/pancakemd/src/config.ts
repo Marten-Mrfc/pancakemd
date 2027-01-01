@@ -15,7 +15,7 @@ import { PACKAGE_CONFIG, packageOptions } from "./package-config";
 import { PACKAGE } from "./package-dir";
 import { type ExtendedPackage, findPackages } from "./packages";
 import { type Repository, editPattern, repositoryAround } from "./repository";
-import type { Announcement, ApiConfig, Assistant, BrowserAiConfig, CodeConfig, CoverageSource, HeaderLink, HeadTag, Logo, Look, NavEntry, SearchOptions, SiteFooter, UserConfig, WritingOptions } from "./types";
+import type { AnalyticsConfig, Announcement, ApiConfig, Assistant, BrowserAiConfig, CodeConfig, CommentsConfig, CoverageSource, HeaderLink, HeadTag, Logo, Look, NavEntry, SearchOptions, SiteFooter, UserConfig, WritingOptions } from "./types";
 
 export interface ResolvedConfig {
 	root: string;
@@ -26,6 +26,8 @@ export interface ResolvedConfig {
 	socialImages: boolean | "site";
 	assistants: Assistant[];
 	feedback?: string;
+	analytics?: AnalyticsConfig;
+	comments?: CommentsConfig;
 	printPage: boolean;
 	offline: boolean;
 	/** Undefined until the build knows how many pages there are. */
@@ -151,6 +153,8 @@ export async function loadConfig(root: string, overrides: Pick<UserConfig, "site
 		socialImages: user.socialImages ?? "site",
 		assistants: user.assistants ?? ["chatgpt", "claude", "perplexity"],
 		feedback: user.feedback,
+		analytics: user.analytics,
+		comments: user.comments,
 		printPage: user.printPage ?? false,
 		offline: user.offline ?? false,
 		inlineStyles: user.inlineStyles,

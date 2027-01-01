@@ -51,6 +51,8 @@ export function siteInfo(config: ResolvedConfig, dev: boolean, published: Partia
 		assistants: config.assistants,
 		agentSearch: agentSearch(config, dev),
 		feedback: config.feedback ?? config.cloudflare?.feedback,
+		analytics: config.analytics,
+		comments: config.comments,
 		printPage: config.printPage && !dev,
 		offline: config.offline && !dev,
 		searchEngines: config.searchEngines,

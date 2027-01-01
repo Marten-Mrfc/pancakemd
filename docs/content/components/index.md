@@ -91,6 +91,8 @@ Plain text, lists and headings do most of the work on a good page. [Writing good
 - [Demo](./demo.md) — An example with its own source below it
 - [Glossary](./glossary.md) — Definitions of your terms where they are used
 - [Changelog](./changelog.md) — Releases with dates and tags, and a filter
+- [Roadmap](./roadmap.md) — What is planned, in progress and done
+- [Error codes](./errors.md) — Each code with its solution, found by pasting a message
 - [API pages](../guide/api.md) — A page for every endpoint in an OpenAPI file
 - [Landing page](../guide/landing-page.md) — A front page with a large title, buttons and a picture
 :::

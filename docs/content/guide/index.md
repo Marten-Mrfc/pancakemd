@@ -32,7 +32,7 @@ New here? [Get started](./start.md) takes two minutes, and [build a small site](
 :::cards
 - [Pages and navigation](./navigation.md) — How folders become addresses and a sidebar
 - [Landing page](./landing-page.md) — A front page with a large title and buttons
-- [Add a section](./sections.md) — A blog, a changelog or a list of questions with one command
+- [Add with one command](./sections.md) — A page, a blog, another language or a service
 - [Search](./search.md) — What readers can type, and how to steer the results
 - [Document an API](./api.md) — A page for every endpoint of an OpenAPI file
 - [Blog](./blog.md) — Dated posts with authors, tags and a feed
@@ -65,6 +65,7 @@ New here? [Get started](./start.md) takes two minutes, and [build a small site](
 - [Accessibility](./accessibility.md) — What works for every reader, and what you have to do
 - [AI assistants](./ai.md) — Your docs in ChatGPT, Claude and coding assistants
 - [Feedback and comments](./feedback.md) — "Was this page helpful?", and a discussion below a page
+- [Visitor counts](./analytics.md) — Plausible, Umami or PostHog, without cookies
 - [Print and offline](./print-offline.md) — A PDF, and a copy without internet
 :::
 

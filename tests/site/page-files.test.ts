@@ -96,6 +96,7 @@ const INSIDE: Record<string, string[]> = {
 	Cmd: ["[data-copy-failed]"],
 	Code: [":root", ".pc-pre", ".pc-line", ":is(.pc-line", ":has(> code", ".pc-fold", ".pc-note", ...[..."cpksnftyaebi"].map((kind) => `.pc-${kind}`)],
 	CopyButton: [".pc-copy"],
+	Errors: [".pc-error"],
 	Home: [".pc-", "[data-pc-layout=]"],
 	NotFound: [".pc-not"],
 	Details: [".pc-chevron", ".pc-more", "[open] > summary"],

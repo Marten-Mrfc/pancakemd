@@ -6,7 +6,16 @@ All notable changes to PancakeMD are written here. The format is [Keep a Changel
 
 ### Added
 
-- `pancakemd add blog` makes a [section](https://pancakemd.com/guide/sections/) that is ready to fill. There are seven: `blog`, `changelog`, `api`, `tutorial`, `faq`, `troubleshooting` and `glossary`. `changelog` shows the `CHANGELOG.md` of your project when there is one. Without a name, the command lets you choose
+- `pancakemd add` shows what you can add to your site, with a preview of each choice. Move with the arrow keys or type a few letters, and go back with Escape
+- `pancakemd add blog` makes a [section](https://pancakemd.com/guide/sections/) that is ready to fill. There are nine: `blog`, `changelog`, `api`, `tutorial`, `faq`, `troubleshooting`, `glossary`, `roadmap` and `errors`. `changelog` shows the `CHANGELOG.md` of your project when there is one
+- `pancakemd add page` asks what kind of page you want, where it goes and what it is called, and starts it with an outline. In a script: `pancakemd add page guide/backup --kind how-to`
+- `pancakemd add language nl` lists the language in your config and starts its folder with your home page
+- `pancakemd add cloudflare` and `pancakemd add github-pages` set up a host. The workflow for GitHub also builds each pull request, and stops it on a broken link
+- `analytics` counts visits, searches without a result and missing pages with Plausible, Umami or PostHog, [without cookies and without loading their script](https://pancakemd.com/guide/analytics/). `pancakemd add plausible` fills it in
+- `comments` shows a discussion on GitHub below your posts, and loads it when a reader gets there. `pancakemd add comments` looks up the codes that giscus needs
+- `:::roadmap` shows [what is planned, in progress and done](https://pancakemd.com/components/roadmap/) in columns, with a bar for plans that have steps
+- `:::errors` makes a [list of error codes](https://pancakemd.com/components/errors/). Readers paste the message they got and see the solution, and your app can link to each code
+- Scripts can listen to `pancakemd:event` to hear about searches and answers to "Was this page helpful?"
 - A theme that sites share through `extends` can have a folder `sections`, with pages of your own for `pancakemd add`
 
 ## [0.2.0] - 2027-01-01

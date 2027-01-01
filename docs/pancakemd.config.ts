@@ -28,7 +28,7 @@ export default defineConfig({
 			{ label: "Arrange", items: ["navigation", "landing-page", "sections", "search", "api", "blog", "languages", "versions"] },
 			{ label: "Make it yours", items: ["styles", "header-footer", "components", "scripts", "sharing"] },
 			{ label: "Publish", items: ["publishing", "cloudflare", "private-site", "being-found"] },
-			{ label: "For your readers", items: ["accessibility", "ai", "feedback", "print-offline"] },
+			{ label: "For your readers", items: ["accessibility", "ai", "feedback", "analytics", "print-offline"] },
 			{ label: "Move and update", items: ["any-folder", "moving", "updating", "comparison"] },
 		],
 		components: [
@@ -37,7 +37,7 @@ export default defineConfig({
 			{ label: "More with code", items: ["code-groups", "tested-code", "playground", "tour", "try", "logs", "replay", "math"] },
 			{ label: "Pictures and drawings", items: ["video", "compare", "hotspots", "chart", "diagrams", "flow"] },
 			{ label: "Questions and choices", items: ["audience", "wizard", "decide", "checklist", "quiz", "spoiler"] },
-			{ label: "Reference", items: ["fields", "demo", "glossary", "changelog"] },
+			{ label: "Reference", items: ["fields", "demo", "glossary", "changelog", "roadmap", "errors"] },
 		],
 	},
 	links: [{ label: "GitHub", href: "https://github.com/Marten-Mrfc/pancakemd", icon: "github" }],

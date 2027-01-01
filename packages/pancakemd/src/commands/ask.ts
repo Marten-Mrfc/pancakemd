@@ -12,16 +12,20 @@ export class CancelledError extends Error {
 	override readonly name = "CancelledError";
 }
 
+/** Escape at a question that has one before it. */
+export const BACK = Symbol("back");
+
 const UP = new Set(["\x1b[A", "\x1bOA", "k"]);
 const DOWN = new Set(["\x1b[B", "\x1bOB", "j", "\t"]);
-const ENTER = new Set(["\r", "\n"]);
+export const ENTER = new Set(["\r", "\n"]);
+export const ESCAPE = "\x1b";
 const CANCEL = new Set(["\x03", "\x04", "\x1b"]);
 
 /** Pasted text and quick keys come in one piece. An arrow is a few characters. */
 const KEYS = /\x1b[[O][\d;]*[A-Za-z~]|./gsu;
 
-/** Gives each key to `press` until that returns an answer. */
-async function read<T>(press: (key: string) => T | undefined): Promise<T> {
+/** Gives each key to `press` until that returns an answer. With `isBack`, `press` gets Escape too. */
+export async function read<T>(press: (key: string) => T | undefined, isBack = false): Promise<T> {
 	const input = process.stdin;
 	input.setRawMode(true);
 	input.resume();
@@ -29,7 +33,7 @@ async function read<T>(press: (key: string) => T | undefined): Promise<T> {
 		return await new Promise((resolve, reject) => {
 			const onData = (data: Buffer | string) => {
 				for (const key of String(data).match(KEYS) ?? []) {
-					if (CANCEL.has(key)) {
+					if (CANCEL.has(key) && !(isBack && key === ESCAPE)) {
 						input.off("data", onData);
 						reject(new CancelledError());
 						return;
@@ -50,26 +54,41 @@ async function read<T>(press: (key: string) => T | undefined): Promise<T> {
 	}
 }
 
-function draw(lines: string[], before: number): void {
+export function draw(lines: string[], before: number): void {
 	const up = before > 0 ? `\x1b[${before}A` : "";
 	process.stdout.write(atOnce(`${up}\r\x1b[J${lines.join("\n")}\n`));
 }
 
-const asked = (question: string) => `  ${color.accent("?")} ${color.bold(question)}`;
-const answered = (question: string, answer: string) => `  ${color.green("✓")} ${question} ${color.accent(answer)}`;
+/** Takes away the last lines on the screen. */
+export function erase(lines: number): void {
+	process.stdout.write(atOnce(`\x1b[${lines}A\r\x1b[J`));
+}
+
+export const asked = (question: string) => `  ${color.accent("?")} ${color.bold(question)}`;
+export const answered = (question: string, answer: string) => `  ${color.green("✓")} ${question} ${color.accent(answer)}`;
+
+interface TextOptions {
+	/** Says what the text leads to, while somebody types. */
+	hint?: (text: string) => string;
+}
 
 /** A line of text. `check` says what is wrong with it. */
-export async function askText(question: string, usual: string, check: (text: string) => string | undefined): Promise<string> {
+export async function askText(question: string, usual: string, check: (text: string) => string | undefined, options?: TextOptions): Promise<string>;
+export async function askText(question: string, usual: string, check: (text: string) => string | undefined, options: TextOptions & { back: true }): Promise<string | typeof BACK>;
+export async function askText(question: string, usual: string, check: (text: string) => string | undefined, { hint, back }: TextOptions & { back?: boolean } = {}): Promise<string | typeof BACK> {
 	let text = "";
 	let problem: string | undefined;
 	let height = 0;
 	const show = () => {
-		const lines = [`${asked(question)} ${text}${color.dim(text ? "" : usual)}`, ...(problem ? [`    ${color.red(problem)}`] : [])];
+		const lines = [`${asked(question)} ${text}${color.dim(text ? "" : usual)}`, ...(problem ? [`    ${color.red(problem)}`] : hint ? [`    ${color.dim(hint(text.trim() || usual))}`] : [])];
 		draw(lines, height);
 		height = lines.length;
 	};
 	show();
-	const answer = await read((key) => {
+	const answer = await read<string | typeof BACK>((key) => {
+		if (key === ESCAPE) {
+			return BACK;
+		}
 		if (ENTER.has(key)) {
 			problem = check(text.trim() || usual);
 			if (!problem) {
@@ -84,7 +103,11 @@ export async function askText(question: string, usual: string, check: (text: str
 		}
 		show();
 		return undefined;
-	});
+	}, back);
+	if (answer === BACK) {
+		erase(height);
+		return BACK;
+	}
 	draw([answered(question, answer)], height);
 	return answer;
 }

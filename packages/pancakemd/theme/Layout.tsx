@@ -1,5 +1,5 @@
 import { Html, type LayoutProps, type RenderContext, markdownHref, once } from "pancakemd";
-import { Announcement, Breadcrumbs, Content, Feedback, Footer, Head, Header, Home, PageActions, PageMeta, PageNotice, PageTitle, Pager, SidebarEdge, Toc } from "pancakemd/components";
+import { Analytics, Announcement, Breadcrumbs, Comments, Content, Feedback, Footer, Head, Header, Home, PageActions, PageMeta, PageNotice, PageTitle, Pager, SidebarEdge, Toc } from "pancakemd/components";
 import { inline } from "./inline";
 import { layoutOf } from "./layouts";
 import { restoreSidebar } from "./sidebar-state";
@@ -49,6 +49,7 @@ export default function Layout(given: LayoutProps, { t, warn }: RenderContext) {
 									<Feedback {...props} />
 									<PageMeta {...props} />
 									<Pager {...props} />
+									<Comments {...props} />
 								</>
 							)}
 							<span hidden />
@@ -56,6 +57,7 @@ export default function Layout(given: LayoutProps, { t, warn }: RenderContext) {
 					</div>
 				</div>
 				<Footer {...props} />
+				<Analytics {...props} />
 				<span id="pc-end" hidden />
 			</body>
 		</html>

@@ -29,6 +29,8 @@ export const PageActions: LayoutPart = component("PageActions");
 export const Home: LayoutPart = component("Home");
 export const Content: LayoutPart = component("Content");
 export const Feedback: LayoutPart = component("Feedback");
+export const Comments: LayoutPart = component("Comments");
+export const Analytics: LayoutPart = component("Analytics");
 export const PageMeta: LayoutPart = component("PageMeta");
 export const Pager: LayoutPart = component("Pager");
 export const Toc: LayoutPart = component("Toc");
@@ -36,7 +38,7 @@ export const Announcement: LayoutPart = component("Announcement");
 export const Footer: LayoutPart = component("Footer");
 
 /** Parts that are not a place on the page, or whose place has no room beside it. */
-const WITHOUT_SLOTS = new Set(["Layout", "Head", "SocialCard", "SidebarMore", "PageActions"]);
+const WITHOUT_SLOTS = new Set(["Layout", "Head", "SocialCard", "SidebarMore", "PageActions", "Analytics"]);
 
 /** Whether `Footer.before.tsx` and `Footer.after.tsx` work for a component. */
 export function hasSlots(name: string): boolean {
@@ -67,6 +69,8 @@ export const LAYOUT_PARTS: ReadonlySet<string> = new Set([
 	"Content",
 	"Home",
 	"Feedback",
+	"Comments",
+	"Analytics",
 	"PageMeta",
 	"Pager",
 	"Toc",

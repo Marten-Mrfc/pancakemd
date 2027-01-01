@@ -3,12 +3,11 @@ import { dirname, join, relative } from "node:path";
 import { type ResolvedConfig, loadConfig } from "../config";
 import { PAGE } from "../content";
 import { fileLink } from "../file-link";
-import { banner, color, heading, info, pathText, rows, success } from "../log";
+import { banner, color, info, pathText, success } from "../log";
 import { PACKAGE } from "../package-dir";
 import { displayPath, slashes } from "../paths";
 import { pageRoute } from "../routes";
 import { nearest } from "../suggest";
-import { askChoice } from "./ask";
 import { ABOUT } from "./sections";
 
 const SECTIONS = join(PACKAGE, "section-files");
@@ -17,7 +16,7 @@ const CHANGELOG = "CHANGELOG.md";
 /** Files whose text can name the day. Others are copied as they are. */
 const TEXT = /\.(?:mdx?|ya?ml|json|csv|txt)$/i;
 
-interface Section {
+export interface Section {
 	name: string;
 	/** What it is, for the list to choose from. */
 	about: string;
@@ -41,13 +40,13 @@ function findSections({ packages }: Pick<ResolvedConfig, "packages">): Map<strin
 	return new Map([...own, ...shared].map((section) => [section.name, section]));
 }
 
-function entries(folder: string): Dirent[] {
+export function entries(folder: string): Dirent[] {
 	const found = existsSync(folder) ? readdirSync(folder, { withFileTypes: true }) : [];
 	return found.filter((entry) => !entry.name.startsWith(".") && (entry.isDirectory() || PAGE.test(entry.name)));
 }
 
 /** What a page or folder is called in an address, without the number that gives it a place. */
-function nameOf(entry: Dirent): string {
+export function nameOf(entry: Dirent): string {
 	return pageRoute(entry.name).replaceAll("/", "").toLowerCase();
 }
 
@@ -55,29 +54,14 @@ function nameOf(entry: Dirent): string {
 const API_FILE = /^(?:api|openapi|swagger)\.(?:ya?ml|json)$/i;
 
 /** What in the content folder has the address of a section already. */
-function takenBy(name: string, content: string): string | undefined {
+export function takenBy(name: string, content: string): string | undefined {
 	const page = entries(content).find((entry) => nameOf(entry) === name)?.name;
 	return page ?? (name === "api" ? readdirSync(content).find((file) => API_FILE.test(file)) : undefined);
 }
 
-/** Without a name: a list to choose from in a terminal, and only the list elsewhere. */
-export async function askSection(root: string, canAsk: boolean): Promise<void> {
-	const config = await loadConfig(root);
-	banner("add", root);
-	const free = [...findSections(config).values()].filter(({ name }) => !takenBy(name, config.content));
-	if (free.length === 0) {
-		info("This site has every section already\n");
-		return;
-	}
-	if (!canAsk) {
-		heading("Sections", "pancakemd add <name>");
-		rows(free.map(({ name, about }) => ({ name, text: about })));
-		console.log("");
-		return;
-	}
-	const section = await askChoice("What do you want to add?", free.map((item) => ({ name: item.name, note: item.about, value: item })));
-	console.log("");
-	print(config, write(config, [section]));
+/** The sections that a site does not have yet. */
+export function freeSections(config: ResolvedConfig): Section[] {
+	return [...findSections(config).values()].filter(({ name }) => !takenBy(name, config.content));
 }
 
 /** Copies sections into the content folder. Writes nothing when one of them is not known or already there. */
@@ -100,7 +84,7 @@ export async function add(root: string, names: string[], options: { quiet?: bool
 	return added;
 }
 
-function write(config: ResolvedConfig, sections: Section[]): Added[] {
+export function write(config: ResolvedConfig, sections: Section[]): Added[] {
 	const { content, root } = config;
 	for (const { name } of sections) {
 		const taken = takenBy(name, content);
@@ -110,16 +94,24 @@ function write(config: ResolvedConfig, sections: Section[]): Added[] {
 	}
 	return sections.map(({ name, source }) => {
 		const changelog = source === join(SECTIONS, "changelog.md") ? findChangelog(root) : undefined;
-		const files = statSync(source).isDirectory() ? readdirSync(source, { recursive: true, encoding: "utf8" }).filter((file) => statSync(join(source, file)).isFile()).sort() : [""];
-		const places = files.map((file) => slashes(join(name, file)) + (file ? "" : source.slice(source.lastIndexOf("."))));
-		for (const [index, file] of files.entries()) {
-			const target = join(content, places[index] as string);
-			const text = changelog ? includePage(source, slashes(relative(content, changelog))) : filled(join(source, file));
+		const files = filesOf({ name, source });
+		for (const [place, file] of files) {
+			const target = join(content, place);
+			const text = changelog ? includePage(source, slashes(relative(content, changelog))) : filled(file);
 			mkdirSync(dirname(target), { recursive: true });
 			writeFileSync(target, text);
 		}
-		return { name, files: places, address: `${config.base}${name}/`, changelog };
+		return { name, files: [...files.keys()], address: `${config.base}${name}/`, changelog };
 	});
+}
+
+/** Where each file of a section goes in the content folder, with the one it is copied from. */
+export function filesOf({ name, source }: Pick<Section, "name" | "source">): Map<string, string> {
+	if (!statSync(source).isDirectory()) {
+		return new Map([[name + source.slice(source.lastIndexOf(".")), source]]);
+	}
+	const files = readdirSync(source, { recursive: true, encoding: "utf8" }).filter((file) => statSync(join(source, file)).isFile()).sort();
+	return new Map(files.map((file) => [slashes(join(name, file)), join(source, file)]));
 }
 
 function filled(file: string): string | Buffer {
@@ -127,7 +119,7 @@ function filled(file: string): string | Buffer {
 }
 
 /** The day where the writer is, which is not always the day in UTC. */
-function today(): string {
+export function today(): string {
 	const now = new Date();
 	return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
 }
@@ -151,7 +143,7 @@ function findChangelog(root: string): string | undefined {
 	}
 }
 
-function print({ content, nav, outline }: ResolvedConfig, added: Added[]): void {
+export function print({ content, nav, outline }: ResolvedConfig, added: Added[]): void {
 	for (const { name, files, address, changelog } of added) {
 		success(`Added ${color.bold(name)} at ${color.accent(address)}\n`);
 		for (const file of files) {

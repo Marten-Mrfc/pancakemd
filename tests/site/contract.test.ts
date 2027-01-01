@@ -45,6 +45,8 @@ function everything(more: Record<string, string> = {}): TestSite {
 	socialImages: false,
 	printPage: true,
 	announcement: "News",
+	analytics: { service: "plausible", id: "docs.example.com" },
+	comments: { repo: "acme/lantern", repoId: "R_1", category: "Announcements", categoryId: "DIC_1", everywhere: true },
 	editLink: "https://example.com/edit/{path}",
 	languages: ["en", "nl"],
 	versions: [{ label: "2" }, { label: "1", href: "https://example.com/1/" }],

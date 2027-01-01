@@ -56,6 +56,7 @@
 		"theme",
 		"fonts",
 		"examples",
+		"page-kinds",
 		"section-files",
 		"native",
 		"tsconfig.base.json",

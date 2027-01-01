@@ -27,6 +27,14 @@ They all show the same site. Is it [only for some people](./private-site.md)? Th
 
 ## GitHub Pages
 
+```sh
+npx pancakemd add github-pages
+```
+
+This writes the address in your config, and a workflow that publishes the site when you push. It also builds each pull request, and stops it on a broken link. What is left for you is one setting at GitHub, and the command gives you the link to it.
+
+### Or write it yourself
+
 Fill this in, and the files below are right for your repository:
 
 :::try[Your repository]

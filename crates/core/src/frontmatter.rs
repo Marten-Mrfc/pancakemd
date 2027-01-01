@@ -51,6 +51,7 @@ const FIELDS: &[(&str, Type)] = &[
     ("authors", Type::Any),
     ("author", Type::Any),
     ("feedback", Type::Flag),
+    ("comments", Type::Flag),
     ("unlisted", Type::Flag),
     ("postsPerPage", Type::Any),
 ];

@@ -1,9 +1,15 @@
-Usage  pancakemd add [section...] [options]
+Usage  pancakemd add [name...] [options]
 
 Examples:
-  pancakemd add blog              A list of posts, with the first one
-  pancakemd add changelog faq     More than one at a time
-  pancakemd add blog --site docs  To the site in another folder
+  pancakemd add                    See everything, and choose with the arrow keys
+  pancakemd add page guide/backup  One page; it asks what kind
+  pancakemd add blog faq           Sections, one or more at a time
+  pancakemd add language nl        Your site in Dutch too
+  pancakemd add cloudflare         A service
 
 Options:
-      --site <dir>  Site folder (default: the current folder)
+      --kind <kind>   For a page: how-to, tutorial, reference, explanation, troubleshooting, post or blank
+      --title <text>  For a page: its title (default: made from the address)
+      --from <code>   For a language: the one that the site has now (default: en)
+      --server <url>  For Plausible, Umami and PostHog: the address of your own server
+      --site <dir>    Site folder (default: the current folder)

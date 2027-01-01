@@ -50,6 +50,20 @@ export function repositoryAround(folder: string): Repository | undefined {
 	return { root: git.root, name: web && nameOf(web.repo), web: web && SHOW[web.host]?.(web.repo, defaultBranch(git), "{path}") };
 }
 
+export interface GithubRepository {
+	root: string;
+	owner: string;
+	name: string;
+	branch: string;
+}
+
+/** The repository at github.com that a folder is in. */
+export function githubRepository(folder: string): GithubRepository | undefined {
+	const git = findGit(folder);
+	const [, owner, name] = /^https:\/\/github\.com\/([^/]+)\/([^/]+)$/.exec((git && onWeb(git)?.repo) ?? "") ?? [];
+	return git && owner && name ? { root: git.root, owner, name, branch: defaultBranch(git) } : undefined;
+}
+
 /** The owner, when the repository only says that it holds documentation. */
 function nameOf(repo: string): string | undefined {
 	const [owner, name] = repo.split("/").slice(-2);

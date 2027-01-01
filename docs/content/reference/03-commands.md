@@ -198,12 +198,21 @@ Without a name, `pancakemd new` also asks where the site goes and what it starts
 ## Add
 
 ```sh
-npx pancakemd add blog
+npx pancakemd add
 ```
 
-Copies a [ready-made section](../guide/sections.md) into your content folder: `blog`, `changelog`, `api`, `tutorial`, `faq`, `troubleshooting` or `glossary`. It takes several names at once. Without a name, it shows the sections that your site does not have yet, and in a terminal you can choose one.
+Lets you [choose what to add](../guide/sections.md), with a preview of each choice. Outside a terminal it prints the list. With a name it adds that one:
 
-It never changes a file that exists. When one of the sections is already there, it adds none of them.
+| Command | Adds |
+|---|---|
+| `add page guide/backup` | A page. In a terminal it asks for the kind, unless `--kind` says it |
+| `add blog faq` | One or more sections: `blog`, `changelog`, `api`, `tutorial`, `faq`, `troubleshooting`, `glossary`, `roadmap` and `errors` |
+| `add language nl de` | One or more languages |
+| `add cloudflare`, `add github-pages` | A host |
+| `add plausible docs.example.com` | A visitor counter with its id. Also `umami` and `posthog` |
+| `add comments acme/lantern` | Comments in the discussions of a repository |
+
+A page that exists never changes. When one of the sections is already there, it adds none of them.
 
 ::options{from="../_terminal/help-add.txt#options" prefix=add}
 

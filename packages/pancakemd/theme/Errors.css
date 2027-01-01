@@ -1,0 +1,178 @@
+.pc-errors {
+	container: pc-errors / inline-size;
+	margin-block: var(--pc-space-6);
+}
+
+.pc-errors-tools {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--pc-space-2) var(--pc-space-4);
+	margin-block-end: var(--pc-space-4);
+}
+
+.pc-errors-filter {
+	display: none;
+	flex: 1 1 16rem;
+	align-items: center;
+	gap: var(--pc-space-2);
+	min-width: 0;
+	padding-inline: var(--pc-space-3);
+	border: 1px solid var(--pc-border-strong);
+	border-radius: var(--pc-radius);
+	background: var(--pc-raised);
+	color: var(--pc-muted);
+}
+
+@media (scripting: enabled) {
+	.pc-errors-filter {
+		display: flex;
+	}
+}
+
+.pc-errors-filter:focus-within {
+	border-color: var(--pc-focus);
+	box-shadow: 0 0 0 1px var(--pc-focus);
+}
+
+.pc-errors-filter > input {
+	flex: 1;
+	min-width: 0;
+	height: 2.4rem;
+	padding: 0;
+	border: 0;
+	outline: 0;
+	background: none;
+	color: var(--pc-text);
+}
+
+.pc-errors-count {
+	margin: 0;
+	color: var(--pc-muted);
+	font-size: var(--pc-text-sm);
+	font-variant-numeric: tabular-nums;
+}
+
+.pc-errors-group[hidden] {
+	display: none;
+}
+
+.pc-errors-list {
+	border: 1px solid var(--pc-border);
+	border-radius: var(--pc-radius-l);
+	background: var(--pc-raised);
+}
+
+.pc-error + .pc-error {
+	border-block-start: 1px solid var(--pc-border);
+}
+
+.pc-error[hidden] {
+	display: none;
+}
+
+.pc-error {
+	scroll-margin-block-start: calc(var(--pc-header-height) + var(--pc-space-4));
+}
+
+.pc-error > summary {
+	position: relative;
+	display: flex;
+	align-items: baseline;
+	gap: var(--pc-space-3);
+	padding: var(--pc-space-3) var(--pc-space-5);
+	list-style: none;
+	cursor: pointer;
+}
+
+.pc-error > summary::-webkit-details-marker {
+	display: none;
+}
+
+.pc-error > summary > .pc-chevron {
+	flex: none;
+	align-self: center;
+	margin-inline-start: auto;
+}
+
+.pc-error > summary:hover > .pc-chevron {
+	color: var(--pc-text);
+}
+
+.pc-error > summary :is(h2, h3, h4, h5, h6) {
+	display: grid;
+	grid-template-columns: var(--pc-error-code, 7.5rem) minmax(0, 1fr);
+	gap: 0 var(--pc-space-3);
+	margin: 0;
+	padding: 0;
+	border: 0;
+	font-size: var(--pc-text-md);
+	font-weight: 550;
+	line-height: 1.5;
+	letter-spacing: normal;
+}
+
+.pc-error > summary code {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--pc-danger-text);
+	font-size: 0.9375em;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.pc-error-place {
+	position: absolute;
+	inset-block-start: 0;
+	scroll-margin-block-start: calc(var(--pc-header-height) + var(--pc-space-4));
+}
+
+.pc-error-body {
+	padding: 0 var(--pc-space-5) var(--pc-space-5);
+	padding-inline-start: calc(var(--pc-space-5) + var(--pc-error-code, 7.5rem) + var(--pc-space-3));
+}
+
+/* Without room for two columns the code stands above its message. */
+@container pc-errors (width < 32rem) {
+	.pc-error > summary :is(h2, h3, h4, h5, h6) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.pc-error-body {
+		padding-inline-start: var(--pc-space-5);
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	@supports (interpolate-size: allow-keywords) {
+		.pc-error::details-content {
+			block-size: 0;
+			overflow: clip;
+			opacity: 0;
+			interpolate-size: allow-keywords;
+			transition:
+				block-size var(--pc-normal) var(--pc-ease),
+				opacity var(--pc-normal) var(--pc-ease),
+				content-visibility var(--pc-normal) allow-discrete;
+		}
+
+		.pc-error[open]::details-content {
+			block-size: auto;
+			opacity: 1;
+		}
+	}
+}
+
+@media print {
+	.pc-errors-tools {
+		display: none;
+	}
+
+	.pc-error::details-content {
+		display: block;
+		block-size: auto;
+		content-visibility: visible;
+		opacity: 1;
+	}
+}

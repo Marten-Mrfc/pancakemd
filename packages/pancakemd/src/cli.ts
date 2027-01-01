@@ -268,22 +268,62 @@ const COMMANDS: Record<string, Command> = {
 		},
 	},
 	add: {
-		summary: "Add a section to your site, such as a blog; without a name, choose one",
+		summary: "Add a page, a section such as a blog, a language or a service; without a name, choose one",
 		examples: [
-			["pancakemd add blog", "A list of posts, with the first one"],
-			["pancakemd add changelog faq", "More than one at a time"],
-			["pancakemd add blog --site docs", "To the site in another folder"],
+			["pancakemd add", "See everything, and choose with the arrow keys"],
+			["pancakemd add page guide/backup", "One page; it asks what kind"],
+			["pancakemd add blog faq", "Sections, one or more at a time"],
+			["pancakemd add language nl", "Your site in Dutch too"],
+			["pancakemd add cloudflare", "A service"],
 		],
-		names: "[section...]",
+		names: "[name...]",
 		options: {
+			kind: { type: "string", value: "<kind>", description: "For a page: how-to, tutorial, reference, explanation, troubleshooting, post or blank" },
+			title: { type: "string", value: "<text>", description: "For a page: its title (default: made from the address)" },
+			from: { type: "string", value: "<code>", description: "For a language: the one that the site has now (default: en)" },
+			server: { type: "string", value: "<url>", description: "For Plausible, Umami and PostHog: the address of your own server" },
 			site: { type: "string", value: "<dir>", description: "Site folder (default: the current folder)" },
 		},
-		run: async (root, _values, names) => {
-			const { add, askSection } = await import("./commands/add");
-			if (names.length === 0) {
-				await askSection(root, isInteractive());
+		run: async (root, values, names) => {
+			const [what, ...rest] = names;
+			const canAsk = isInteractive();
+			if (what === undefined) {
+				const { askWhat } = await import("./commands/add-menu");
+				await askWhat(root, canAsk);
 				return 0;
 			}
+			if (what === "page") {
+				const { addPage, askPage } = await import("./commands/add-page");
+				const given = { path: rest[0], kind: string(values.kind), title: string(values.title) };
+				if (rest.length > 1) {
+					throw new UsageError(`Expected one address, got ${rest.join(", ")}`);
+				}
+				if (canAsk && (!given.path || !given.kind)) {
+					await askPage(root, given);
+				} else if (given.path) {
+					await addPage(root, given);
+				} else {
+					throw new UsageError("Write where the page goes, such as pancakemd add page guide/backup");
+				}
+				return 0;
+			}
+			if (what === "language") {
+				const { addLanguages, askLanguage } = await import("./commands/add-language");
+				if (rest.length > 0) {
+					await addLanguages(root, rest, { from: string(values.from) });
+				} else if (canAsk) {
+					await askLanguage(root);
+				} else {
+					throw new UsageError("Write the code of the language, such as pancakemd add language nl");
+				}
+				return 0;
+			}
+			const { SERVICES, addService } = await import("./commands/add-service");
+			if (Object.hasOwn(SERVICES, what)) {
+				await addService(root, what, { id: rest[0], server: string(values.server), canAsk });
+				return 0;
+			}
+			const { add } = await import("./commands/add");
 			await add(root, names);
 			return 0;
 		},

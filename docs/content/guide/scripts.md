@@ -37,7 +37,7 @@ In Chrome, a link to another page does not load a new document: the new page tak
 
 ### A tag from a service
 
-Visitor counters, chat buttons and the like give you a `<script>` tag to paste. Write it as an option instead:
+For Plausible, Umami and PostHog there is [an option](./analytics.md) that loads nothing of them. Visitor counters, chat buttons and the like give you a `<script>` tag to paste. Write it as an option instead:
 
 ```html
 <script defer data-domain="docs.example.com" src="https://stats.example.com/script.js"></script>

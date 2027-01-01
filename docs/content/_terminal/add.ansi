@@ -1,0 +1,26 @@
+  [94m?[39m [1mWhat do you want to add?[22m [2mtype to search[22m
+
+    [2mPages[22m                      [2m│[22m  [1mpage[22m
+    [94m› page[39m                     [2m│[22m  [2mOne new page, with an outline to fill in[22m
+      language                 [2m│[22m
+                               [2m│[22m  how-to           [2mSteps to get one thing done[22m
+    [2mSections[22m                   [2m│[22m  tutorial         [2mA first result, for somebody new[22m
+      blog                     [2m│[22m  reference        [2mOptions and values to look up[22m
+      changelog                [2m│[22m  explanation      [2mHow something works, and why[22m
+      api                      [2m│[22m  troubleshooting  [2mFrom what you see to the soluti…[22m
+      tutorial                 [2m│[22m  blank            [2mOnly a title[22m
+      faq                      [2m│[22m
+      troubleshooting          [2m│[22m
+      glossary                 [2m│[22m
+      roadmap                  [2m│[22m
+      errors                   [2m│[22m
+                               [2m│[22m
+    [2mServices[22m                   [2m│[22m
+      cloudflare               [2m│[22m
+      github-pages             [2m│[22m
+      plausible                [2m│[22m
+      umami                    [2m│[22m
+      posthog                  [2m│[22m
+      comments                 [2m│[22m
+
+    [2m↑↓ move   Enter choose   Esc stop[22m

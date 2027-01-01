@@ -36,6 +36,8 @@ export const SHAPES: Record<string, Shape> = {
 	writing: { names: ["words", "sentence"] },
 	aiCrawlers: { names: ["training", "search", "assistants", "bots"] },
 	webmcp: { names: ["originTrial"], required: ["originTrial"] },
+	analytics: { names: ["service", "id", "server"], required: ["service", "id"] },
+	comments: { names: ["repo", "repoId", "category", "categoryId", "everywhere"], required: ["repo", "repoId", "category", "categoryId"] },
 	cloudflare: { names: ["name", "domain", "search", "mcp", "feedback"] },
 	browserAi: { names: ["summary", "ask"] },
 	api: { names: ["console", "samples"] },

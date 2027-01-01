@@ -34,59 +34,34 @@ Nothing else is sent. In `pancakemd dev` you see the question, but answers go no
 
 ## What to do with them
 
-One "no" says little. Look for the page with the most of them, and read the messages with it. Most of the time a step is missing, or the page is about something else than its title says. Do the same with [searches without a result](./search.md#hear-what-was-not-found): those are pages that you have not written yet.
+One "no" says little. Look for the page with the most of them, and read the messages with it. Most of the time a step is missing, or the page is about something else than its title says. Do the same with [searches without a result](./search.md#hear-what-was-not-found): those are pages that you have not written yet. A [visitor counter](./analytics.md) keeps those for you.
 
 ## Comments below a page
 
-[giscus](https://giscus.app) shows a discussion on GitHub below a page. Readers with a GitHub account can answer there. It is free and has no trackers. You need a public repository with Discussions turned on and the giscus app installed.
+```sh
+npx pancakemd add comments
+```
 
-<Steps>
+Your posts now have a discussion on GitHub below them, through [giscus](https://giscus.app). Readers with a GitHub account can answer there. It is free and has no trackers.
 
-1. Fill in your repository on [giscus.app](https://giscus.app). It gives you four values.
-2. Put those in this script:
+Your repository has to be public, with these two turned on:
 
-   ```ts title="components/comments.client.ts" {4-7}
-   import { behavior } from "pancakemd/client";
+1. **Discussions**, in the settings of the repository.
+2. The [giscus app](https://github.com/apps/giscus), for that repository.
 
-   const SETTINGS = {
-   	repo: "acme/lantern",
-   	repoId: "R_…",
-   	category: "Announcements",
-   	categoryId: "DIC_…",
-   	mapping: "pathname",
-   };
+The command asks giscus for the codes of your repository and writes them in the config:
 
-   const theme = () => {
-   	const chosen = document.documentElement.dataset.pcTheme;
-   	return chosen ?? "preferred_color_scheme";
-   };
+```ts title="pancakemd.config.ts"
+export default defineConfig({
+	comments: {
+		repo: "acme/lantern",
+		repoId: "R_…",
+		category: "Announcements",
+		categoryId: "DIC_…",
+	},
+});
+```
 
-   export default behavior(".comments", (element, { signal }) => {
-   	const script = document.createElement("script");
-   	script.src = "https://giscus.app/client.js";
-   	script.crossOrigin = "anonymous";
-   	Object.assign(script.dataset, SETTINGS, { theme: theme(), loading: "lazy" });
-   	element.append(script);
+Every page with a `date` has comments then. `comments: true` in the frontmatter of another page adds them there, and `comments: false` leaves them out below a post. For all pages, write `everywhere: true` in the config.
 
-   	const follow = new MutationObserver(() => {
-   		const frame = element.querySelector("iframe");
-   		frame?.contentWindow?.postMessage({ giscus: { setConfig: { theme: theme() } } }, "https://giscus.app");
-   	});
-   	follow.observe(document.documentElement, { attributeFilter: ["data-pc-theme"] });
-   	signal.addEventListener("abort", () => follow.disconnect());
-   });
-   ```
-
-3. Show it below the posts of a [blog](./blog.md). Leave out the condition to have it below every page:
-
-   ```tsx title="components/PageMeta.after.tsx"
-   import type { LayoutProps } from "pancakemd";
-
-   export default function Comments({ page }: LayoutProps) {
-   	return page.frontmatter.date ? <div class="comments" /> : null;
-   }
-   ```
-
-</Steps>
-
-The comments load when a reader gets near them, from giscus.app and GitHub. If your site has a privacy statement, name them there.
+The discussion loads when a reader gets near it, so a page opens as fast as before. It comes from giscus.app and GitHub. If your site has a privacy statement, name them there.

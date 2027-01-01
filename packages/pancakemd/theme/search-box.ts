@@ -229,7 +229,9 @@ export function searchBox(dialog: HTMLDialogElement, arrived: string, signal: Ab
 				shown = typed;
 				showAreas(view.areas ?? []);
 				show(view.groups, view.message, view.quiet);
-				status.toggleAttribute("data-pc-none", view.matched === NOTHING && Boolean(view.message));
+				const isNothing = view.matched === NOTHING && Boolean(view.message);
+				status.toggleAttribute("data-pc-none", isNothing);
+				document.dispatchEvent(new CustomEvent("pancakemd:event", { detail: { name: "search", data: { query: typed.trim(), found: !isNothing } } }));
 			}
 		} catch (error) {
 			if (mine === turn) {

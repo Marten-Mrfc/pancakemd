@@ -51,7 +51,10 @@ const STYLE_TRIGGERS: Record<string, string[]> = {
 };
 
 /** Styles of one kind of page. They stay out of the shared stylesheet, however small, because all other pages would pay. */
-const PAGE_KINDS: Record<string, string> = { Home: 'data-pc-layout="home"', NotFound: "pc-not-found", PrintPage: "pc-print" };
+const PAGE_KINDS: Record<string, string> = { Home: 'data-pc-layout="home"', NotFound: "pc-not-found", PrintPage: "pc-print", Comments: "pc-comments" };
+
+/** Parts of the page layout that only some sites turn on. Their scripts stay out of the one that every page loads. */
+const ON_SOME_SITES = new Set(["Analytics", "Comments"]);
 
 /** Parts of the page layout that many pages or sites do not have. In a page itself their styles cost no request, so only pages that show them get them. */
 const NOT_EVERYWHERE = new Set(["Announcement", "Byline", "Feedback", "PageNotice"]);
@@ -73,7 +76,7 @@ const GUIDE_PARTS = new Set(["Aside", "Card", "Code", "CopyButton", "Details", "
 export function pageFiles(config: ResolvedConfig): PageFile[] {
 	const { clients, themeStyles } = sourceFiles(config);
 	const scripts = [...clients].flatMap(([name, file]): PageFile[] => {
-		if (LAYOUT_PARTS.has(name) || !/^[A-Z]/.test(name) || dirname(file) !== config.theme) {
+		if ((LAYOUT_PARTS.has(name) && !ON_SOME_SITES.has(name)) || !/^[A-Z]/.test(name) || dirname(file) !== config.theme) {
 			return [];
 		}
 		const trigger = scriptTrigger(name, file);

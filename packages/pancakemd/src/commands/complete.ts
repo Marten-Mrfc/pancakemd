@@ -1,7 +1,7 @@
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { PACKAGE } from "../package-dir";
-import { ABOUT } from "./sections";
+import { ABOUT, KINDS, SERVICES_ABOUT } from "./sections";
 
 interface Known {
 	summary: string;
@@ -16,7 +16,8 @@ const EXAMPLES = join(PACKAGE, "examples");
 /** Words after a command or an option. Reading them takes a moment, so only the ones that are asked for are. */
 const VALUES: Record<string, () => Suggestion[]> = {
 	"new --example": () => readdirSync(EXAMPLES, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map(({ name }) => [name, "Example site"]),
-	add: () => Object.entries(ABOUT),
+	add: () => [["page", "One new page"], ["language", "Your site in another language"], ...Object.entries(ABOUT), ...Object.entries(SERVICES_ABOUT)],
+	"add --kind": () => Object.entries(KINDS),
 	eject: () => {
 		const names = readdirSync(join(PACKAGE, "theme")).flatMap((file) => /^([A-Z]\w*)\.(tsx|css|client\.ts)$/.exec(file)?.[1] ?? []);
 		return [...new Set(names)].sort().map((name) => [name, "Component"]);

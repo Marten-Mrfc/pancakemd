@@ -16,7 +16,7 @@ export default defineConfig({
 });
 ```
 
-Publish with these two commands. The first time, Wrangler asks you to sign in:
+`npx pancakemd add cloudflare` writes it for you, and asks about your domain and stored feedback. Publish with these two commands. The first time, Wrangler asks you to sign in:
 
 ```sh
 npx pancakemd build

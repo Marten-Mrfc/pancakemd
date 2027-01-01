@@ -352,6 +352,10 @@ export interface SiteInfo {
 	agentSearch?: string;
 	/** Where answers to "Was this page helpful?" go. */
 	feedback?: string;
+	/** Where visits are counted. */
+	analytics?: AnalyticsConfig;
+	/** The discussions on GitHub that stand below pages. */
+	comments?: CommentsConfig;
 	/** Extra tags for the head of every page. */
 	head: HeadTag[];
 	/** Page background per theme, for the bars of a phone browser. */
@@ -553,6 +557,26 @@ export interface CloudflareConfig {
 	feedback?: boolean;
 }
 
+/** The service that counts visits. Nothing of it is loaded: a small script of our own sends it what happened, without cookies. */
+export interface AnalyticsConfig {
+	service: "plausible" | "umami" | "posthog";
+	/** The domain in Plausible, the website ID in Umami, or the project token in PostHog. */
+	id: string;
+	/** Address of your own server, or `"https://eu.i.posthog.com"` for PostHog in Europe. By default that of the service itself. */
+	server?: string;
+}
+
+/** Comments in GitHub Discussions, through giscus. `pancakemd add comments` fills this in. */
+export interface CommentsConfig {
+	/** Owner and name, such as `"acme/lantern"`. */
+	repo: string;
+	repoId: string;
+	category: string;
+	categoryId: string;
+	/** On every page. By default only on posts with a date, and pages with `comments: true`. */
+	everywhere?: boolean;
+}
+
 export interface UserConfig {
 	/** Name of the site. Without it, the name in `package.json` or of the folder. */
 	title?: string;
@@ -629,6 +653,15 @@ export interface UserConfig {
 	 * Without it, pages do not ask.
 	 */
 	feedback?: string;
+	/**
+	 * Count visits with Plausible, Umami or PostHog, without cookies and without their script:
+	 * `{ service: "plausible", id: "docs.example.com" }`. `pancakemd add plausible` fills it in.
+	 */
+	analytics?: AnalyticsConfig;
+	/**
+	 * A discussion on GitHub below posts. `pancakemd add comments` fills it in, because giscus needs two codes of your repository.
+	 */
+	comments?: CommentsConfig;
 	/**
 	 * One page with all pages, at `/print/`, to print or to save as a PDF.
 	 * @default false

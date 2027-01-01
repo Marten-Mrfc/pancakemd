@@ -66,22 +66,22 @@ function run(name: string, cwd: string, ...args: string[]): void {
 	save(name, stdout.toString());
 }
 
-/** `dev` shows its keys only in a real terminal. */
-async function runDev(cwd: string): Promise<void> {
+/** What a command shows until somebody presses a key, which needs a real terminal. */
+async function runUntil(name: string, cwd: string, args: string[], text: string, key: string): Promise<void> {
 	let screen = "";
 	const decoder = new TextDecoder();
-	const dev = Bun.spawn([process.execPath, CLI, "dev"], {
+	const dev = Bun.spawn([process.execPath, CLI, ...args], {
 		cwd,
 		env,
 		terminal: { cols: 84, rows: 40, data: (_terminal, data) => void (screen += decoder.decode(data, { stream: true })) },
 	});
-	for (let i = 0; i < 200 && !screen.includes("quit"); i++) {
+	for (let i = 0; i < 200 && !screen.includes(text); i++) {
 		await Bun.sleep(25);
 	}
 	const shown = screen;
-	dev.terminal?.write("q");
+	dev.terminal?.write(key);
 	await dev.exited;
-	save("dev", shown.replace(/\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b\[\?\d+[hl]/g, ""));
+	save(name, shown.replace(/\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b\[(?:\?\d+[hl]|\d*J)/g, ""));
 }
 
 mkdirSync(OUT, { recursive: true });
@@ -94,7 +94,8 @@ writeFileSync(join(counting, "package.json"), '{ "name": "lantern" }\n');
 writeFileSync(join(counting, "content/count.md"), COUNTING);
 run("test", counting, "test");
 run("sizes", library, "build", "--sizes");
-await runDev(library);
+await runUntil("dev", library, ["dev"], "quit", "q");
+await runUntil("add", lantern, ["add"], "Esc stop", "\x1b");
 for (const command of COMMANDS) {
 	writeFileSync(join(OUT, `help-${command}.txt`), helpText(command));
 }

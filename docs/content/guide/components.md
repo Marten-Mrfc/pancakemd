@@ -46,9 +46,9 @@ Point at a number to see the name of that part:
 | In the head of the HTML | `Head`\*, `Meta` |
 | Top | `Announcement`, `Header`, `Brand`, `VersionSwitch`, `HeaderNav`, `Search`, `LanguageSwitch`, `ThemeToggle`, `MobileMenu` |
 | Left | `Sidebar`, `SidebarMore`\*, `SidebarEdge` |
-| The page | `PageNotice`, `Breadcrumbs`, `PageTitle`, `PageActions`\*, `Content`, `Feedback`, `PageMeta`, `Pager` |
+| The page | `PageNotice`, `Breadcrumbs`, `PageTitle`, `PageActions`\*, `Content`, `Feedback`, `PageMeta`, `Pager`, `Comments` |
 | Right | `Toc` |
-| Bottom | `Footer` |
+| Bottom | `Footer`, `Analytics`\* |
 | Instead of the page parts, with `layout: home` | `Home` |
 | Not on the page, but in shared links | `SocialCard`\* |
 

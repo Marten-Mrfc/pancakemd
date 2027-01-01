@@ -1,0 +1,17 @@
+.pc-comments {
+	margin-block-start: var(--pc-space-10);
+	/* The size of an empty discussion, so that the footer does not jump when it comes. */
+	min-height: 20rem;
+}
+
+.pc-comments iframe {
+	width: 100%;
+	border: 0;
+	color-scheme: auto;
+}
+
+@media print {
+	.pc-comments {
+		display: none;
+	}
+}
