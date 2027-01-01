@@ -188,6 +188,10 @@ You read your page in `pancakemd dev` and see a typing error. Hold :kbd[Alt] and
 
 It works for paragraphs, headings, list items, table rows and code blocks of the page itself. For a text that a component makes, choose "Open in your editor" in the same menu. Readers never see any of this: it is only in `dev`, and only on the computer that runs it.
 
+A picture goes in the same way. While you edit, paste a screenshot or drop a file. It is saved in `content/images/`, or in `images/` beside the page when that folder does not exist. The link to it appears in your text, with the cursor where you describe what the picture shows.
+
+And a page that you did not write yet? Link to it as if it were there, and click the link. The page that says "not found" has a button that makes the file, with the text of your link as its title.
+
 ## Next
 
 - [Images and files](./images.md): captions, sizes and dark versions

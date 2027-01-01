@@ -156,10 +156,12 @@ function judge(block: RunBlock, result: Result, file: string): Finding[] {
 		}
 	}
 	if (block.output) {
-		const { file: source, lines, line, indent } = block.output;
+		const { file: source, lines, line, indent, isEmpty } = block.output;
 		const printed = result.parts ? result.parts.flat() : result.printed;
 		if (source === undefined) {
-			differs(lines, printed, { file, line, count: lines.length, lines: trimmed(printed).map((text) => (text ? indent + text : indent.trimEnd())) });
+			const ticks = printed.some((text) => text.includes("```")) ? "````" : "```";
+			const added = isEmpty ? [`${ticks}text`, ...trimmed(printed), ticks] : trimmed(printed);
+			differs(lines, printed, { file, line, count: lines.length, lines: added.map((text) => (text ? indent + text : indent.trimEnd())) });
 		} else if (!source.includes("#") && !source.startsWith("/")) {
 			const path = resolve(dirname(file), source);
 			const text = Bun.file(path).size > 0 ? readFileSync(path, "utf8").split(/\r?\n/) : [];

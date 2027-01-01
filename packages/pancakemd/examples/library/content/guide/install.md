@@ -16,7 +16,7 @@ npm install kettle
 Kettle stores jobs in a table named `kettle_jobs`. Fill in your database, and copy the command:
 
 :::try[Your database]
-- `DB_USER`: Name you log in with, such as `app`
+- `DB_USER`: Name you sign in with, such as `app`
 - `DB_HOST`: Address of the server, such as `localhost`
 - `DB_NAME`: Name of the database, such as `shop`
 :::

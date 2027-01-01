@@ -22,6 +22,8 @@ export interface Expected {
 	indent: string;
 	/** A file that the text comes from, as written. */
 	file?: string;
+	/** There is no code block yet, so the output brings its own. */
+	isEmpty?: boolean;
 }
 
 interface Fence {
@@ -110,11 +112,12 @@ function outputBelow(lines: string[], from: number): Expected | undefined {
 	return fence ? { lang: fence.lang.toLowerCase(), lines: inside(lines, fence), line: fence.start + 1, indent: fence.indent, file: option(fence.options, "file") } : plainOutput(lines, at, end);
 }
 
-/** Text without a code block around it. Something that starts with these signs is no text. */
+/** Text without a code block around it, or nothing yet. Something that starts with these signs is no text. */
 function plainOutput(lines: string[], at: number, end: number): Expected | undefined {
 	const indent = /^[ \t>]*/.exec(lines[at] ?? "")?.[0] ?? "";
 	const text = inside(lines, { indent, lang: "", options: "", start: at + 1, end });
-	return text.some((line) => line.trim()) && !text.some((line) => /^\s*[!|<:]/.test(line)) ? { lang: "", lines: text, line: at + 2, indent } : undefined;
+	const isEmpty = !text.some((line) => line.trim());
+	return text.some((line) => /^\s*[!|<:]/.test(line)) ? undefined : { lang: "", lines: text, line: at + 2, indent, isEmpty };
 }
 
 export interface Command {

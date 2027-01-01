@@ -228,7 +228,7 @@ Your reviewers get the same for a pull request, on a build of the site with ever
 
 ![The error screen: the message, the file, and the line with a wavy mark below the mistake](../images/feature-error.png){frame dark=../images/feature-error-dark.png}
 
-A typing error in the text? Hold :kbd[Alt], click it in the browser and [change it there](./writing.md#change-a-text-in-the-browser).
+A typing error in the text? Hold :kbd[Alt], click it in the browser and [change it there](./writing.md#change-a-text-in-the-browser), or paste a screenshot into it.
 
 `pancakemd check --fix` [repairs](./checking.md) what has one clear answer:
 

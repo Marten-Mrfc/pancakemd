@@ -70,6 +70,15 @@ describe("running them", () => {
 		expect(readdirSync(project.root).filter((name) => name.startsWith(".pancakemd"))).toEqual([]);
 	});
 
+	test("fills an empty output, and brings the code block for it", async () => {
+		const text = page(`1. Add:\n\n   ${fence("js run", "console.log(3 + 5);").trim().replaceAll("\n", "\n   ")}\n\n   :::output\n   :::\n`);
+		const project = testSite({ "content/index.md": text });
+		expect((await testDocs(project.root, { quiet: true })).problems.map(({ code }) => code)).toEqual(["code/output"]);
+		await testDocs(project.root, { quiet: true, update: true });
+		expect(await project.read("content/index.md")).toBe(text.replace("   :::output\n", "   :::output\n   ```text\n   8\n   ```\n"));
+		expect((await testDocs(project.root, { quiet: true })).problems).toEqual([]);
+	});
+
 	test("blocks of a page share a folder, and hidden lines run", async () => {
 		const project = testSite({
 			"content/index.md": page(

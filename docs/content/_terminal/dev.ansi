@@ -1,5 +1,6 @@
-  [32m✓[39m Ready in [1m33 ms[22m [2mwith 27 pages[22m
+  [32m✓[39m Ready in [1m27 ms[22m [2mwith 27 pages[22m
 
-    [2mLocal  [22m  [1m[94mhttp://localhost:4321/[39m[22m
+  [94m›[39m Port 4321 was in use, so dev is on 4322
+    [2mLocal  [22m  [1m[94mhttp://localhost:4322/[39m[22m
     [2mNetwork[22m  [2madd --host to open it on your phone[22m
     [2mKeys   [22m  [94mo[39m [2mopen[22m  [94mp[39m [2mphone[22m  [94mk[39m [2mcheck[22m  [94mf[39m [2mfix[22m  [94mt[39m [2mtest[22m  [94mr[39m [2mrestart[22m  [94mc[39m [2mclear[22m  [94mq[39m [2mquit[22m
