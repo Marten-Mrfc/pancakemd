@@ -1,8 +1,9 @@
 ---
 title: Steps
-description: Numbers a procedure, and lets readers tick off what they have done.
+description: A numbered procedure, in which readers can tick off what they have done.
 seoTitle: "Step-by-step instructions in Markdown | PancakeMD"
 seoDescription: "Number a procedure in Markdown with headings or a plain list, and let readers tick off the steps they have done."
+keywords: [procedure, tutorial, numbered list, how-to, instructions]
 ---
 
 :::demo
@@ -15,9 +16,21 @@ seoDescription: "Number a procedure in Markdown with headings or a plain list, a
 </Steps>
 :::
 
-It is a normal numbered list with `<Steps>` around it. Indent a code block, an image or an aside by three spaces to make it part of a step.
+It is a normal numbered list with `<Steps>` around it. Indent a code block, a picture or an aside by three spaces to make it part of a step.
 
-## Tick off
+## When to use it
+
+Use steps when the order matters. A good step starts with a verb, holds one action, and says what the reader sees when it worked.
+
+| Your case | Use |
+|---|---|
+| The order does not matter | A list, or a [checklist](./checklist.md) |
+| Each step needs a page of text | [Headings](#long-steps), or a page for each |
+| The next step depends on an answer | [Wizard](./wizard.md) |
+
+## Let readers tick them off
+
+For a procedure that takes a while, or that people leave and come back to:
 
 :::demo
 <Steps checkable>
@@ -29,11 +42,11 @@ It is a normal numbered list with `<Steps>` around it. Indent a code block, an i
 </Steps>
 :::
 
-The reader clicks a number when that step is done. Their browser remembers it.
+A click on a number marks the step as done. The browser of the reader remembers it, and nothing is sent.
 
-## Steps with headings
+## Long steps
 
-Long steps can have headings instead of a list. They are in the table of contents, and each has its own address.
+Steps can have headings instead of a list. They are then in the table of contents, and each has its own address:
 
 ::::demo
 :::steps
@@ -49,6 +62,13 @@ This takes about a minute.
 :::
 ::::
 
-## Continue after a break
+## Options
 
-The list keeps the number you write, so start the second part with `4.`. With headings, use `:::steps{start=4}`.
+| Option | What it does |
+|---|---|
+| `checkable` | Readers can tick off the steps |
+| `start=4` | Where the numbers start, for steps with headings. A list keeps the numbers that you write |
+
+## Change its looks
+
+The looks are in `Steps.css`. `npx pancakemd eject Steps` starts a stylesheet of your own.

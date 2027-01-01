@@ -1,0 +1,14 @@
+Usage  pancakemd eject [component...] [options]
+
+Examples
+  pancakemd eject                List the components
+  pancakemd eject --script       List those with a browser script
+  pancakemd eject Footer         Add to the default footer
+  pancakemd eject Footer.before  Put something above the footer
+
+Options
+      --full        Copy the whole component instead of adding to the default
+      --css         Make a style file for it
+      --script      Make a browser script for it
+      --diff        Show what changed in the defaults since you copied them
+      --site <dir>  Site folder (default: the current folder)

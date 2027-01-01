@@ -1,8 +1,9 @@
 ---
 title: Wizard
-description: Asks a few questions and ends with the advice that fits the answers.
+description: A few questions, one after the other, that end with the advice that fits.
 seoTitle: "Decision wizard in Markdown | PancakeMD"
 seoDescription: "Ask readers a few questions and end with the advice that fits, written as a nested Markdown list."
+keywords: [decision tree, questionnaire, troubleshooting, guide, branching]
 ---
 
 ::::demo
@@ -15,19 +16,38 @@ seoDescription: "Ask readers a few questions and end with the advice that fits, 
 :::
 ::::
 
-A wizard needs at least two questions that depend on each other. For a single choice, [tabs](./tabs.md) or a table show everything at once.
+Readers see one question at a time, and only the questions that matter for them.
 
-## Writing the list
+## When to use it
 
-- One item at the top is the first question. With several items at the top, the title is the question.
-- `Answer → Next question` has its answers in a nested list.
-- `Answer → Advice` ends the path. The advice can hold links, code blocks and lists.
-- `->` works like `→`.
+Use a wizard when the second question depends on the first answer. It works well for "where do I report this?" and for finding out what is broken.
 
-An answer that leads nowhere gives a warning in the terminal.
+| Your case | Use |
+|---|---|
+| All questions count for everybody | [Decision table](./decide.md) |
+| There is one question | [Tabs](./tabs.md), or a [table](./tables.md) |
+| Readers want to see all outcomes | [Diagram](./diagrams.md) |
 
-## Linking to a result
+## How to write it
 
-"Copy link" below the advice gives an address such as [`#report=no.yes`](#report=no.yes), which opens the wizard at that result. The first part is the name you give it with `{#report}`.
+| You write | You get |
+|---|---|
+| One item at the top | The first question. With several items there, the title is the question |
+| `Yes → Next question`, with a nested list | An answer that leads to another question |
+| `No → Advice` | The end of a path. The advice can hold links, code blocks and lists |
 
-Add `persist` to remember the answers until the reader closes the tab: `:::wizard[Title]{persist}`.
+`->` works like `→`. An answer that leads nowhere gives a warning.
+
+## Options
+
+| Option | What it does |
+|---|---|
+| `#report` | A name, so that a link can open it at a result |
+| `persist` | Remembers the answers until the reader closes the tab |
+
+"Copy link" below the advice gives an address such as [`#report=no.yes`](#report=no.yes). Use that in an answer to a colleague or a customer.
+
+
+## Change its looks
+
+The looks are in `Wizard.css`. `npx pancakemd eject Wizard` starts a stylesheet of your own.

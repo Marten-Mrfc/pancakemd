@@ -1,8 +1,9 @@
 ---
 title: State flow
-description: Shows the states something can be in, and lets readers step from one to the next.
+description: The states something can be in, which readers step through.
 seoTitle: "State diagram that readers step through | PancakeMD"
 seoDescription: "Show the states something can be in, and let readers go from one to the next, written in Markdown."
+keywords: [state machine, lifecycle, status, transitions, workflow]
 ---
 
 ::::demo
@@ -21,12 +22,38 @@ seoDescription: "Show the states something can be in, and let readers go from on
 :::
 ::::
 
-Each item is a state. Below it, in a nested list:
+Press a button, and the order moves to its next state. What changed lights up.
 
-- `Label → State` is a button to another state. `->` works too.
-- `Name: value` is a fact. It lights up when a move changes it.
-- Anything else is shown as a note.
+## When to use it
 
-A move to a state that does not exist is reported during the build, with the names that do.
+Use it for things with a life of their own: an order, a connection, a job. Readers ask "what can happen now?", and get the answer for the state they are in.
 
-The first state is the one to begin with, unless `start` names another: `:::flow[Order]{start=paid}`. With a name of its own, such as `{#order}`, a link can open it at a state: [`#order=shipped`](#order=shipped).
+| Your case | Use |
+|---|---|
+| A picture of all states at once | [`stateDiagram`](./diagrams.md) |
+| The reader has to do something | [Steps](./steps.md) |
+| The states as a list to look up | [Table](./tables.md) |
+
+## How to write it
+
+Each item of the list is a state, with its name in bold. Below it, in a nested list:
+
+| You write | You get |
+|---|---|
+| `The parcel leaves → Shipped` | A button to another state. `->` works too |
+| `Can be cancelled: yes` | A fact, which lights up when a move changes it |
+| Anything else | A note |
+
+A move to a state that does not exist gives a warning, with the names that do.
+
+## Options
+
+| Option | What it does |
+|---|---|
+| `start=paid` | The state to begin with. Without it, the first |
+| `#order` | A name, so that a link can open it at a state: [`#order=shipped`](#order=shipped) |
+
+
+## Change its looks
+
+The looks are in `Flow.css`. `npx pancakemd eject Flow` starts a stylesheet of your own.

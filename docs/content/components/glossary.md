@@ -1,13 +1,18 @@
 ---
 title: Glossary
-description: Definitions of your terms, shown where the words are used and together on one page.
+description: The meaning of your terms, shown where the words are used and together on one page.
 seoTitle: "Glossary with definitions on hover | PancakeMD"
 seoDescription: "Define your terms once, and readers see the meaning where a word is used. All terms also stand together on one page."
+keywords: [terms, definitions, tooltip, hover, jargon, abbreviations, acronyms]
 ---
 
-Every page starts with frontmatter. Blocks such as an aside are written as a directive.
+> Every page starts with frontmatter. Blocks such as an aside are written as a directive.
 
-PancakeMD marks the first use of each term on a page. Hover over a dotted word, reach it with Tab, or tap it on a phone.
+Point at a dotted word above, reach it with :kbd[Tab], or tap it on a phone. You do not mark anything: PancakeMD finds the first use of each term on a page.
+
+## When to use it
+
+Use it for words that your readers may not know and your team uses every day. Ten terms that people really ask about help more than a hundred that they know. A word that only one page uses is better explained right there.
 
 ## Add a term
 
@@ -77,3 +82,8 @@ Turn it off for one page with `autoTerms: false` in its frontmatter, or for the 
 ```ts title="pancakemd.config.ts"
 export default { autoTerms: false };
 ```
+
+
+## Change its looks
+
+The looks are in `Term.css` for the marked words, and `Glossary.css` for the list. `npx pancakemd eject Term` starts a stylesheet of your own.

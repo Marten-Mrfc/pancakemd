@@ -1,8 +1,9 @@
 ---
 title: Quiz
-description: A multiple-choice question, with an explanation for each answer.
+description: A question with answers to choose from, and an explanation for each.
 seoTitle: "Quiz in Markdown | PancakeMD"
 seoDescription: "Write a multiple-choice question as a Markdown task list, with an explanation for each answer."
+keywords: [question, test, exam, multiple choice, course, learning]
 ---
 
 ::::demo
@@ -16,8 +17,30 @@ seoDescription: "Write a multiple-choice question as a Markdown task list, with 
 :::
 ::::
 
-It is a task list in which `[x]` marks the right answers. With more than one, readers can tick several. A quiz without a right answer is reported during the build.
+It is a task list in which `[x]` marks the right answer.
 
-Text nested below an answer explains it, and appears once a reader checks that answer. Text above the list belongs to the question, and text below it to the answer as a whole. "Show the answer" is there for readers who don't want to guess, and for those without JavaScript.
+## When to use it
 
-Nothing is stored or sent.
+Use a quiz in a course or a tutorial, right after the part that it is about. One good question makes people remember more than reading the part twice. Ask about something that readers need later, and give wrong answers that people really believe.
+
+In a reference, or on a page where somebody is in a hurry, leave it out.
+
+## How to write it
+
+| You write | You get |
+|---|---|
+| `- [x]` more than once | Readers can tick several answers |
+| Text nested below an answer | The explanation, shown once a reader checks that answer |
+| Text above the list | Part of the question |
+| Text below the list | An explanation of the whole answer |
+
+A quiz without a right answer gives a warning.
+
+## For every reader
+
+"Show the answer" is there for readers who do not want to guess, and for those without scripts. Nothing is stored or sent. In the Markdown copy, a line says that the ticked answers are the right ones.
+
+
+## Change its looks
+
+The looks are in `Quiz.css`. `npx pancakemd eject Quiz` starts a stylesheet of your own.

@@ -1,8 +1,9 @@
 ---
 title: Fields
-description: A list of options or parameters, each with its type, default and explanation. Write it yourself or have it read from code.
+description: Options or parameters, each with its type, default and explanation. Written by you, or read from your code.
 seoTitle: "Option lists from TypeScript types | PancakeMD"
 seoDescription: "Document options and parameters with their type and default. Write the list in Markdown, or have it read from a TypeScript type or JSON schema."
+keywords: [options, parameters, props, api, schema, typescript, kotlin, java, cli, help, reference]
 ---
 
 ::::demo
@@ -15,9 +16,22 @@ seoDescription: "Document options and parameters with their type and default. Wr
 :::
 ::::
 
-Each item starts with the name in backticks. The type follows, then marks such as `required`, `deprecated` or a default, and the text after a colon. Only the name is needed. A shorter form does the same: `` - `port` number = 8080 — Port on that address ``. Indent an item to put it inside the field above. Those start folded.
+Every field has a link of its own, so you can send somebody to one option. Fields inside another one start folded.
 
-Every field has its own link: select its name to get it. With two lists on one page, give one a prefix, such as `:::fields{prefix=reply}`, so that the links stay the same when you add a field to the other. The label in `:::fields[Fields of a reply]` becomes a title, and `anchors=false` leaves the links out.
+## When to use it
+
+| Your case | Use |
+|---|---|
+| Every option needs a sentence or more | Fields. A table gets narrow columns then, above all on a phone |
+| Short values to compare | [Table](./tables.md) |
+| The options exist in code | [`::options`](#from-your-code), so that the page cannot go out of date |
+| A whole REST API | [Its OpenAPI file](../guide/api.md) |
+
+## How to write it
+
+Each item starts with the name in backticks. The type follows, then marks such as `required`, `deprecated` or a default, and the text after a colon. Only the name is needed. A shorter form does the same: `` - `port` number = 8080 — Port on that address ``. Indent an item to put it inside the field above.
+
+Select the name of a field to get its link. With two lists on one page, give one a prefix, such as `:::fields{prefix=reply}`, so that the links stay the same when you add a field to the other. The label in `:::fields[Fields of a reply]` becomes a title, and `anchors=false` leaves the links out.
 
 ## From your code
 
@@ -99,10 +113,6 @@ You get the usage, the commands and the options, with their values, defaults and
 
 `@default` and `@deprecated` in a comment become marks, and a field with `@internal` is left out. Types are read from that one file: a type that is imported shows as its name.
 
-## Fields or a table
-
-Use fields when an explanation takes a sentence or more: a table gets narrow columns then, above all on a phone. Use a [table](./tables.md) to compare short values.
-
 ## One endpoint
 
 `::endpoint` shows the method and address of an API call:
@@ -112,3 +122,8 @@ Use fields when an explanation takes a sentence or more: a table gets narrow col
 :::
 
 For a whole API, [use its OpenAPI file](../guide/api.md).
+
+
+## Change its looks
+
+The looks are in `Field.css`. `npx pancakemd eject Field` starts a stylesheet of your own.

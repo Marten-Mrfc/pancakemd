@@ -62,7 +62,7 @@ Code that you copy into a page is never tested again. Take it from a file that y
 ```
 ````
 
-`#discount` is a part of that file, between two comments with `#region discount` and `#endregion`. `#L4-L9` takes lines. The build stops when the file or the part is gone. More under [code from files](../components/code-blocks.md#code-from-files).
+`#discount` is a part of that file, between two comments with `#region discount` and `#endregion`. `#L4-L9` takes lines. The build stops when the file or the part is gone. More under [code from files](../components/tested-code.md#code-from-files).
 
 ## Options
 

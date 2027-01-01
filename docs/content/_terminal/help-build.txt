@@ -1,0 +1,18 @@
+Usage  pancakemd build [folder] [options]
+
+Examples
+  pancakemd build           Write the site to dist
+  pancakemd build --strict  Fail on warnings, for a build service
+  pancakemd build --sizes   See which pages are heavy
+
+Options
+      --out <dir>      Output folder (default: config out, dist)
+      --site <url>     Public address, such as https://docs.example.com
+      --base <path>    Folder the site is served from, such as /docs/
+  -w, --workers <n>    Render workers (default: by page count)
+      --timings        Show how long each build phase took
+      --clean          Make every page again, also the ones that did not change
+      --profile        Show the slowest components and pages
+      --sizes          Show how much readers download for the heaviest pages
+      --max-size <kB>  Exit with an error if a page is heavier than this
+      --strict         Exit with an error if there are warnings

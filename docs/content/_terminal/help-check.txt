@@ -1,0 +1,16 @@
+Usage  pancakemd check [folder] [options]
+
+Examples
+  pancakemd check                 Check every page
+  pancakemd check --fix           Repair what has one clear answer
+  pancakemd check --external      Check links to other websites too
+  pancakemd check --outdated      Find pages and translations that fell behind
+  pancakemd check --skip heading  Leave out what you do not mind
+
+Options
+      --external      Also ask other websites whether links to them still work
+      --outdated      Also find pages whose code changed after them, and translations that are missing or behind
+  -f, --fix           Repair what has one clear answer, such as a misspelled name or link
+      --only <paths>  Report about these files and folders, such as guide,blog/new.md
+      --skip <codes>  Leave out problems by code, such as image/no-alt,heading
+      --json          Print the problems as JSON

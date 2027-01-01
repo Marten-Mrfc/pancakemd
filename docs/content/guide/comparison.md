@@ -8,15 +8,23 @@ keywords: [alternative, versus, docusaurus, vitepress, starlight, mkdocs, zensic
 
 All of these turn Markdown into a documentation site, and all of them are free. They differ in what you get without plugins, in what your own components are written in, and in speed.
 
+## Take another one when
+
+| | Take |
+|---|---|
+| You want React or Vue running on your pages | [Docusaurus](https://docusaurus.io/docs) or [VitePress](https://vitepress.dev/guide/what-is-vitepress). Components in PancakeMD become HTML during the build, and only small scripts run in the browser |
+| Your docs are part of an Astro project | [Starlight](https://starlight.astro.build) |
+| You document Python code from its docstrings | [Zensical](https://zensical.org) with mkdocstrings |
+| You need a tool that many teams have used for years | Docusaurus. PancakeMD is new, and until 1.0 an update can rename an option |
+
+## Take PancakeMD when
+
+- You want to write, and have search, versions, languages, a blog, API pages and `llms.txt` in one package.
+- You want to start without a config file, or have [a folder that should stay as it is](./any-folder.md).
+- You want to see a change the moment you save, also with thousands of pages.
+- You want your own components without a framework in the browser of your readers.
+
 We make PancakeMD, so check what matters to you with the links on this page.
-
-## In short
-
-- **You want to write and be done**: PancakeMD has search, versions, languages, a blog, API pages and `llms.txt` in one package, and works without a config file.
-- **You want React or Vue on your pages**: take [Docusaurus](https://docusaurus.io/docs) or [VitePress](https://vitepress.dev/guide/what-is-vitepress). Components in PancakeMD become HTML during the build, and only small scripts run in the browser.
-- **Your site is part of an Astro project**: take [Starlight](https://starlight.astro.build).
-- **You document Python code**: take [Zensical](https://zensical.org) with mkdocstrings, which reads your docstrings.
-- **You need a tool that many teams have used for years**: take Docusaurus. PancakeMD is new, and until 1.0 an update can rename an option.
 
 ## What is built in
 
@@ -34,14 +42,25 @@ Read from the documentation of each tool on 30 December 2026. A plugin in this t
 
 ## How fast they are
 
+:::chart[Seconds to build 1,000 pages]
+| Tool | Seconds |
+|---|---|
+| PancakeMD | 0.19 |
+| Zensical | 9.85 |
+| Docusaurus | 13.1 |
+| Starlight | 15.3 |
+| VitePress | 56.1 |
+:::
+
 | | PancakeMD | Docusaurus | VitePress | Starlight | Zensical |
 |---|---|---|---|---|---|
-| Build 1,000 pages | 0.19 s | 13.1 s | 56.1 s | 15.3 s | 9.85 s |
 | Save a text and see it | 16 ms | 0.61 s | 84 ms | 1.64 s | 1.19 s |
 | First text on a slow phone | 0.39 s | 0.78 s | 1.48 s | 0.60 s | 0.76 s |
 | First install | 3.09 s | 46.6 s | 8.98 s | 20.4 s | 2.18 s |
 
-VitePress builds the 1,000 pages in 20.8 s when they have no sidebar. The [benchmarks](../reference/07-benchmarks.md) say how all this was measured, and have Hugo too. They also show where another tool is faster: Docusaurus opens the next page sooner, and Zensical is quicker with many pictures. On a small site every tool builds in a few seconds.
+VitePress builds the 1,000 pages in 20.8 s when they have no sidebar. Other tools win too: Docusaurus opens the next page sooner, and Zensical is quicker with many pictures. On a small site every tool builds in a few seconds.
+
+The [benchmarks](../reference/07-benchmarks.md) say how all this was measured, and have Hugo too.
 
 ## If you use Material for MkDocs
 

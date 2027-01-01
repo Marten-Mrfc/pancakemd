@@ -3,6 +3,7 @@ title: Cards
 description: A list of links with a line about each, for the first page of a section.
 seoTitle: "Cards and link grids in Markdown | PancakeMD"
 seoDescription: "Turn a Markdown list of links into cards with a line of text, an icon or a picture, for the first page of a section."
+keywords: [card, grid, link card, overview, index page, subpages]
 ---
 
 ::::demo
@@ -13,13 +14,22 @@ seoDescription: "Turn a Markdown list of links into cards with a line of text, a
 :::
 ::::
 
-Each list item is a card. The text after the dash is optional, and so is an [icon](./badges-and-icons.md) before the link. A bold title instead of a link makes a card that is not clickable.
+Each list item is a card. The text after the dash is optional. A bold title instead of a link makes a card that is not clickable.
 
-On a page without side columns, such as a [landing page](../guide/landing-page.md), the cards stand next to each other.
+## When to use them
 
-## Cards with a picture
+Cards help on a page where people choose where to go. In the middle of a text, a normal link is faster to read.
 
-A picture before the link becomes the top of the card, and the cards stand next to each other. It can have a [dark version](../guide/images.md#caption-size-and-dark-theme):
+| Your case | Use |
+|---|---|
+| All pages of a folder | [`::pages`](#the-pages-of-a-folder), which keeps itself up to date |
+| One page that matters here | [`::page`](#the-card-of-a-page) |
+| A few links in a sentence | Links |
+| Short texts side by side, without links | [Columns](./columns.md) |
+
+## With an icon or a picture
+
+An [icon](./badges-and-icons.md#icons) goes before the link. A picture there becomes the top of the card, and the cards stand next to each other. It can have a [dark version](../guide/images.md#caption-size-and-dark-theme):
 
 ::::demo
 :::cards{cols=2}
@@ -28,9 +38,11 @@ A picture before the link becomes the top of the card, and the cards stand next 
 :::
 ::::
 
+On a page without side columns, such as a [landing page](../guide/landing-page.md), cards stand next to each other by themselves.
+
 ## Cards with more in them
 
-Write a card out when it needs a colour or more than one line. The outer block has one colon more than the blocks inside it.
+Write a card out when it needs a colour or more than one line:
 
 :::::demo
 ::::cards{cols=2}
@@ -46,11 +58,26 @@ An arrow shows that this link goes to another site.
 | Option | What it does |
 |---|---|
 | `href` | Where the card goes |
-| `icon` | An [icon](./badges-and-icons.md) at the top |
+| `icon` | An icon at the top |
 | `tone` | Colour of the icon: `info`, `tip`, `success`, `warning`, `danger`, `note` or `special` |
 | `image` | A picture at the top, and `alt` to describe it |
 | `horizontal` | Icon or picture at the side instead of above |
 | `cols` on `cards` | How many cards stand next to each other when there is room. Default: 1, or 3 with pictures |
+
+## The pages of a folder
+
+`::pages` lists every page beside the one you write it on. A new page, title or description shows up by itself, so this suits the `index.md` of a section:
+
+:::demo
+::pages{from=../examples/index.md}
+:::
+
+| Option | What it does |
+|---|---|
+| `from` | Folder with the pages. Without it, the folder of the page |
+| `cols` | Cards next to each other when there is room. Default: 1 |
+
+The pages stand in the order of the sidebar, also when [`nav`](../guide/navigation.md#another-order-than-your-folders) changes it. A folder gets one card, for its own page. Pages with `sidebar: false` are left out.
 
 ## The card of a page
 
@@ -60,19 +87,8 @@ An arrow shows that this link goes to another site.
 ::page{to=../guide/publishing.md}
 :::
 
-Between the brackets you can give it another title: `::page[Put it online]{to=../guide/publishing.md}`.
+Between brackets you give it another title: `::page[Put it online]{to=../guide/publishing.md}`.
 
-## The pages of a folder
+## Change its looks
 
-`::pages` lists every page next to the one you write it on. A new page, title or description shows up by itself, which suits the `index.md` of a section:
-
-:::demo
-::pages{from=../reference/index.md}
-:::
-
-| Option | What it does |
-|---|---|
-| `from` | Folder with the pages. Without it, the folder of the page |
-| `cols` | Cards next to each other when there is room. Default: 1 |
-
-The pages stand in the order of the sidebar, also when [`nav`](../guide/navigation.md#another-order-than-your-folders) changes it. A folder gets one line, for its own page. Pages with `sidebar: false` are left out.
+`Card.css` has the looks of one card and `Cards.css` the grid. `npx pancakemd eject Card` starts a stylesheet of your own.
