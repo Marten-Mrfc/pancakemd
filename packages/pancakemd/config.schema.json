@@ -65,6 +65,11 @@
 			},
 			"description": "Old addresses and where they went, such as { \"/old/\": \"/new/\" }."
 		},
+		"redirectHtml": {
+			"type": "boolean",
+			"description": "Lead /guide/install.html to /guide/install/, for every page. For a site that had such addresses before.",
+			"default": false
+		},
 		"searchEngines": {
 			"type": "boolean",
 			"description": "Whether search engines may list the site.",

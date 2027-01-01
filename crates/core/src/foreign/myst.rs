@@ -744,7 +744,7 @@ fn code_options(block: &Block) -> String {
         .map(|lines| format!(" {{{}}}", lines.replace(' ', "")));
     let title = block
         .option("caption")
-        .map(|title| format!(" title=\"{}\"", title.replace('"', "'")));
+        .map(|title| format!(" title=\"{}\"", title.replace('"', "'").replace('`', "")));
     let numbers = block
         .option("linenos")
         .or_else(|| block.option("lineno-start"))

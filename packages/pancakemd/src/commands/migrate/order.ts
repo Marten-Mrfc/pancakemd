@@ -13,6 +13,14 @@ export interface Folder {
 	collapsed?: boolean;
 }
 
+interface Group {
+	label: string;
+	files: string[];
+	auto?: string;
+	/** The page that the name of the group leads to. */
+	page?: string;
+}
+
 /**
  * Turns the old sidebar into order, labels and folder names.
  * Returns what folders cannot say: `nav` for the sections that have groups of their own.
@@ -20,7 +28,7 @@ export interface Folder {
 export function applyNav(nav: NavItem[], pages: Page[], folders: Map<string, Folder>, place: string, renames = new Map<string, string>()): OldNav {
 	const byFile = new Map(pages.map((page) => [page.file, page]));
 	const rank = new Map<string, number>();
-	const groups: { label: string; files: string[]; auto?: string }[] = [];
+	const groups: Group[] = [];
 
 	const visit = (items: NavItem[]): string[] =>
 		items.flatMap((item) => {
@@ -36,7 +44,7 @@ export function applyNav(nav: NavItem[], pages: Page[], folders: Map<string, Fol
 			const place = groups.length;
 			const files = [...own, ...listed, ...visit(item.items ?? [])];
 			if (item.label && files.length > 0 && (item.items || item.auto !== undefined)) {
-				groups.splice(place, 0, { label: item.label, files, auto: item.auto });
+				groups.splice(place, 0, { label: item.label, files, auto: item.auto, page: item.file });
 			}
 			return files;
 		});
@@ -68,7 +76,7 @@ export function folderOf(file: string): string {
 }
 
 export function isIndex(file: string): boolean {
-	return /(^|\/)(index|readme)\.mdx?$/i.test(file);
+	return /(^|\/)(_?index|readme)\.(mdx?|markdown|[qr]md)$/i.test(file);
 }
 
 /** A page next to the folders makes the whole site one section. */
@@ -105,12 +113,13 @@ function natural(a: string, b: string): number {
  * A group whose pages are exactly the listed pages of one folder gives its name to that folder.
  * Returns the pages of the other groups.
  */
-function nameFolders(groups: { label: string; files: string[]; auto?: string }[], listed: string[], folders: Map<string, Folder>): string[][] {
+function nameFolders(groups: Group[], listed: string[], folders: Map<string, Folder>): string[][] {
 	const named = new Set<string>();
-	return groups.flatMap(({ label, files, auto }) => {
+	return groups.flatMap(({ label, files, auto, page }) => {
 		const folder = auto || common(files.map(folderOf));
 		const all = new Set(listed.filter((file) => file.startsWith(`${folder}/`)));
-		if (folder === "" || named.has(folder) || new Set(files).size < all.size) {
+		const isOwnPage = page !== undefined && !isIndex(page) && folderOf(page) === folder;
+		if (isOwnPage || folder === "" || named.has(folder) || new Set(files).size < all.size) {
 			return [files];
 		}
 		named.add(folder);
@@ -132,6 +141,9 @@ class SectionNav {
 
 	entries(items: NavItem[]): NavEntry[] {
 		return items.flatMap((item): NavEntry[] => {
+			if (item.href) {
+				return [{ label: item.label ?? item.href, href: item.href }];
+			}
 			const own = item.file === undefined ? [] : this.page(item.file);
 			const listed = item.auto === undefined ? [] : filesIn(item.auto, this.pages).flatMap((file) => this.page(file));
 			const inside = [...own, ...listed, ...this.entries(item.items ?? [])];

@@ -600,7 +600,7 @@ export async function startSite(config: ResolvedConfig, hooks: SiteHooks, before
 			return new Response(icon, { headers: { "content-type": site.icons[0]?.type ?? "image/svg+xml" } });
 		}
 		const root = rootFiles(config, live);
-		const moved = root.host.redirects.find(({ from }) => from === (whole.endsWith("/") ? whole : `${whole}/`));
+		const moved = root.host.redirects.find(({ from }) => from === whole || from === `${whole}/`);
 		if (moved) {
 			return new Response(null, { status: 302, headers: { location: moved.to } });
 		}

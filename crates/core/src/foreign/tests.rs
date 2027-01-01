@@ -378,6 +378,18 @@ fn blocks_of_gitbook_docsify_and_quarto() {
         ":::tip[A title]{collapsible}\nText\n:::\n"
     );
     assert_eq!(page("[[toc]]\n\nText\n"), "\n\nText\n");
+    assert_eq!(
+        page("{% stepper %}\n{% step %}\n### One\n\nA\n{% endstep %}\n{% endstepper %}\n"),
+        ":::steps\n\n### One\n\nA\n\n:::\n"
+    );
+    assert_eq!(
+        page("{% code title=\"a.js\" lineNumbers=\"true\" %}\n```js\na()\n```\n{% endcode %}\n"),
+        "```js title=\"a.js\" showLineNumbers\na()\n```\n"
+    );
+    assert_eq!(
+        page("{% embed url=\"https://youtu.be/a\" %}\n"),
+        "<VideoPlayer src=\"https://youtu.be/a\" alt=\"Video\" />\n"
+    );
     assert_eq!(page("{% raw %}\n"), "{% raw %}\n");
 }
 

@@ -6,7 +6,7 @@ import { translator } from "../i18n/text";
 import type { Diagnostic } from "../types";
 
 export interface Redirect {
-	/** Old address without the base path, such as "/old/". */
+	/** Old address without the base path, such as "/old/" or "/old.html". */
 	from: string;
 	/** New address, with the base path, or on another site. */
 	to: string;
@@ -14,17 +14,22 @@ export interface Redirect {
 	language?: ResolvedLanguage;
 }
 
+/** The page of a folder has this address already. */
+const HTML = /(?<!(?:^|\/)index)\.html?$/;
 const ABSOLUTE = /^https?:\/\//;
 
-/** Old addresses from `redirectFrom` in pages and `redirects` in the config. */
+/** Old addresses from `redirectFrom` in pages and `redirects` in the config. With `html` every page also has one that ends in `.html`. */
 export function readRedirects(
 	engine: NativeEngine,
 	base: string,
 	configured: Record<string, string>,
 	configFile?: string,
+	html = false,
 ): { redirects: Redirect[]; problems: Diagnostic[] } {
 	const routes = new Set(engine.routes());
 	const found = new Map<string, Redirect>();
+	/** Addresses that end in `.html`, which is another file than the page in a folder. */
+	const files = new Map<string, Redirect>();
 	const problems: Diagnostic[] = [];
 	const warn = (file: string | undefined, near: string, message: string, hint?: string) => {
 		problems.push({ level: "warning", code: "redirect/ignored", file, near, message, hint });
@@ -34,6 +39,12 @@ export function readRedirects(
 		if (!route) {
 			warn(file, from, `cannot redirect from "${from}"`, "Write the old address as a path, such as /old-name/");
 			return;
+		}
+		if (HTML.test(from.trim())) {
+			files.set(fileOf(from), { from: fileOf(from), to });
+			if (routes.has(route)) {
+				return;
+			}
 		}
 		if (routes.has(route)) {
 			warn(file, from, `does not redirect ${route}, because there is a page with that address`);
@@ -62,7 +73,17 @@ export function readRedirects(
 		}
 		add(from, `${base}${route.slice(1)}${hash ? `#${hash}` : ""}`, configFile);
 	}
-	return { redirects: [...found.values()], problems };
+	const pages = html ? [...found.values(), ...[...routes].map((route) => ({ from: route, to: `${base}${route.slice(1)}` }))] : [];
+	for (const { from, to } of pages.filter(({ from }) => from !== "/" && from !== "/404/")) {
+		const file = `${from.slice(0, -1)}.html`;
+		files.set(file, files.get(file) ?? { from: file, to });
+	}
+	return { redirects: [...found.values(), ...files.values()], problems };
+}
+
+/** The file in the output that leads to the new address. */
+export function redirectFile({ from }: Pick<Redirect, "from">): string {
+	return from.endsWith("/") ? `${from.slice(1)}index.html` : from.slice(1);
 }
 
 /** A page for hosts that cannot redirect by themselves. It keeps the heading that the link pointed at. */
@@ -79,6 +100,10 @@ export function redirectPage({ to, language }: Pick<Redirect, "to" | "language">
 		`<meta http-equiv="refresh" content="0;url=${target}"></head>`,
 		`<body><p>${escape(t("moved.text")).replace("{page}", () => `<a href="${target}">${target}</a>`)}</p></body></html>\n`,
 	].join("");
+}
+
+function fileOf(path: string): string {
+	return `/${path.trim().replace(/^\/+/, "")}`;
 }
 
 function routeOf(path: string): string | undefined {

@@ -174,6 +174,7 @@ export const CONFIG_OPTIONS: Record<keyof UserConfig, OptionKind> = {
 	inlineStyles: flag,
 	socialImages,
 	redirects,
+	redirectHtml: flag,
 	searchEngines: flag,
 	aiCrawlers: crawlers,
 	webmcp,

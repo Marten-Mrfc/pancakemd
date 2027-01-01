@@ -17,6 +17,7 @@ import { type ExternalLink, checkExternalLinks } from "./external-links";
 import { coverage } from "./coverage";
 import { type Repair, repair } from "./fix";
 import { copiesIn } from "./copies";
+import { lostAddresses, readOldSite } from "./old-site";
 import { outdatedPages } from "./outdated";
 import { writingProblems } from "./writing";
 import { unknownStyles } from "./style-names";
@@ -26,6 +27,8 @@ export interface CheckOptions {
 	external?: boolean;
 	/** Also compare the dates in git: of pages with the code they show, and of translations with their originals. */
 	outdated?: boolean;
+	/** Address of the site as it was, or a file with its sitemap: every address there has to lead somewhere. */
+	oldSite?: string;
 	/** Also look at the words and sentences themselves. */
 	writing?: boolean;
 	/** Also look for names in the code that no page mentions. */
@@ -140,6 +143,12 @@ async function look(root: string, options: CheckOptions, talk: boolean): Promise
 	}
 	if (options.outdated) {
 		found.push(...outdatedPages(config, editions), ...outdatedCopies(config));
+	}
+	if (options.oldSite) {
+		const old = await readOldSite(options.oldSite);
+		const lost = lostAddresses(old, config, editions);
+		found.push(...lost);
+		notes.push(`${plural(old.length, "page")} of the old site`);
 	}
 	if (options.coverage) {
 		const covered = coverage(config, editions);

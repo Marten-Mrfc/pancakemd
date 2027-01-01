@@ -324,6 +324,14 @@ impl Engine {
             .collect()
     }
 
+    /// The text of a page, or of a file that pages include, in PancakeMD's own Markdown, whatever tool it was written for.
+    pub fn text_of(&self, source: &str) -> Option<String> {
+        match self.pages.contains_key(source) {
+            true => self.content().read(source).ok(),
+            false => self.content().part(source),
+        }
+    }
+
     /// Files that a page takes code, texts or types from, as paths from the content folder.
     pub fn used_files(&self, source: &str) -> Vec<&str> {
         let page = self.pages.get(source);
