@@ -155,13 +155,22 @@ async function editor(part, file, root, done) {
 		box.remove();
 		focused?.focus?.({ preventScroll: true });
 	};
+	let isWarned = false;
+	let isChanged = () => false;
+	let say = () => {};
 	const cancel = element("button", { type: "button", textContent: "Cancel" });
 	cancel.addEventListener("click", end);
 	box.addEventListener("keydown", (event) => {
-		if (event.key === "Escape") {
-			event.stopPropagation();
-			end();
+		if (event.key !== "Escape") {
+			return;
 		}
+		event.stopPropagation();
+		if (isChanged() && !isWarned) {
+			isWarned = true;
+			say("Your change is not saved. Press Escape again to throw it away.");
+			return;
+		}
+		end();
 	});
 	if (!found) {
 		const open = element("button", { type: "button", textContent: "Open the file" });
@@ -174,19 +183,30 @@ async function editor(part, file, root, done) {
 	const area = element("textarea", { value: found.markdown, spellcheck: true });
 	area.setAttribute("aria-label", "Markdown");
 	const note = element("span", { class: "muted", textContent: `${found.name}:${found.line}. You can paste a picture` });
+	note.setAttribute("role", "status");
+	isChanged = () => area.value !== found.markdown;
+	say = (text) => {
+		note.className = "wrong";
+		note.textContent = text;
+	};
 	const save = element("button", { type: "button", class: "save", textContent: "Save", title: "Ctrl or ⌘ with Enter" });
+	let isSaving = false;
 	const write = async () => {
-		if (area.value === found.markdown) {
+		if (isSaving) {
+			return;
+		}
+		if (!isChanged()) {
 			end();
 			return;
 		}
+		isSaving = true;
 		const answer = await send({ ...found, next: area.value });
 		if (answer?.isWritten) {
 			end();
 			return;
 		}
-		note.className = "wrong";
-		note.textContent = answer ? "The file changed in the meantime. Copy your text, and click the text on the page again." : "The dev server does not answer. Copy your text before you close this.";
+		isSaving = false;
+		say(answer ? "The file changed in the meantime. Copy your text, and click the text on the page again." : "The dev server does not answer. Copy your text before you close this.");
 	};
 	save.addEventListener("click", write);
 	const addPictures = async (event, files) => {
@@ -198,8 +218,7 @@ async function editor(part, file, root, done) {
 		for (const picture of pictures) {
 			const path = await keep(found.file, picture);
 			if (!path) {
-				note.className = "wrong";
-				note.textContent = `${picture.name} could not be saved. It can be a PNG, JPEG, GIF, WebP, AVIF or SVG of up to 30 MB.`;
+				say(`${picture.name} could not be saved. It can be a PNG, JPEG, GIF, WebP, AVIF or SVG of up to 30 MB.`);
 				return;
 			}
 			const at = area.selectionStart;
@@ -217,6 +236,9 @@ async function editor(part, file, root, done) {
 			event.preventDefault();
 			void write();
 		}
+	});
+	area.addEventListener("input", () => {
+		isWarned = false;
 	});
 	box.append(area, element("div", { class: "row" }, note, cancel, save));
 	root.append(box);

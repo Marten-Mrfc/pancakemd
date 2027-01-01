@@ -1,4 +1,5 @@
 const LOCAL_HOST = /^(?:(?:[\w-]+\.)*localhost|127(?:\.\d+){3}|\[::1\])(?::\d+)?$/i;
+const LOCAL_ADDRESS = /^(?:::1|(?:::ffff:)?127(?:\.\d+){3})$/i;
 
 /**
  * A server for this computer only answers under a local name. Another website can point a name of its own at this
@@ -14,9 +15,12 @@ export function isOwnOrigin(request: Request): boolean {
 	return origin === null || URL.parse(origin)?.host === request.headers.get("host");
 }
 
-/** Other websites and computers can send requests too, so opening files is only for pages of this server on this computer. */
-export function mayOpenFiles(request: Request): boolean {
-	return isLocal(request) && request.headers.has("origin") && isOwnOrigin(request);
+/**
+ * Other websites and computers can send requests too, so opening and changing files is only for pages of this server on
+ * this computer. With `--host` another computer can write any name in its request, so where it comes from counts too.
+ */
+export function mayOpenFiles(request: Request, address: string | undefined): boolean {
+	return LOCAL_ADDRESS.test(address ?? "") && isLocal(request) && request.headers.has("origin") && isOwnOrigin(request);
 }
 
 function isLocal(request: Request): boolean {

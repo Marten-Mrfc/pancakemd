@@ -78,7 +78,7 @@ Write `...` for what is different every time, such as `Done in ... ms`. On a lin
 
 ### Files and steps before the example
 
-- Blocks of one page run in order, in the same empty folder. So a later one can use what an earlier one made.
+- Blocks of one page run in order, in the same empty folder. So a later one can use what an earlier one made. A server that one starts with `&` goes on for the next ones, and stops after the last.
 - A block with a `title` is saved under that name. After `title="lamp.js"`, the next block can `import "./lamp.js"`. JSON, YAML and text with a title are only saved.
 - Lines above `// ---cut---` or `# ---cut---` run, and readers do not see them.
 - `run=fails` is for an example of a mistake. Then it has to fail.

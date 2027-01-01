@@ -1,6 +1,6 @@
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
-import { dirname, join, relative, resolve } from "node:path";
+import { join, relative } from "node:path";
 import { type ResolvedConfig, loadConfig } from "../config";
 import { diagnosticPath } from "../diagnostics";
 import { editionEngine, loadEdition, openEditions } from "../editions";
@@ -10,7 +10,7 @@ import { displayPath, slashes } from "../paths";
 import type { Diagnostic, Page } from "../types";
 import { annotation, chosen } from "./check";
 import { type RunBlock, isSame, runBlocks, session, trimmed } from "./test-blocks";
-import { type Result, runBlock } from "./test-run";
+import { type Result, type Runner, runBlock, stop as stopPrograms, writtenFile } from "./test-run";
 
 export interface TestOptions {
 	/** Writes what the code gives in the pages, where it differs. */
@@ -71,7 +71,10 @@ export async function test(root: string, options: TestOptions = {}): Promise<Tes
 	const found: { file: string; findings: Finding[] }[] = [];
 	if (pages.length > 0) {
 		const work = mkdtempSync(join(config.root, FOLDER));
-		const clean = () => rmSync(work, { recursive: true, force: true });
+		const clean = () => {
+			stopPrograms();
+			rmSync(work, { recursive: true, force: true });
+		};
 		process.once("exit", clean);
 		const stop = () => process.exit(130);
 		process.once("SIGINT", stop);
@@ -128,16 +131,18 @@ function writtenFiles(config: ResolvedConfig): string[] {
 /** Blocks of one page run after each other in the same folder, so that one can use what an earlier one made. */
 async function testPage(file: string, blocks: RunBlock[], folder: string, config: ResolvedConfig, { timeout = SECONDS }: TestOptions): Promise<Finding[]> {
 	mkdirSync(folder, { recursive: true });
-	const runner = { root: config.root, folder, own: config.code.run ?? {}, timeout: timeout * 1000, page: file };
+	const started: number[] = [];
+	const runner = { root: config.root, content: config.content, folder, started, own: config.code.run ?? {}, timeout: timeout * 1000, page: file };
 	const findings: Finding[] = [];
 	for (const [index, block] of blocks.entries()) {
 		const result = await runBlock(block, index + 1, runner);
-		findings.push(...judge(block, result, file));
+		findings.push(...judge(block, result, runner));
 	}
+	stopPrograms(started);
 	return findings;
 }
 
-function judge(block: RunBlock, result: Result, file: string): Finding[] {
+function judge(block: RunBlock, result: Result, { page: file, content }: Pick<Runner, "page" | "content">): Finding[] {
 	if (result.failure) {
 		const last = result.parts?.at(-1) ?? [];
 		return [{ block, problem: result.failure, details: trimmed(result.details.length > 0 ? (result.parts ? last : result.details) : result.printed).slice(-MOST), changes: [] }];
@@ -162,8 +167,8 @@ function judge(block: RunBlock, result: Result, file: string): Finding[] {
 			const ticks = printed.some((text) => text.includes("```")) ? "````" : "```";
 			const added = isEmpty ? [`${ticks}text`, ...trimmed(printed), ticks] : trimmed(printed);
 			differs(lines, printed, { file, line, count: lines.length, lines: added.map((text) => (text ? indent + text : indent.trimEnd())) });
-		} else if (!source.includes("#") && !source.startsWith("/")) {
-			const path = resolve(dirname(file), source);
+		} else if (!source.includes("#")) {
+			const path = writtenFile(source, { page: file, content });
 			const text = Bun.file(path).size > 0 ? readFileSync(path, "utf8").split(/\r?\n/) : [];
 			differs(text, printed, { file: path, line: 1, count: text.length, lines: [...trimmed(printed), ""] });
 		}
@@ -207,8 +212,12 @@ function print(file: string, { block, problem, difference, details }: Finding): 
 	console.log("");
 }
 
+/** Longer output is compared up to here. */
+const COMPARED = 2000;
+
 /** The lines of both, with what is only on the page after "-" and what is only in the output after "+". */
-function compare(before: string[], after: string[]): ["-" | "+" | " ", string][] {
+function compare(shown: string[], printed: string[]): ["-" | "+" | " ", string][] {
+	const [before, after] = [shown, printed].map((lines) => lines.slice(0, COMPARED)) as [string[], string[]];
 	const longest = before.map(() => new Array<number>(after.length + 1).fill(0)).concat([new Array<number>(after.length + 1).fill(0)]);
 	const at = (i: number, j: number) => longest[i]?.[j] ?? 0;
 	for (let i = before.length - 1; i >= 0; i--) {

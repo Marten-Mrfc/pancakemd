@@ -36,6 +36,8 @@ interface Fence {
 }
 
 const FENCE = /^([ \t>]*)(`{3,}|~{3,})[ \t]*([^\s`{]*)(.*)$/;
+/** Another name is only a title. */
+const IS_PATH = /^\.{0,2}\//;
 const OUTPUT = /^[ \t>]*(:{3,})[ \t]*output\b/i;
 const RUN = /(?:^|\s)run(?:=(?:"([^"]*)"|'([^']*)'|\{?([^\s}]*)\}?))?(?=\s|$)/;
 
@@ -49,13 +51,14 @@ export function runBlocks(source: string): RunBlock[] {
 			return [];
 		}
 		const { lang, start, options } = fence;
+		const file = option(options, "file");
 		return [
 			{
 				lang: lang.toLowerCase(),
 				line: start,
 				code: inside(lines, fence),
-				title: option(options, "title") ?? option(options, "filename"),
-				file: option(options, "file"),
+				title: option(options, "title") ?? option(options, "filename") ?? (IS_PATH.test(file ?? "") ? undefined : file),
+				file: IS_PATH.test(file ?? "") ? file : undefined,
 				fails: value === "fails",
 				output: outputBelow(lines, fence.end + 1),
 			},
@@ -154,8 +157,46 @@ export function session(code: string[]): { setup: string[]; commands: Command[] 
 
 /** Whether a program printed what the page shows. `...` stands for any text, and on a line of its own for any lines. */
 export function isSame(shown: string[], printed: string[]): boolean {
-	const pattern = trimmed(shown).map((line) => (/^\s*(?:\.\.\.|…)\s*$/.test(line) ? "(?:[^\\n]*\\n)*" : `${line.split(/\.\.\.|…/).map(RegExp.escape).join("[^\\n]*")}\\n`));
-	return new RegExp(`^${pattern.join("")}$`).test(trimmed(printed).map((line) => `${line}\n`).join(""));
+	const pattern = trimmed(shown);
+	const lines = trimmed(printed);
+	let [at, line] = [0, 0];
+	/** Where to go on when the lines after the last dots turn out to be further down. */
+	let again: [at: number, line: number] | undefined;
+	while (line < lines.length) {
+		const wanted = pattern[at];
+		if (wanted !== undefined && ANY_LINES.test(wanted)) {
+			again = [++at, line];
+		} else if (wanted !== undefined && isLike(wanted, lines[line] ?? "")) {
+			at++;
+			line++;
+		} else if (again) {
+			again[1]++;
+			[at, line] = again;
+		} else {
+			return false;
+		}
+	}
+	return pattern.slice(at).every((rest) => ANY_LINES.test(rest));
+}
+
+const ANY_LINES = /^\s*(?:\.\.\.|…)\s*$/;
+
+function isLike(wanted: string, line: string): boolean {
+	const [first = "", ...parts] = wanted.split(/\.\.\.|…/);
+	const last = parts.pop();
+	if (last === undefined) {
+		return wanted === line;
+	}
+	const end = line.length - last.length;
+	let at = first.length;
+	for (const part of parts) {
+		const found = line.indexOf(part, at);
+		if (found < 0) {
+			return false;
+		}
+		at = found + part.length;
+	}
+	return line.startsWith(first) && line.endsWith(last) && at <= end;
 }
 
 /** Without spaces at the end of lines and without empty lines around the text, which nobody sees. */

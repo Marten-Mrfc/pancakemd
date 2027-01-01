@@ -24,6 +24,10 @@ test("a text on the page can be changed there, and goes in the file", async ({ p
 	await page.getByRole("button", { name: "Save" }).click();
 	await expect(page.getByText("The file changed in the meantime")).toBeVisible();
 	await page.keyboard.press("Escape");
+	await expect(page.getByText("Press Escape again")).toBeVisible();
+	await expect(box).toHaveValue("- Four");
+	await page.keyboard.press("Escape");
+	await expect(box).toBeHidden();
 
 	await page.getByText("Made by code alone").click();
 	await expect(page.getByText("is not in the file of the page")).toBeVisible();

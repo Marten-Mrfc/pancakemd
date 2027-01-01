@@ -4,6 +4,8 @@ import { announce } from "./clipboard";
 const KEY = "pc-seen";
 /** Pages that the browser remembers. Each takes about as much as a sentence. */
 const PAGES = 100;
+/** Letters of a changed part that a screen reader says. */
+const SPOKEN = 200;
 /** What scripts change while somebody reads, so it says nothing about the text. */
 const MOVING = "button, input, select, textarea, output, svg, script, style, .pc-sr, [hidden]:not([hidden='until-found'])";
 
@@ -56,12 +58,15 @@ function show(changed: HTMLElement[], read: number, signal: AbortSignal): void {
 		const block = changed[at++ % changed.length] as HTMLElement;
 		const isCalm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 		block.scrollIntoView({ block: "center", behavior: isCalm ? "instant" : "smooth" });
+		announce((block.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, SPOKEN));
 		next.hidden = changed.length === 1;
+		next.hidden && close.focus({ preventScroll: true });
 		next.textContent = t("seen.next");
 	});
 	close.addEventListener("click", stop);
 	signal.addEventListener("abort", stop);
-	document.body.append(box);
+	// First in the text, so that the keyboard comes here before the page that it is about.
+	(document.querySelector("main") ?? document.body).prepend(box);
 	announce(message);
 }
 
