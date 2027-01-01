@@ -12,7 +12,7 @@ PancakeMD turns a folder of Markdown into a documentation site. Most of what you
 
 1. Read `pancakemd.config.ts` or `pancakemd.config.json` if there is one, and two or three pages near the one you change. Follow their tone and the components they use.
 2. Write.
-3. Run `npx pancakemd check`. It names the file and line of every broken link, wrong option and unclosed block, and `npx pancakemd check --fix` repairs what has one clear answer. Go on until there are no problems.
+3. Run `npx pancakemd check`. It names the file and line of every broken link, wrong option and unclosed block, and `npx pancakemd check --fix` repairs what has one clear answer. Go on until there are no problems. `npx pancakemd check --writing` also finds sentences that are too long and words that this site avoids.
 
 `npx pancakemd dev` shows the site at http://localhost:4321, and `npx pancakemd build` writes it to `dist/`. Never change files in `dist/`.
 
@@ -103,6 +103,9 @@ Use plain text and lists first. A component is for what they cannot do.
 | A procedure in order | `<Steps>` around a numbered list |
 | The same code in several languages | `:::code-group` around the code blocks |
 | Code in HTML, CSS or JavaScript to try out | `:::playground[Name]` around the code blocks |
+| Code that is in the repository | A code block with `file="../../examples/cart.ts#discount"`, so that it stays right |
+| An example that prints something | `js run` behind the backticks, and what it prints in `:::output` below it. `npx pancakemd test` compares them |
+| A name or address of the reader in commands | `:::try[Your server]` with a list of the texts to replace |
 | Options, parameters or fields | `:::fields`, or `::options{from="../src/config.ts#Config"}` to read them from the code |
 | Links to other pages | `:::cards` around a list of links |
 | A comparison | A table. With `:::table{compare}` around it, `yes`, `no` and `partly` become marks |

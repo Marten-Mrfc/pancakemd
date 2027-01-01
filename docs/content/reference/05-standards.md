@@ -1,6 +1,8 @@
 ---
 title: Standards
 description: Which open standards and guidelines PancakeMD follows fully, partly or not at all.
+seoTitle: "Web and Markdown standards it follows | PancakeMD"
+seoDescription: "Which standards PancakeMD follows fully, partly or not at all: CommonMark, GFM, WCAG 2.2, sitemaps, robots.txt, llms.txt, feeds and more."
 keywords: [commonmark, gfm, keep a changelog, semver, security.txt, conformance, html validation]
 ---
 
@@ -14,7 +16,7 @@ keywords: [commonmark, gfm, keep a changelog, semver, security.txt, conformance,
 | [GitHub Flavored Markdown](https://github.github.com/gfm/) | Partly | Tables, task lists, strikethrough, footnotes, alerts and bare links work. See below for the rest |
 | [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) | Yes | A `CHANGELOG.md` becomes a [list of releases](../components/changelog.md#use-your-changelogmd) |
 | [YAML frontmatter](https://yaml.org/spec/1.2.2/) | Yes | With checks for [known fields](./02-frontmatter.md) |
-| [Diátaxis](https://diataxis.fr) | Partly | PancakeMD does not make you sort pages. These docs keep the guide apart from the reference, but do not separate tutorials from how-tos |
+| [Diátaxis](https://diataxis.fr) | Partly | PancakeMD does not make you sort pages, and has [a template for each kind](../guide/good-docs.md#templates). These docs keep the kinds apart by page, and group them by subject |
 
 Where CommonMark and PancakeMD differ:
 
