@@ -181,6 +181,13 @@ describe("new", () => {
 		expect(await project.read("empty/content/index.md")).toContain("# Empty");
 	});
 
+	test.skipIf(process.platform === "win32")("takes no answer from the next command, pasted along", async () => {
+		const project = testSite({ "readme.txt": "" });
+		const pasted = await atTerminal(project.root, ["new", "notes"], ["cd notes\x03"]);
+		expect(pasted).toContain("start the site now?");
+		expect(pasted).not.toContain("now? no");
+	});
+
 	test("names the commands of the package manager in use", () => {
 		expect(packageCommands("pnpm/10.0.0 node/v24")).toEqual({ add: "pnpm add", install: "pnpm install", dev: "pnpm run dev" });
 		expect(packageCommands("npm/11.0.0 node/v24").add).toBe("npm install");

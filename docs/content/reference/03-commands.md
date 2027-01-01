@@ -189,7 +189,9 @@ It runs the code blocks with `run` behind their language, and compares what they
 npx pancakemd new my-docs
 ```
 
-Makes `package.json`, `content/index.md` and a `.gitignore`. It never changes a file that exists. Without a name, `pancakemd new` asks where the site goes and what it starts with, and can install and start it.
+Makes `package.json`, `content/index.md` and a `.gitignore`. It never changes a file that exists. In a terminal it then offers to install PancakeMD and start the site. In a script or on a build server it asks nothing.
+
+Without a name, `pancakemd new` also asks where the site goes and what it starts with. `npx pancakemd` in a folder without pages offers to make a site there.
 
 `--example library`, `api`, `helpcenter` or `handbook` copies a [whole example site](../examples/index.md) instead. It stops when one of its files is already there.
 

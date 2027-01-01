@@ -23,6 +23,8 @@ npm install
 npm run dev
 ```
 
+Does the first command offer to install and start the site? Press Enter, and leave out the other three.
+
 Open [localhost:4321](http://localhost:4321) and leave the command running. You see one page, with the title "Lantern docs".
 
 ## Write a page

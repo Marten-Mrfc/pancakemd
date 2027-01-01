@@ -16,6 +16,8 @@ npm run dev
 
 Your site is now at [localhost:4321](http://localhost:4321). That is all there is to install.
 
+Does the first command offer to install and start the site? Press Enter, and you can leave out the other three.
+
 :::requires[Node]
 Any version of [Node](https://nodejs.org) that still gets updates is fine, on Linux (also Alpine), macOS or Windows. [Bun](https://bun.sh) from 1.4 works too. Nothing is compiled on your computer.
 :::

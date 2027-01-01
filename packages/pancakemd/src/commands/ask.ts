@@ -115,10 +115,22 @@ export async function askChoice<T>(question: string, choices: Choice<T>[]): Prom
 	return chosen.value;
 }
 
-/** Enter means yes. */
+const COMMAND = "cd ";
+
+/** Enter means yes. So do the next steps themselves, pasted together with the command that asks: the `n` in `cd notes` is no answer. */
 export async function askYes(question: string): Promise<boolean> {
 	draw([`${asked(question)} ${color.dim("Y/n")}`], 0);
-	const answer = await read((key) => (ENTER.has(key) || /y/i.test(key) ? true : /n/i.test(key) ? false : undefined));
+	let typed = "";
+	const answer = await read((key) => {
+		if (ENTER.has(key)) {
+			return true;
+		}
+		typed += key;
+		if (typed.startsWith(COMMAND) || COMMAND.startsWith(typed)) {
+			return undefined;
+		}
+		return /y/i.test(key) ? true : /n/i.test(key) ? false : undefined;
+	});
 	draw([answered(question, answer ? "yes" : "no")], 1);
 	return answer;
 }
