@@ -1,18 +1,26 @@
 ---
 title: Moving from another tool
-description: Convert a Docusaurus, VitePress, Starlight or MkDocs site with one command, and keep its addresses.
-seoTitle: "Migrate from Docusaurus or MkDocs | PancakeMD"
-seoDescription: "Convert a Docusaurus, VitePress, Starlight or MkDocs site with one command. Your pages, sidebar and addresses come along."
-keywords: [migrate, migration, convert, docusaurus, vitepress, starlight, mkdocs, material, switch, import]
+description: Convert a site of Docusaurus, MkDocs, Mintlify, GitBook or another tool with one command, and keep its addresses.
+seoTitle: "Migrate from Docusaurus, MkDocs or Mintlify | PancakeMD"
+seoDescription: "Convert a Docusaurus, VitePress, Starlight, MkDocs, Mintlify or GitBook site with one command. Pages, sidebar and addresses come along."
+keywords: [migrate, migration, convert, docusaurus, vitepress, starlight, mkdocs, material, mintlify, gitbook, nextra, fumadocs, mdbook, docsify, hugo, jekyll, quarto, sphinx, docfx, switch, import]
 ---
 
-One command converts a site of Docusaurus, VitePress, Starlight or MkDocs (with Material). Your old folder is only read, so you can try it and decide later:
+One command makes a new site from your old one. Your old folder is only read, so you can try it and decide later:
 
 ```sh
 npx pancakemd migrate ./old-docs ./new-docs
 ```
 
-The old site does not need its dependencies installed. The command does run its config file to read it, so use it on sites that you trust.
+It knows 17 tools:
+
+| Your pages are in | Tools |
+|---|---|
+| Markdown with blocks or components | [Docusaurus](#from-docusaurus), [VitePress](#from-vitepress), [Starlight](#from-starlight), [MkDocs](#from-mkdocs) with Material, [Mintlify, Nextra and Fumadocs](#from-mintlify-nextra-or-fumadocs) |
+| Mostly plain Markdown | GitBook, mdBook, docsify, Hugo, Jekyll, DocFX |
+| Markdown for science | Quarto, MyST, Jupyter Book, Sphinx |
+
+The old site does not need its dependencies installed. For some tools the command runs the config file to read it, so use it on sites that you trust.
 
 ## Step by step
 
@@ -22,10 +30,39 @@ The old site does not need its dependencies installed. The command does run its 
 2. Look at the new site: `cd new-docs`, `npm install` and `npx pancakemd dev`. Keep the old one open beside it.
 3. Go through the list. Most of it is components of your own. [Write them again](./components.md), or leave them out.
 4. Run `npx pancakemd check`, and repair what it finds. `check --fix` does the clear ones.
-5. [Publish](./publishing.md) on the address of the old site. Then links from other sites keep working.
-6. Open a few old addresses from your bookmarks or from a search engine.
+5. [Compare the addresses](#find-addresses-that-would-break) with those of the old site, while that is still online.
+6. [Publish](./publishing.md) on the address of the old site. Then links from other sites keep working.
 
 </Steps>
+
+## Find addresses that would break
+
+Search engines, bookmarks and other sites link to the pages of your old site. This reads its sitemap, and finds each address that would lead nowhere on the new one:
+
+```sh
+npx pancakemd check --old-site https://docs.example.com
+```
+
+```text wrap
+▲ /start/words/ was on the old site, and leads nowhere now  route/lost
+  in guide/words.md: If this page took its place, add redirectFrom: /start/words/
+```
+
+Add [`redirectFrom`](./being-found.md#when-a-page-moves) where it says so, and run it again until it finds nothing. Does the old site have no sitemap? Put its addresses in a file, one on each line, and give the name of that file.
+
+This works for any old site, also one that you did not convert.
+
+:::details[Addresses that end in .html]
+Sites of Sphinx, mdBook, Jekyll, Quarto and DocFX often have addresses such as `/guide/install.html`. With this, each of them leads to the page without `.html`:
+
+```ts title="pancakemd.config.ts"
+export default defineConfig({
+	redirectHtml: true,
+});
+```
+
+`migrate` sets it for the tools that need it.
+:::
 
 ## What comes along
 
@@ -37,7 +74,8 @@ The old site does not need its dependencies installed. The command does run its 
 - pages, with asides, tabs, code options and buttons
 - images and other files
 - order, groups and names of the sidebar
-- title, address, logo and header links
+- title, address, logo, header links and redirects
+- shared pieces of text, and the accent colour of Mintlify
 - the address of every page, or a redirect from it
 - the ids of headings, as `{#old-id}` where they would change
 - posts, dates, authors and tags of a [blog](./blog.md)
@@ -48,10 +86,12 @@ The old site does not need its dependencies installed. The command does run its 
 
 **Stays for you to do**
 
-- React and Vue components of your own
+- React and Vue components of your own. The list names them
 - pages written in React, such as `src/pages/index.js` of Docusaurus
 - older versions in `versioned_docs`. Only the newest docs are moved. From now on, [versions](./versions.md) come from Git tags
 - translations whose main language is in a folder of its own
+- redirects with a pattern, such as `/old/*`
+- pages in reStructuredText, and notebooks
 - what plugins added
 
 </Column>
@@ -107,6 +147,18 @@ Vue does not run in PancakeMD, so `<script setup>` is taken out and text between
 | `??? note "Title"` | `:::details[Title]` |
 | `=== "Tab"` | `<Tabs>` and `<Tab label="Tab">` |
 | `nav` in `mkdocs.yml` | folders and file names |
+
+## From Mintlify, Nextra or Fumadocs
+
+| There | PancakeMD |
+|---|---|
+| `<Note>`, `<Tip>`, `<Warning>`, `<Callout type="warn">` | `:::note`, `:::tip`, `:::warning` |
+| `<Check>` | `:::success` |
+| `<Accordion title="More">` | `:::details[More]` |
+| `<Card title="Start" href="/start">` | `:::card[Start]{href=/start}` |
+| `navigation` in `docs.json`, `_meta` files, `meta.json` | file names, or `nav` in the config |
+
+Other components of your own stay behind, and the list at the end names them.
 
 ## From plain Markdown
 

@@ -236,7 +236,7 @@ const COMMANDS: Record<string, Command> = {
 		},
 	},
 	migrate: {
-		summary: "Make a PancakeMD site from Docusaurus, VitePress, Starlight, MkDocs, Mintlify, GitBook and ten others",
+		summary: "Make a PancakeMD site from Docusaurus, VitePress, Starlight, MkDocs, Mintlify, GitBook and eleven others",
 		examples: [
 			["pancakemd migrate old-docs new-docs", "Make new-docs, and leave old-docs as it is"],
 		],

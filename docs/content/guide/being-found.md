@@ -88,7 +88,7 @@ redirectFrom: /docs/setup/
 ---
 ```
 
-That is enough for your own pages. When a page went to another site, use `redirects` in the [config](../reference/01-config.md#publishing).
+That is enough for your own pages. [`pancakemd move`](./navigation.md#move-or-rename-a-page) writes it for you. Did all addresses change, because you came from another tool? [`check --old-site`](./moving.md#find-addresses-that-would-break) finds the ones that lead nowhere. When a page went to another site, use `redirects` in the [config](../reference/01-config.md#publishing).
 
 ## Stay out of search engines
 

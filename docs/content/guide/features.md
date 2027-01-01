@@ -171,7 +171,7 @@ A reader answers, and sees only what is about them:
 :::wizard[Which start is right for me?]{#start}
 - Do you have docs already?
   - Yes → Are they made with another tool?
-    - Yes, Docusaurus, VitePress, Starlight or MkDocs → Run `npx pancakemd migrate ./old ./new`. [How to move](./moving.md)
+    - Yes, such as Docusaurus, MkDocs, Mintlify or GitBook → Run `npx pancakemd migrate ./old ./new`. [How to move](./moving.md)
     - Another tool, or none → Run `npx pancakemd dev` in that folder. [What it understands](./any-folder.md)
   - No → Do you want to fill in an example?
     - Yes → Run `npx pancakemd new my-docs --example library`. [All examples](../examples/index.md)

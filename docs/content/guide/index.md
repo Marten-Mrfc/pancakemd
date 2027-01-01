@@ -70,7 +70,7 @@ New here? [Get started](./start.md) takes two minutes, and [build a small site](
 
 :::cards
 - [Files you already have](./any-folder.md) — A repository, a wiki, an Obsidian vault or notebooks
-- [Move from another tool](./moving.md) — Convert Docusaurus, VitePress, Starlight or MkDocs
+- [Move from another tool](./moving.md) — Convert Docusaurus, MkDocs, Mintlify, GitBook and 13 others
 - [Update PancakeMD](./updating.md) — Get a new version without surprises
 - [Compared with other tools](./comparison.md) — What is different, and when to choose another
 :::

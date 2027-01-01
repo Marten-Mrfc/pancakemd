@@ -25,7 +25,7 @@ Any version of [Node](https://nodejs.org) that still gets updates is fine, on Li
 |---|---|
 | Nothing yet | The four lines above. Then [build a small site](./first-site.md) in about 15 minutes |
 | A repository, a wiki or an Obsidian vault | Run `npx pancakemd dev` in that folder. It [works as it is](./any-folder.md), and nothing in it changes |
-| A site in Docusaurus, VitePress, Starlight or MkDocs | Let PancakeMD [convert it](./moving.md) |
+| A site in Docusaurus, VitePress, MkDocs, Mintlify, GitBook or [12 other tools](./moving.md) | Let PancakeMD [convert it](./moving.md) |
 | An OpenAPI file | Put it in `content/`. It [becomes a page for every endpoint](./api.md) |
 | No time to start empty | Copy one of the [four example sites](../examples/index.md) |
 

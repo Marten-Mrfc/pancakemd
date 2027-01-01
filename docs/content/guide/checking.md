@@ -128,6 +128,7 @@ reviewed: 2026-12-31
 :::checklist[Docs that stay good]
 - [ ] `check --external`: links to other websites work
 - [ ] `check --outdated`: no page is behind its code
+- [ ] `check --old-site`: every address of the last version still leads somewhere
 - [ ] `check --coverage`: everything new is explained
 - [ ] `check --writing`: no sentence got out of hand
 - [ ] `build --sizes`: no page became heavy
