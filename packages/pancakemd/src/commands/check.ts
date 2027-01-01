@@ -19,7 +19,7 @@ import { coverage } from "./coverage";
 import { type Repair, repair } from "./fix";
 import { copiesIn } from "./copies";
 import { lostAddresses, readOldSite } from "./old-site";
-import { outdatedPages } from "./outdated";
+import { outdatedPages, wayUp } from "./outdated";
 import { writingProblems } from "./writing";
 import { searchProblems } from "./search";
 import { unknownStyles } from "./style-names";
@@ -150,7 +150,11 @@ async function look(root: string, asked: CheckOptions, talk: boolean): Promise<F
 		notes.push(`${plural(links.size, "link")} to other websites${result.unsure > 0 ? `, ${result.unsure} could not be checked` : ""}`);
 	}
 	if (options.outdated) {
-		found.push(...outdatedPages(config, editions), ...outdatedCopies(config));
+		const hasDates = asked.outdated || wayUp(config.content) !== undefined;
+		found.push(...(hasDates ? outdatedPages(config, editions) : []), ...outdatedCopies(config));
+		if (!hasDates) {
+			notes.push("Pages that fell behind were not looked for, because this site is not in a git repository");
+		}
 	}
 	if (options.oldSite) {
 		const old = await readOldSite(options.oldSite);

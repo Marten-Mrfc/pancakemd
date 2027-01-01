@@ -126,8 +126,13 @@ interface Git {
 	before(file: string, time: number): string | undefined;
 }
 
+/** The way from a folder up to the top of its git repository, or undefined when it is in none. */
+export function wayUp(dir: string): string | undefined {
+	return Bun.which("git") && existsSync(dir) ? run(dir, ["rev-parse", "--show-cdup"]) : undefined;
+}
+
 function openGit(dir: string): Git {
-	const up = Bun.which("git") && existsSync(dir) ? run(dir, ["rev-parse", "--show-cdup"]) : undefined;
+	const up = wayUp(dir);
 	if (up === undefined) {
 		throw new Error("--outdated compares dates from git, and this site is not in a git repository");
 	}

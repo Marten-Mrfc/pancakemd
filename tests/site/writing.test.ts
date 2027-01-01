@@ -1,4 +1,7 @@
 import { expect, test } from "bun:test";
+import { cpSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { check } from "../../packages/pancakemd/src/commands/check";
 import { type TestSite, page, testSite } from "../support/site";
 
@@ -63,6 +66,18 @@ test("all checks at once, and code without docs only when the config names the c
 	const codes = async (config: object) => (await check(testSite({ "pancakemd.config.json": JSON.stringify(config), ...files }).root, { quiet: true, all: true })).map(({ code }) => code).sort();
 	expect(await codes({})).toEqual(["search/not-found", "writing/twice"]);
 	expect(await codes({ covers: "src/index.ts" })).toEqual(["code/undocumented", "search/not-found", "writing/twice"]);
+});
+
+test("all checks at once go on without git, and only a question about dates needs it", async () => {
+	const inside = testSite({ "content/index.md": page("The the lamp is on.") });
+	const root = mkdtempSync(join(tmpdir(), "pancakemd-no-git-"));
+	try {
+		cpSync(join(inside.root, "content"), join(root, "content"), { recursive: true });
+		expect((await check(root, { quiet: true, all: true })).map(({ code }) => code)).toEqual(["writing/twice"]);
+		await expect(check(root, { quiet: true, outdated: true })).rejects.toThrow("not in a git repository");
+	} finally {
+		rmSync(root, { recursive: true, force: true });
+	}
 });
 
 test("examples of JSON and YAML that no program can read", async () => {
