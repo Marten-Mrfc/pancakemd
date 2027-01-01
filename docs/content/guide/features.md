@@ -216,6 +216,12 @@ A page with a date is a post. Lists, tags, authors and feeds follow by themselve
 :::
 ::::
 
+## Show what is new
+
+Somebody who comes back to a page is told which parts changed since they read it. Their own browser remembers that. [Readers who come back](./navigation.md#readers-who-come-back)
+
+Your reviewers get the same for a pull request, on a build of the site with every changed word marked. [Show what a change does](./publishing.md#show-what-a-change-does-to-the-site)
+
 ## Write without surprises
 
 `pancakemd dev` shows a change as soon as you save. When something is wrong it shows where, and goes away when you fix it:
@@ -228,6 +234,8 @@ A typing error in the text? Hold :kbd[Alt], click it in the browser and [change 
 
 ```ansi file="../_terminal/fix.ansi#L1-L10" title="npx pancakemd check --fix"
 ```
+
+`check --coverage` finds [what no page explains yet](./checking.md#what-no-page-explains-yet), and `check --writing` the [words that your team does not use](./checking.md#one-tone-in-all-pages).
 
 ## Ready for people and for AI
 

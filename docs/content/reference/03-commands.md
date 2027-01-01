@@ -137,11 +137,11 @@ The dates need the whole history, so use `fetch-depth: 0` in GitHub Actions. Cha
 
 ### Words and sentences
 
-`--writing` also reports the words that [`writing`](./01-config.md#writing) in the config avoids, words that stand there twice, and long sentences. With `--fix` it replaces the words. [One tone in all pages](../guide/checking.md#one-tone-in-all-pages) has an example.
+`--writing` also reports the words that [`writing`](./01-config.md#checks-of-your-texts-writing) in the config avoids, words that stand there twice, and long sentences. With `--fix` it replaces the words. [One tone in all pages](../guide/checking.md#one-tone-in-all-pages) has an example.
 
 ### Names without a page
 
-`--coverage` compares the files in [`covers`](./01-config.md#covers) with your pages, and reports each name that no page mentions. [What no page explains yet](../guide/checking.md#what-no-page-explains-yet) has an example.
+`--coverage` compares the files in [`covers`](./01-config.md#checks-of-your-texts-covers) with your pages, and reports each name that no page mentions. [What no page explains yet](../guide/checking.md#what-no-page-explains-yet) has an example.
 
 ## Move
 

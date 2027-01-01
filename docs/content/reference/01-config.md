@@ -91,23 +91,9 @@ More about [`extends`](../guide/sharing.md).
 
 ## Checks of your texts
 
-### Writing
+::options{from="../../../packages/pancakemd/src/types.ts#UserConfig" only="writing, covers"}
 
-What [`pancakemd check --writing`](../guide/checking.md#one-tone-in-all-pages) looks for.
-
-::options{from="../../../packages/pancakemd/src/types.ts#UserConfig" only="writing"}
-
-::options{from="../../../packages/pancakemd/src/types.ts#WritingOptions"}
-
-### Covers
-
-The code that [`pancakemd check --coverage`](../guide/checking.md#what-no-page-explains-yet) compares with your pages.
-
-::options{from="../../../packages/pancakemd/src/types.ts#UserConfig" only="covers"}
-
-Each entry of a list is a path, or has these:
-
-::options{from="../../../packages/pancakemd/src/types.ts#CoverageSource"}
+More about [agreeing on words](../guide/checking.md#one-tone-in-all-pages) and [names that no page explains](../guide/checking.md#what-no-page-explains-yet).
 
 ## Languages and versions
 

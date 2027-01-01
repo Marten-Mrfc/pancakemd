@@ -197,7 +197,7 @@ The [overview of components](../components/index.md) has the rest.
 | If the lamp is off, hold the button, which can be found… | Is the lamp off? Hold its button for five seconds. |
 | Click *here* for more. | See *all times you can use*. |
 
-Use "you", the present tense, and one idea in each sentence. Give a thing one name, and use that name everywhere. Leave out "easy" and "just": a reader who is stuck feels worse with them. Google's [style guide](https://developers.google.com/style/highlights) is a good one to follow for the rest.
+Use "you", the present tense, and one idea in each sentence. Give a thing one name, and use that name everywhere. Leave out "easy" and "just": a reader who is stuck feels worse with them. Google's [style guide](https://developers.google.com/style/highlights) is a good one to follow for the rest. With more than one writer, let [`check --writing`](./checking.md#one-tone-in-all-pages) look after the words you agreed on.
 
 ## Before you publish a page
 

@@ -63,7 +63,12 @@ Four people write, and one says "log in", the next "sign in" and the third "logi
 ```ts title="pancakemd.config.ts"
 export default defineConfig({
 	writing: {
-		words: { "log in": "sign in", utilize: "use", Github: "GitHub", simply: "" },
+		words: {
+			"log in": "sign in",
+			utilize: "use",
+			Github: "GitHub",
+			simply: "",
+		},
 		sentence: 30,
 	},
 });
@@ -89,7 +94,7 @@ export default defineConfig({
 npx pancakemd check --coverage
 ```
 
-Now you get every exported name that no page mentions. It reads TypeScript, JavaScript, Python, Rust, Go, Ruby, Java and C#, and for another language you [give a pattern](../reference/01-config.md#covers). Write `@internal` in the comment above a name that is not for your users.
+Now you get every exported name that no page mentions. It reads TypeScript, JavaScript, Python, Rust, Go, Ruby, Java and C#, and for another language you [give a pattern](../reference/01-config.md#checks-of-your-texts-covers). Write `@internal` in the comment above a name that is not for your users.
 
 ## Links to other websites
 
