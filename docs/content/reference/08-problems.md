@@ -104,6 +104,8 @@ Each problem has a code, such as `link/missing-page`. In a terminal that knows l
 | `code/unclosed` | The code block is never closed | Add three backticks on a line of their own |
 | `code/missing-file` | The file to show code from does not exist | Correct the path |
 | `code/missing-region` | The file has no region with that name | Correct the name |
+| `code/failed` | Code with `run` stopped with a mistake, or cannot run here. Only with `pancakemd test` | See the reason in the message |
+| `code/output` | Code gives something else than the page shows. Only with `pancakemd test` | Correct the page, or run `pancakemd test --update` |
 | `code/types` | Types on hover do not work for this block | See the reason in the message |
 
 ## include
