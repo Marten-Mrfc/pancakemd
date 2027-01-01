@@ -122,7 +122,7 @@ function textOf(part) {
 async function send(body) {
 	try {
 		const answer = await fetch(ADDRESS, { method: "POST", body: JSON.stringify(body) });
-		return answer.ok ? await answer.json() : undefined;
+		return answer.status === 403 ? { isRefused: true } : answer.ok ? await answer.json() : undefined;
 	} catch {
 		return undefined;
 	}
@@ -172,6 +172,12 @@ async function editor(part, file, root, done) {
 		}
 		end();
 	});
+	if (found?.isRefused) {
+		box.append(element("div", { class: "row" }, element("span", { textContent: "Files can only be changed from a browser on the computer that runs pancakemd dev." }), cancel));
+		root.append(box);
+		cancel.focus();
+		return;
+	}
 	if (!found) {
 		const open = element("button", { type: "button", textContent: "Open the file" });
 		open.addEventListener("click", () => openFile({ file }, open));

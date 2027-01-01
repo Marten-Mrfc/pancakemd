@@ -80,3 +80,14 @@ test("a picture that is pasted in a text is kept and shown", async ({ page, star
 	await box.press("Control+Enter");
 	await expect(page.getByRole("img", { name: "A lamp" })).toBeVisible();
 });
+
+test("another computer hears why it cannot change a file", async ({ page, startDev, pageErrors }) => {
+	const site = await startDev({ "content/index.md": SOURCE });
+	await page.route("**/__pancakemd/text", (route) => route.fulfill({ status: 403 }));
+	await page.goto(site.url);
+	await page.getByText("The porch is dark.").click({ modifiers: ["Alt"] });
+	await expect(page.getByText("Files can only be changed from a browser on the computer that runs")).toBeVisible();
+	await page.keyboard.press("Escape");
+	await expect(page.getByRole("button", { name: "Cancel" })).toBeHidden();
+	pageErrors.length = 0;
+});
