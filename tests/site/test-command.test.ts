@@ -14,6 +14,7 @@ describe("finding the blocks", () => {
 		expect(blocks.map(({ code }) => code.join())).toEqual(["2", "4", "6"]);
 		expect(blocks.map(({ fails }) => fails)).toEqual([false, false, true]);
 		expect(blocks[1]?.title).toBe("a b");
+		expect(runBlocks(fence('js run file="lamp.js"', "1"))[0]).toMatchObject({ title: "lamp.js", file: undefined });
 	});
 
 	test("an example of a block inside another one is text", () => {
@@ -45,6 +46,16 @@ describe("finding the blocks", () => {
 		expect(isSame(["a", "...", "d"], ["a", "d", ""])).toBe(true);
 		expect(isSame(["a"], ["a", "b"])).toBe(false);
 		expect(isSame(["a.c"], ["abc"])).toBe(false);
+		expect(isSame(["a", "...", "b", "c"], ["a", "b", "b", "c"])).toBe(true);
+		expect(isSame(["a", "...", "b"], ["a", "b", "c"])).toBe(false);
+		expect(isSame(["ab...ba"], ["aba"])).toBe(false);
+		expect(isSame(["1...2...3"], ["1 a 2 b 3"])).toBe(true);
+	});
+
+	test("many dots and much output take no time", () => {
+		const started = performance.now();
+		expect(isSame(Array.from({ length: 12 }, () => ["...", "x"]).flat(), new Array(3000).fill("y"))).toBe(false);
+		expect(performance.now() - started).toBeLessThan(500);
 	});
 });
 
@@ -118,6 +129,29 @@ describe("running them", () => {
 			"still running after 1 s",
 			"there is no way to run nope. Say how with code.run in the config",
 		]);
+	});
+
+	test.skipIf(process.platform === "win32")("a server goes on for the next block, and stops with the page", async () => {
+		const project = testSite({
+			"content/index.md": page([fence("sh run", 'sleep 30 &\necho $! > "$PROJECT/pid"'), fence("sh run", 'kill -0 "$(cat "$PROJECT/pid")"'), fence("sh run", 'sleep 30 &\necho $! > "$PROJECT/late"\nwait')].join("\n")),
+		});
+		const { problems } = await testDocs(project.root, { quiet: true, timeout: 1 });
+		expect(problems.map(({ message }) => message)).toEqual(["still running after 1 s"]);
+		for (const file of ["pid", "late"]) {
+			const pid = (await project.read(file)).trim();
+			expect(Bun.spawnSync(["ps", "-o", "stat=", "-p", pid]).stdout.toString()).toMatch(/^(?:Z.*)?\s*$/);
+		}
+	});
+
+	test.skipIf(process.platform === "win32")("quotes in a command of your own, and output and code from a path with / in front", async () => {
+		const project = testSite({
+			"pancakemd.config.json": JSON.stringify({ code: { run: { shout: "sh -c 'cat \"$0\"; echo done' {file}" } } }),
+			"content/index.md": page([fence("shout run", "HELLO"), '\n:::output\n```text file="/hello.txt"\n```\n:::\n'].join("\n")),
+			"content/hello.txt": "HELLO\nold\n",
+		});
+		expect((await testDocs(project.root, { quiet: true })).problems).toHaveLength(1);
+		await testDocs(project.root, { quiet: true, update: true });
+		expect(await project.read("content/hello.txt")).toBe("HELLO\ndone\n");
 	});
 
 	test("a command of your own, and output from a file", async () => {

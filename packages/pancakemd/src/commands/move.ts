@@ -44,9 +44,8 @@ export async function move(root: string, from: string, to: string, options: { re
 	const texts = new Map(textFiles(config).map((file) => [file, readFileSync(join(config.content, file), "utf8")]));
 	const targets = new Map([...texts].map(([file, text]) => [file, linkedFiles(text, file, old)]));
 	const moved = old.flatMap(({ folder }) => [...moves].filter(([path]) => existsSync(join(config.content, folder + path))).map(([a, b]): [string, string] => [folder + a, folder + b]));
-	moved.forEach(([a, b]) => relocate(config.content, a, b));
-
-	const now = openSite(config);
+	const now = relocated(config, moved);
+	const writes = new Map<string, string>();
 	const places = new Map(moved);
 	const redirects: string[] = [];
 	let links = 0;
@@ -67,9 +66,10 @@ export async function move(root: string, from: string, to: string, options: { re
 		links += result.count;
 		files += Number(result.count > 0);
 		if (after !== text) {
-			writeFileSync(join(config.content, places.get(file) ?? file), after);
+			writes.set(join(config.content, places.get(file) ?? file), after);
 		}
 	}
+	writes.forEach((text, file) => writeFileSync(file, text));
 	const inConfig = updateConfig(config, moves, old[0] as Edition, now[0] as Edition);
 	links += inConfig;
 	files += Number(inConfig > 0);
@@ -128,7 +128,11 @@ function plan(config: ResolvedConfig, editions: Edition[], from: string, to: str
 	const isFolder = statSync(start).isDirectory();
 	const isFromHere = start === resolve(from) && !inContent(resolve(to)).startsWith("..");
 	let end = isFromHere ? resolve(to) : resolve(content, to);
-	if (/[\\/]$/.test(to) || (existsSync(end) && statSync(end).isDirectory())) {
+	const isOnlyCapitals = isSameFile(start, end) || isSameFile(start, `${end}.md`);
+	if (isOnlyCapitals && isFolder) {
+		throw new Error(`This computer sees no difference between ${from} and ${to}. Move it to another name first`);
+	}
+	if (/[\\/]$/.test(to) || (existsSync(end) && statSync(end).isDirectory() && !isOnlyCapitals)) {
 		end = join(end, inContent(start).split("/").pop() as string);
 	} else if (!isFolder && !MARKDOWN.test(end) && MARKDOWN.test(start)) {
 		end += ".md";
@@ -143,7 +147,7 @@ function plan(config: ResolvedConfig, editions: Edition[], from: string, to: str
 	const strip = (path: string) => (inContent(path).startsWith(folder) ? inContent(path).slice(folder.length) : inContent(path));
 	const files = isFolder ? [...new Bun.Glob("**/*").scanSync({ cwd: start, dot: true })].map(slashes) : [""];
 	const moves = new Map(files.map((file) => [posix.join(strip(start), file), posix.join(strip(end), file)]));
-	const taken = editions.flatMap((edition) => [...moves].filter(([a, b]) => existsSync(join(content, edition.folder, a)) && existsSync(join(content, edition.folder, b))).map(([, b]) => edition.folder + b));
+	const taken = isOnlyCapitals ? [] : editions.flatMap((edition) => [...moves].filter(([a, b]) => existsSync(join(content, edition.folder, a)) && existsSync(join(content, edition.folder, b))).map(([, b]) => edition.folder + b));
 	if (taken[0] !== undefined) {
 		throw new Error(`There already is a file ${taken[0]}`);
 	}
@@ -153,6 +157,26 @@ function plan(config: ResolvedConfig, editions: Edition[], from: string, to: str
 function textFiles({ content, contentIsProject: isProject, contentIgnore: ignore }: ResolvedConfig): string[] {
 	const files = [...new Bun.Glob("**/*").scanSync({ cwd: content, dot: true })].map(slashes);
 	return files.filter((file) => MARKDOWN.test(file) && isSiteFile(file, { isProject, ignore })).sort();
+}
+
+/** Moves the files and opens the site as it is then. When something goes wrong, all files are where they were. */
+function relocated(config: ResolvedConfig, moved: [from: string, to: string][]): Edition[] {
+	const done: [from: string, to: string][] = [];
+	try {
+		for (const [from, to] of moved) {
+			relocate(config.content, from, to);
+			done.push([from, to]);
+		}
+		return openSite(config);
+	} catch (error) {
+		done.reverse().forEach(([from, to]) => relocate(config.content, to, from));
+		throw error;
+	}
+}
+
+/** A file that only gets other capitals is already at its new place on macOS and Windows. */
+function isSameFile(a: string, b: string): boolean {
+	return a !== b && a.toLowerCase() === b.toLowerCase() && existsSync(a) && existsSync(b) && statSync(a).ino === statSync(b).ino;
 }
 
 function relocate(content: string, from: string, to: string): void {

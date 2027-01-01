@@ -18,6 +18,7 @@ npx pancakemd <command> [folder]
 | [`preview`](#preview) | Serves that folder, to look at it before you publish |
 | [`check`](#check) | Finds mistakes without building, and repairs them |
 | [`test`](#test) | Runs the code in your docs, and compares what it prints with the page |
+| [`search`](#search) | Shows what readers find when they search your site |
 | [`move`](#move) | Gives a page or folder another place, and repairs every link to it |
 | **Start and update** | |
 | [`new`](#new) | Starts a site |
@@ -97,9 +98,11 @@ It serves what `build` made, compressed and cached as a good host does. When the
 ```ansi file="../_terminal/check.ansi" title="npx pancakemd check"
 ```
 
-It reports broken links, missing files, unknown components, skipped heading levels, images without alternative text, links without text, pages with the same title in one folder and variables that no page uses. [Problems](./08-problems.md) explains each one. The command fails when it finds something. In GitHub Actions, each problem also shows beside its line in the pull request.
+It reports broken links, missing files, unknown components, skipped heading levels, images without alternative text, links without text, pages with the same title in one folder and variables that no page uses. It also reads your examples of JSON and YAML, and finds the missing comma that a reader would copy. [Problems](./08-problems.md) explains each one. The command fails when it finds something. In GitHub Actions, each problem also shows beside its line in the pull request.
 
 ::options{from="../_terminal/help-check.txt#options" prefix=check}
+
+`--all` is the one to run before a release. It does not ask other websites, so `--external` stays apart, and so does `--old-site`, which needs an address.
 
 `--only` takes paths from the current folder or from the content folder, with commas between them. `--skip` takes codes, or the part before the `/`.
 
@@ -127,7 +130,7 @@ npx pancakemd check --outdated
 
 This compares the dates in git, and also reports:
 
-- pages that show code or types from a file that changed after the page, through `file=` or `::options`. The code on the page is new by itself, but the text around it may not be
+- pages that show code or types from a file that changed after the page, through `file=` or `::options`. The code on the page is new by itself, but the text around it may not be. With `#` and a region, lines or a type, only a change in that part counts
 - translations whose original changed after them
 - pages that a language does not have yet
 

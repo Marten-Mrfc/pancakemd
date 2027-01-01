@@ -3,7 +3,8 @@ title: Browser scripts
 description: Add code that runs in the browser of your reader, for clicks and other input.
 seoTitle: "Add JavaScript to a docs site | PancakeMD"
 seoDescription: "Add a small script to a component, change how a default one behaves, or load analytics, in a documentation site without a framework."
-keywords: [JavaScript, TypeScript, interactive, analytics, behavior, client, event]
+keywords: [JavaScript, TypeScript, interactive, analytics, google analytics, tracking code, behavior, client, event]
+searches: [google analytics, tracking code]
 ---
 
 A component becomes HTML during the build. To let it react to a reader, put a file with the same name beside it that ends in `.client.ts`:

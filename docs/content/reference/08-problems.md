@@ -168,6 +168,8 @@ Every problem has a code, such as `link/missing-page`. Click the code in your te
   → Explain it, or write `@internal` in the comment above it.
 - `code/unknown-import`: An example uses a name that your package does not export. Only with `check --coverage`.\
   → Write the name that it has now.
+- `code/syntax`: A block of JSON or YAML has a mistake, so a reader who copies it gets an error. Only with `check`.\
+  → Correct the line. A block with `...` or a placeholder such as `<id>` is not read.
 - `code/types`: Types on hover do not work for this block.\
   → See the reason in the message.
 :::

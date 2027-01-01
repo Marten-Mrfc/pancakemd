@@ -4,6 +4,7 @@ description: Open your site with a title, buttons and a picture instead of a nor
 seoTitle: "Landing page in Markdown | PancakeMD"
 seoDescription: "Make the front page of a documentation site in Markdown, with a large title, buttons, a picture and sections."
 keywords: [home page, hero, front page, showcase, call to action, cta]
+searches: [home page, hero]
 ---
 
 Add `layout: home` to a page:

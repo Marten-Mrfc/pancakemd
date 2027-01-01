@@ -1,5 +1,5 @@
-import { existsSync } from "node:fs";
-import { posix, relative, resolve } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join, posix, relative, resolve } from "node:path";
 import type { ResolvedConfig } from "../config";
 import type { LoadedEdition } from "../editions";
 import { slashes } from "../paths";
@@ -29,7 +29,7 @@ function codeProblems({ engine, config, folder }: LoadedEdition, pages: Page[], 
 	return uses.flatMap(({ page, files }) => {
 		const read = Math.max(dates.get(pathOf(page.source)) ?? Number.POSITIVE_INFINITY, reviewed(page));
 		return files
-			.filter((file) => (dates.get(pathOf(file)) ?? 0) > read)
+			.filter((file) => (dates.get(pathOf(file)) ?? 0) > read && isShownChanged(pathOf(page.source), pathOf(file), read, config.content, git))
 			.map((file): Diagnostic => ({
 				level: "warning",
 				code: "page/code-changed",
@@ -39,6 +39,45 @@ function codeProblems({ engine, config, folder }: LoadedEdition, pages: Page[], 
 				hint: `Read the text around it. Is it still right? Then write reviewed: ${today()} in the frontmatter`,
 			}));
 	});
+}
+
+const SHOWN = /\b(?:file|from)=["']?([^"'\s{}#]+)(?:#([^"'\s{}]+))?/g;
+
+/** Whether the part of a file that a page shows is different from what it was. Most changes in a large file are elsewhere. */
+function isShownChanged(page: string, file: string, read: number, content: string, git: Git): boolean {
+	const shown = [...readFileSync(page, "utf8").matchAll(SHOWN)].filter(([, path = ""]) => (path.startsWith("/") ? join(content, path) : resolve(dirname(page), path)) === file);
+	const parts = shown.map(([, , part]) => part);
+	const old = parts.length > 0 && parts.every(Boolean) ? git.before(file, read) : undefined;
+	if (old === undefined) {
+		return true;
+	}
+	const now = readFileSync(file, "utf8");
+	return parts.some((part = "") => {
+		const text = partOf(now, part);
+		return text === undefined || text !== partOf(old, part);
+	});
+}
+
+/** Lines by number, a region, or a type by name. Undefined when it is something else. */
+export function partOf(text: string, part: string): string | undefined {
+	const lines = text.split(/\r?\n/);
+	const [, first, last] = /^L?(\d+)(?:-L?(\d+))?$/.exec(part) ?? [];
+	if (first) {
+		return lines.slice(Number(first) - 1, Number(last ?? first)).join("\n");
+	}
+	const name = RegExp.escape(part);
+	const open = lines.findIndex((line) => new RegExp(`(?:\\bregion\\b|ANCHOR:|\\[start:)\\s*${name}(?![\\w.-])`).test(line));
+	if (open >= 0) {
+		const length = lines.slice(open + 1).findIndex((line) => /\bend ?region\b|ANCHOR_END:|\[end:/i.test(line) && (line.includes(part) || !/region\s+[\w.-]/i.test(line)));
+		return length < 0 ? undefined : lines.slice(open + 1, open + 1 + length).join("\n");
+	}
+	const start = lines.findIndex((line) => new RegExp(`\\b(?:interface|type|class|enum|struct|record)\\s+${name}(?![\\w$])`).test(line));
+	if (start < 0) {
+		return undefined;
+	}
+	const indent = (line: string) => line.length - line.trimStart().length;
+	const length = lines.slice(start + 1).findIndex((line) => line.trim() && indent(line) <= indent(lines[start] ?? ""));
+	return lines.slice(start, length < 0 ? undefined : start + 1 + length).join("\n").trimEnd();
 }
 
 function translationProblems({ config, language, folder, original }: LoadedEdition, pages: Page[], git: Git): Diagnostic[] {
@@ -83,6 +122,8 @@ interface Git {
 	/** When each file was last changed. A change without a commit is made now. */
 	dates(files: string[]): Map<string, number>;
 	isChanged(file: string): boolean;
+	/** The text of a file as it was at a moment. */
+	before(file: string, time: number): string | undefined;
 }
 
 function openGit(dir: string): Git {
@@ -107,7 +148,12 @@ function openGit(dir: string): Git {
 		unique.filter(isChanged).forEach((file) => found.set(file, Date.now()));
 		return found;
 	};
-	return { root, dates, isChanged };
+	const before = (file: string, time: number) => {
+		const path = slashes(relative(root, file));
+		const commit = run(root, ["--literal-pathspecs", "log", "-1", `--before=${new Date(time).toISOString()}`, "--format=%H", "--", path])?.trim();
+		return commit && run(root, ["show", `${commit}:${path}`]);
+	};
+	return { root, dates, isChanged, before };
 }
 
 /** Commits stand from new to old, so the first one with a file is its last change. Dates of a rebase can be out of order. */

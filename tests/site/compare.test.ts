@@ -18,6 +18,11 @@ test("words that changed get a mark, and tags stay as they are", () => {
 	});
 });
 
+test("a sentence that was written again is one old and one new text", () => {
+	const { content } = compared("<p>Without a title, an aside gets the name of its variant.</p>", "<p>The title is optional. Without one, the aside is called after its variant.</p>");
+	expect(content).toBe('[1]<p data-change="changed"><del>Without a</del><ins>The</ins> title<del>, an aside gets the name of</del><ins> is optional. Without one, the aside is called after</ins> its variant.</p>');
+});
+
 test("new and removed blocks are marked where they stand", () => {
 	expect(compared("<p>One.</p><p id=\"x\">Two goes.</p>", "<h2>New here</h2><p>One.</p>")).toEqual({
 		places: 2,

@@ -3,6 +3,8 @@ import { delimiter, dirname, join, relative, resolve, sep } from "node:path";
 import { type RunBlock, session, trimmed } from "./test-blocks";
 
 export interface Runner {
+	/** The folder with pages, where a path of a file that begins with `/` starts. */
+	content: string;
 	/** The folder of the project, whose packages and tools the code can use. */
 	root: string;
 	/** An empty folder that the blocks of one page share. */
@@ -11,6 +13,8 @@ export interface Runner {
 	own: Record<string, string>;
 	/** In milliseconds. */
 	timeout: number;
+	/** Programs that the page started. */
+	started: number[];
 	/** The page, for the place of a mistake. */
 	page: string;
 }
@@ -74,6 +78,9 @@ const SAME: Record<string, string> = {
 };
 /** Files for the code of other blocks. They do not run. */
 const DATA = /^(?:json[c5]?|ya?ml|toml|ini|env|csv|txt|text|html|css|xml|sql|md|markdown)?$/;
+/** What runs now, and what programs left running, such as a server for the next block. On Windows only programs themselves. */
+const running = new Set<number>();
+const HAS_GROUPS = process.platform !== "win32";
 const MARK = "pancakemd-command-done";
 
 /** Runs one block. `index` tells it from the others on the page. */
@@ -91,7 +98,7 @@ export async function runBlock(block: RunBlock, index: number, runner: Runner): 
 		const saved = save(block.title, block.code.join("\n"), runner);
 		return saved ? { printed: [], details: [] } : failed(`${block.title} is outside of the folder for this page`);
 	}
-	const command = own ? own.split(" ") : language?.programs.find(([program = ""]) => Bun.which(program));
+	const command = own ? own.match(/"[^"]*"|'[^']*'|\S+/g)?.map((part) => part.replace(/^(["'])(.*)\1$/, "$2")) : language?.programs.find(([program = ""]) => Bun.which(program));
 	if (!command) {
 		const names = language?.programs.map(([program]) => program).join(" or ");
 		return failed(`running ${block.lang} needs ${names}, which is not on this computer`);
@@ -106,12 +113,32 @@ export async function runBlock(block: RunBlock, index: number, runner: Runner): 
 		const broken = steps.commands[parts.length - 1]?.text;
 		return { ...result, parts, failure: result.failure && broken ? `${result.failure} at "${broken}"` : result.failure };
 	}
-	const path = block.file ? sourceFile(block.file, runner) : save(block.title ?? `block-${index}.${extension}`, sourceOf(block, name), runner);
+	const path = block.file ? writtenFile(block.file, runner) : save(block.title ?? `block-${index}.${extension}`, sourceOf(block, name), runner);
 	if (!path) {
 		return failed(`${block.title} is outside of the folder for this page`);
 	}
 	const args = command.some((part) => part.includes("{file}")) ? command.map((part) => part.replaceAll("{file}", path)) : [...command, path];
 	return start(args, { ...runner, isMerged: name === "sh" || block.fails }, block, path);
+}
+
+/** Ends programs with everything that they started. Without a list, all that is left. */
+export function stop(pids: Iterable<number> = [...running]): void {
+	for (const pid of pids) {
+		if (running.delete(pid)) {
+			signal(pid, "SIGKILL");
+		}
+	}
+}
+
+/** Whether a program that ended left others running. */
+const isLeft = (pid: number) => HAS_GROUPS && signal(pid, 0);
+
+function signal(pid: number, kind: "SIGKILL" | 0): boolean {
+	try {
+		return process.kill(HAS_GROUPS ? -pid : pid, kind);
+	} catch {
+		return false;
+	}
 }
 
 const failed = (failure: string): Result => ({ failure, printed: [], details: [] });
@@ -120,10 +147,10 @@ function sourceOf({ code }: RunBlock, name: string): string {
 	return name === "php" && !code.some((line) => line.includes("<?php")) ? `<?php ${code.join("\n")}` : code.join("\n");
 }
 
-/** The file that a block shows a part of runs as a whole. */
-function sourceFile(written: string, { page, root }: Runner): string {
+/** The file behind `file=`. One that a block shows a part of runs as a whole. */
+export function writtenFile(written: string, { page, content }: Pick<Runner, "page" | "content">): string {
 	const path = written.replace(/#.*$/, "");
-	return path.startsWith("/") ? join(root, path) : resolve(dirname(page), path);
+	return path.startsWith("/") ? join(content, path) : resolve(dirname(page), path);
 }
 
 /** Undefined when the name leads out of the folder. */
@@ -138,7 +165,7 @@ function save(name: string, text: string, { folder }: Runner): string | undefine
 }
 
 async function start(command: string[], runner: Runner & { isMerged: boolean }, block: RunBlock, script?: string): Promise<Result> {
-	const { root, folder, timeout, isMerged } = runner;
+	const { root, folder, timeout, isMerged, started } = runner;
 	// In one file, what a program prints and its mistakes stay in the order in which they came.
 	const logs = [".stdout", isMerged ? ".stdout" : ".stderr"].map((name) => join(folder, name)) as [string, string];
 	const out = openSync(logs[0], "w");
@@ -156,13 +183,16 @@ async function start(command: string[], runner: Runner & { isMerged: boolean }, 
 		FORCE_COLOR: hasColors ? "1" : undefined,
 	};
 	let isLate = false;
-	const child = Bun.spawn(command, { cwd: folder, env, stdin: "ignore", stdout: out, stderr: err });
+	const child = Bun.spawn(command, { cwd: folder, env, stdin: "ignore", stdout: out, stderr: err, detached: HAS_GROUPS });
+	running.add(child.pid);
+	started.push(child.pid);
 	const timer = setTimeout(() => {
 		isLate = true;
-		child.kill("SIGKILL");
+		stop([child.pid]);
 	}, timeout);
 	const code = await child.exited;
 	clearTimeout(timer);
+	isLeft(child.pid) || running.delete(child.pid);
 	closeSync(out);
 	isMerged || closeSync(err);
 	const read = (path: string) => plainPaths(readFileSync(path, "utf8"), runner, block, script).split(/\r?\n/);

@@ -31,11 +31,11 @@ export function writingProblems(config: ResolvedConfig, editions: LoadedEdition[
 		words: Object.entries(words).map(([avoid, instead]) => [wholeText(avoid, "gi"), avoid, instead]),
 		longest: sentence === false ? Number.POSITIVE_INFINITY : sentence,
 	};
-	return [...filesOf(editions)].flatMap(([path, file]) => textProblems(readFileSync(path, "utf8"), rules).map((problem) => ({ ...problem, file })));
+	return [...textFiles(editions)].flatMap(([path, file]) => textProblems(readFileSync(path, "utf8"), rules).map((problem) => ({ ...problem, file })));
 }
 
 /** Pages and the files that they include, each once, by path. */
-function filesOf(editions: LoadedEdition[]): Map<string, string> {
+export function textFiles(editions: LoadedEdition[]): Map<string, string> {
 	const files = new Map<string, string>();
 	for (const { engine, config, folder } of editions) {
 		const pages = engine.pages().map((json) => JSON.parse(json) as Page);
@@ -112,9 +112,9 @@ function blocks(text: string[], start: number): Block[] {
 }
 
 function twice(block: Block): Diagnostic[] {
-	return [...block.text.matchAll(/(?<![\p{L}\p{N}_'’.-])(\p{Ll}{2,})\s+\1(?![\p{L}\p{N}_'’-])/gu)]
-		.filter(([, word = ""]) => !TWICE.has(word))
-		.map(({ 1: word, index }) => ({ level: "warning", code: "writing/twice", message: `"${word}" stands here twice`, ...placeIn(block, index), hint: "Take one away" }));
+	return [...block.text.matchAll(/(?<![\p{L}\p{N}_'’.-])(\p{L}\p{Ll}+)(?=\s+(\p{Ll}+)(?![\p{L}\p{N}_'’-]))/gu)]
+		.filter(([, word = "", next]) => word.toLowerCase() === next && !TWICE.has(next))
+		.map(({ 2: word, index }) => ({ level: "warning", code: "writing/twice", message: `"${word}" stands here twice`, ...placeIn(block, index), hint: "Take one away" }));
 }
 
 function long(block: Block, longest: number): Diagnostic[] {

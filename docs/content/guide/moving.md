@@ -4,6 +4,7 @@ description: Convert a site of Docusaurus, MkDocs, Mintlify, GitBook or another 
 seoTitle: "Migrate from Docusaurus, MkDocs or Mintlify | PancakeMD"
 seoDescription: "Convert a Docusaurus, VitePress, Starlight, MkDocs, Mintlify or GitBook site with one command. Pages, sidebar and addresses come along."
 keywords: [migrate, migration, convert, docusaurus, vitepress, starlight, mkdocs, material, mintlify, gitbook, nextra, fumadocs, mdbook, docsify, hugo, jekyll, quarto, sphinx, docfx, switch, import]
+searches: [migrate, docusaurus]
 ---
 
 One command makes a new site from your old one. Your old folder is only read, so you can try it and decide later:

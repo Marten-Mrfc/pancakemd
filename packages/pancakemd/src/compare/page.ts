@@ -1,5 +1,5 @@
 import { type Block, blocksIn, findBlock, insideOf } from "./blocks";
-import { compareLists } from "./sequence";
+import { type Step, compareLists } from "./sequence";
 
 export interface ComparedPage {
 	/** The page with a mark at everything that changed. */
@@ -56,10 +56,12 @@ interface Marks {
 	count: number;
 }
 
-/** Leads to the next place, so that a reviewer can go along all of them without a script. */
-function numbered(marks: Marks): string {
+/** Leads to the next place, so that a reviewer can go along all of them without a script. Says what happened to this one. */
+function numbered(marks: Marks, text: string): string {
 	marks.count++;
-	return `<a class="pc-change" id="change-${marks.count}" href="#change-${marks.count + 1}" title="To the next change">${marks.count}</a>`;
+	const [, how = "inside"] = /data-change="(\w+)"/.exec(text) ?? [];
+	const name = `Change ${marks.count}, ${how === "inside" ? "changed" : how}`;
+	return `<a class="pc-change" id="change-${marks.count}" href="#change-${marks.count + 1}" aria-label="${name}" title="To the next change">${marks.count}</a>`;
 }
 
 function titleEdits(old: string, now: string, marks: Marks): Edit[] {
@@ -70,7 +72,7 @@ function titleEdits(old: string, now: string, marks: Marks): Edit[] {
 			return [];
 		}
 		const text = before ? withWords(before.html, after.html) : marked(after.html, "added");
-		return [{ start: after.start, end: after.end, text: marked(text, before ? "changed" : "added").replace(/^<[^>]*>/, (tag) => tag + numbered(marks)) }];
+		return [{ start: after.start, end: after.end, text: marked(text, before ? "changed" : "added").replace(/^<[^>]*>/, (tag) => tag + numbered(marks, tag)) }];
 	});
 }
 
@@ -78,7 +80,7 @@ function contentEdits(old: string, now: string, marks: Marks): Edit[] {
 	const before = content(old);
 	const after = content(now);
 	const end = after.at(-1)?.end ?? 0;
-	return changedParts(before, after, end).map(({ start, end, text }) => ({ start, end, text: numbered(marks) + text }));
+	return changedParts(before, after, end).map(({ start, end, text }) => ({ start, end, text: numbered(marks, text) + text }));
 }
 
 function content(page: string): Block[] {
@@ -171,13 +173,33 @@ function likeness(old: string, now: string): number {
 /** After these tags comes another tag, so no text can stand there. */
 const BETWEEN = /^<(?:\/?(?:table|thead|tbody|tfoot|tr|ul|ol|dl)|\/(?:td|th|li|dt|dd))\b/;
 
+/**
+ * A sentence that was written again still has a word like "the" in the same place. A few words that stayed, with more
+ * that changed on both sides, count as changed too: one old text and one new text read better than a mix.
+ */
+function readable(steps: Step[], before: string[], after: string[]): Step[] {
+	const size = (pieces: string[], [from, to]: [number, number]) => pieces.slice(from, to).filter((piece) => !isTag(piece)).join("").length;
+	const changed = (step: Step) => Math.max(size(before, step.old), size(after, step.now));
+	const result: Step[] = [];
+	for (const step of steps) {
+		const [first, kept] = result.slice(-2);
+		const isShort = first && kept?.isSame && !after.slice(...kept.now).some(isTag) && size(after, kept.now) <= Math.min(changed(first), changed(step));
+		if (isShort) {
+			result.splice(-2, 2, { isSame: false, old: [first.old[0], step.old[1]], now: [first.now[0], step.now[1]] });
+		} else {
+			result.push(step);
+		}
+	}
+	return result;
+}
+
 /** Marks words. Only text gets a mark around it, so that the tags stay as they are. */
 function withWords(old: string, now: string): string {
 	const before = pieces(old);
 	const after = pieces(now);
 	let text = "";
 	let last = "";
-	for (const { isSame, old: gone, now: here } of compareLists(before.map(plainPiece), after.map(plainPiece))) {
+	for (const { isSame, old: gone, now: here } of readable(compareLists(before.map(plainPiece), after.map(plainPiece)), before, after)) {
 		const list = after.slice(...here);
 		if (isSame) {
 			text += list.join("");

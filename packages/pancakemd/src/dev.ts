@@ -129,25 +129,25 @@ export async function dev(root: string, options: DevOptions = {}): Promise<DevSe
 		return answer;
 	}
 
-	async function devRequest(name: string, request: Request): Promise<Response> {
+	async function devRequest(name: string, request: Request, address: string | undefined): Promise<Response> {
 		if (name === "components.json") {
 			return Response.json(componentSources(site.config));
 		}
 		if (name === "open" && request.method === "POST") {
-			if (!mayOpenFiles(request)) {
+			if (!mayOpenFiles(request, address)) {
 				return new Response("Only pages of this dev server can open files", { status: 403 });
 			}
 			const opened = openInEditor((await request.json()) as FilePosition, site.config);
 			return new Response(null, { status: opened ? 204 : 404 });
 		}
 		if (name === "text" && request.method === "POST") {
-			if (!mayOpenFiles(request)) {
+			if (!mayOpenFiles(request, address)) {
 				return new Response("Only pages of this dev server can change files", { status: 403 });
 			}
 			return pageText(await request.json());
 		}
 		if ((name === "page" || name === "picture") && request.method === "POST") {
-			if (!mayOpenFiles(request)) {
+			if (!mayOpenFiles(request, address)) {
 				return new Response("Only pages of this dev server can make files", { status: 403 });
 			}
 			return name === "page" ? missingPage(await request.json()) : pagePicture(request);
@@ -196,7 +196,7 @@ export async function dev(root: string, options: DevOptions = {}): Promise<DevSe
 					}
 					return srv.upgrade(request, { data: newViewer() }) ? undefined : new Response("websocket upgrade failed", { status: 400 });
 				}
-				return path.startsWith(DEV_PREFIX) ? devRequest(path.slice(DEV_PREFIX.length), request) : respond(path, request);
+				return path.startsWith(DEV_PREFIX) ? devRequest(path.slice(DEV_PREFIX.length), request, srv.requestIP(request)?.address) : respond(path, request);
 			},
 			websocket: {
 				data: {} as Viewer,

@@ -4,6 +4,7 @@ description: Find broken links and mistakes before your readers do, and pages th
 seoTitle: "Find broken links in Markdown docs | PancakeMD"
 seoDescription: "Check documentation for broken links, missing pictures and outdated pages with one command, repair what is clear, and run it on every pull request."
 keywords: [broken links, lint, linter, ci, pull request, outdated, quality, test, github actions]
+searches: [broken links, dead links]
 ---
 
 ```sh
@@ -128,12 +129,9 @@ reviewed: 2026-12-31
 ## Once a month
 
 :::checklist[Docs that stay good]
+- [ ] `check --all`: no page is behind its code, readers find each page by its name, everything new is explained, and no sentence got out of hand
 - [ ] `check --external`: links to other websites work
-- [ ] `check --outdated`: no page is behind its code
 - [ ] `check --old-site`: every address of the last version still leads somewhere
-- [ ] `check --coverage`: everything new is explained
-- [ ] `check --search`: readers find each page by its name
-- [ ] `check --writing`: no sentence got out of hand
 - [ ] `build --sizes`: no page became heavy
 - [ ] Read the [answers of readers](./feedback.md), and repair the page with the most "no"
 - [ ] Ask somebody new to follow the first page, and watch where they stop

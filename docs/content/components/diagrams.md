@@ -4,6 +4,7 @@ description: Flowcharts, sequences and other drawings from text, in the colours 
 seoTitle: "Mermaid diagrams without JavaScript | PancakeMD"
 seoDescription: "Write a Mermaid block and the build draws it into the page: flowcharts, sequence diagrams and more, in your own colours and in dark mode."
 keywords: [mermaid, flowchart, sequence diagram, architecture, graph, uml, gantt, erd]
+searches: [mermaid, flowchart]
 ---
 
 :::demo

@@ -4,6 +4,7 @@ description: Turn an OpenAPI or Swagger file into pages, add your own text and l
 seoTitle: "API docs from an OpenAPI file | PancakeMD"
 seoDescription: "Turn an OpenAPI or Swagger file into API reference pages, with sample requests in several languages and a button that sends one."
 keywords: [openapi, swagger, rest, endpoint, reference, try it, curl]
+searches: [api docs, openapi, swagger]
 ---
 
 Put the file in `content/`, and every endpoint gets a page:

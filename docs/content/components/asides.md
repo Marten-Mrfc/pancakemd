@@ -4,6 +4,7 @@ description: Tips, warnings and other remarks that stand apart from the text.
 seoTitle: "Markdown callouts and admonitions | PancakeMD"
 seoDescription: "How to write callouts in Markdown: note, tip, warning, danger and more, with a title of your own. GitHub alerts such as [!NOTE] work too."
 keywords: [admonition, callout, alert, note, warning, tip, danger]
+searches: [callout, admonition, warning]
 ---
 
 ::::demo

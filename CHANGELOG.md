@@ -24,6 +24,8 @@ All notable changes to PancakeMD are written here. The format is [Keep a Changel
 - `check --coverage` also finds examples that import a name which your package does not export any more, or use it as `lamps.open()`, and says what it may be called now. It reads TypeScript, JavaScript and Python
 - `pancakemd search "put it online"` shows in the terminal what readers find when they search your site, with the file of each page
 - `pancakemd check --search` looks for the title of every page, and for what you write in its frontmatter under `searches`, and reports the pages that are not among the first three results
+- `pancakemd check` reads your examples of JSON and YAML, and finds the missing comma or quote that a reader would copy. Blocks with `...` or a placeholder in them are left alone
+- `pancakemd check --all` runs every check that needs no other website, so you do not have to know them by name
 - Variables can take their value from your code: `version: { from: ../package.json#version }` in `variables.yml`, or `from` with a pattern in `match` for any other file
 - `pancakemd migrate` also takes sites of Mintlify, GitBook, Nextra, Fumadocs, mdBook, docsify, Hugo, Jekyll, Quarto, MyST, Jupyter Book, Sphinx and DocFX. Components, snippets, sidebar, redirects, logo and colours come along, and old addresses keep working
 - `pancakemd check --old-site https://docs.example.com` reads the sitemap of your site as it was, and finds the addresses that would lead nowhere on the new one
@@ -35,6 +37,7 @@ All notable changes to PancakeMD are written here. The format is [Keep a Changel
 ### Changed
 
 - `nav` as one list works on every site, and makes one sidebar for all pages. On a site with only folders it used to have no effect
+- `pancakemd check --outdated` looks at the part of a file that a page shows, such as `types.ts#Lamp`. A change elsewhere in that file is no reason to read the page again
 - The code of a problem in the terminal opens what to do about that one problem, and not the list of its kind
 - The documentation is written new. Each component says when to use it and what to use instead, and there are pages about writing good docs, updating, private sites and code that is tested
 

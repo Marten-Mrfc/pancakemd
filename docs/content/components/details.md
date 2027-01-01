@@ -4,6 +4,7 @@ description: Text behind a title, closed until someone opens it.
 seoTitle: "Collapsible sections in Markdown | PancakeMD"
 seoDescription: "Hide text behind a title until a reader opens it, for a list of questions or for details that most people can skip."
 keywords: [collapse, accordion, toggle, faq, questions, disclosure]
+searches: [collapse, accordion]
 ---
 
 ::::demo

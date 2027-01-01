@@ -3,15 +3,14 @@ Usage  pancakemd check [folder] [options]
 Examples:
   pancakemd check                                      Check every page
   pancakemd check --fix                                Repair what has one clear answer
+  pancakemd check --all                                Before a release: also texts, search, code without docs, and pages that fell behind
   pancakemd check --external                           Check links to other websites too
   pancakemd check --outdated                           Find pages and translations that fell behind
   pancakemd check --old-site https://docs.example.com  Find old addresses that would break
-  pancakemd check --coverage                           Find what your code exports and no page mentions
-  pancakemd check --search                             Find pages that do not come up when readers search for them
-  pancakemd check --writing                            Find long sentences and words that you avoid
   pancakemd check --skip heading                       Leave out what you do not mind
 
 Options:
+      --all                 Everything on this computer: --outdated, --search, --writing, and --coverage when your config has `covers`
       --external            Also ask other websites whether links to them still work
       --outdated            Also find pages whose code changed after them, and translations that are missing or behind
       --old-site <address>  Also find addresses of your site as it was that lead nowhere now. Takes the address of that site, or a file with its sitemap

@@ -18,6 +18,11 @@
 	transition: opacity var(--pc-normal) var(--pc-ease);
 }
 
+/* What gets the focus does not end up behind the box. */
+html:has(.pc-seen) {
+	scroll-padding-block-end: 7rem;
+}
+
 @starting-style {
 	.pc-seen {
 		opacity: 0;

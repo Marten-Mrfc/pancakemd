@@ -24,6 +24,10 @@ test("a text on the page can be changed there, and goes in the file", async ({ p
 	await page.getByRole("button", { name: "Save" }).click();
 	await expect(page.getByText("The file changed in the meantime")).toBeVisible();
 	await page.keyboard.press("Escape");
+	await expect(page.getByText("Press Escape again")).toBeVisible();
+	await expect(box).toHaveValue("- Four");
+	await page.keyboard.press("Escape");
+	await expect(box).toBeHidden();
 
 	await page.getByText("Made by code alone").click();
 	await expect(page.getByText("is not in the file of the page")).toBeVisible();
@@ -75,4 +79,15 @@ test("a picture that is pasted in a text is kept and shown", async ({ page, star
 	await page.keyboard.type("A lamp");
 	await box.press("Control+Enter");
 	await expect(page.getByRole("img", { name: "A lamp" })).toBeVisible();
+});
+
+test("another computer hears why it cannot change a file", async ({ page, startDev, pageErrors }) => {
+	const site = await startDev({ "content/index.md": SOURCE });
+	await page.route("**/__pancakemd/text", (route) => route.fulfill({ status: 403 }));
+	await page.goto(site.url);
+	await page.getByText("The porch is dark.").click({ modifiers: ["Alt"] });
+	await expect(page.getByText("Files can only be changed from a browser on the computer that runs")).toBeVisible();
+	await page.keyboard.press("Escape");
+	await expect(page.getByRole("button", { name: "Cancel" })).toBeHidden();
+	pageErrors.length = 0;
 });

@@ -5,6 +5,7 @@ description: Let assistants read and search your docs, let them write pages, or 
 seoTitle: "Docs for AI: llms.txt, MCP and Markdown | PancakeMD"
 seoDescription: "Give ChatGPT, Claude and coding assistants your documentation as Markdown, llms.txt and an MCP server, or keep AI crawlers out."
 keywords: [llms.txt, mcp, webmcp, chrome, gemini, chatgpt, claude, copilot, cursor, crawler, robots.txt, noindex, skill]
+searches: [mcp, llms.txt]
 ---
 
 Many readers ask an assistant before they open your site. An assistant answers better from text than from a page full of menus, so a build writes everything twice: once for people, and once as Markdown. You do not have to set anything.
