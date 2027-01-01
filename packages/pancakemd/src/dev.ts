@@ -7,6 +7,7 @@ import { type FilePosition, openInEditor } from "./dev/editor";
 import { type Follow, follower } from "./dev/follow";
 import { DEV_PREFIX, DevPage, KEPT, LIVE_PATH, LIVE_SCRIPT, type LiveMessage, componentSources, devScript, readTabMessage } from "./dev/live";
 import { OpenPages, type Viewer, newViewer } from "./dev/pages";
+import { fileFor, newPage, newPicture } from "./dev/new-files";
 import { type Clicked, type Written, findText, writeText } from "./dev/page-text";
 import { PACKAGE_CONFIG } from "./package-config";
 import { type DevSite, type SiteHooks, changedSheets, startSite } from "./dev/site";
@@ -145,6 +146,12 @@ export async function dev(root: string, options: DevOptions = {}): Promise<DevSe
 			}
 			return pageText(await request.json());
 		}
+		if ((name === "page" || name === "picture") && request.method === "POST") {
+			if (!mayOpenFiles(request)) {
+				return new Response("Only pages of this dev server can make files", { status: 403 });
+			}
+			return name === "page" ? missingPage(await request.json()) : pagePicture(request);
+		}
 		return name === LIVE_SCRIPT ? devScript(versionIn(request)) : new Response("Not found", { status: 404 });
 	}
 
@@ -155,6 +162,18 @@ export async function dev(root: string, options: DevOptions = {}): Promise<DevSe
 		}
 		const found = findText(asked, site.config);
 		return Response.json(found ? { ...found, name: slashes(relative(site.config.content, found.file)) } : null);
+	}
+
+	/** Says which file a missing page would be, and makes it when asked. */
+	function missingPage({ path, title = "", make = false }: { path: string; title?: string; make?: boolean }): Response {
+		const file = make ? newPage(path, title, site.config) : fileFor(path, site.config);
+		return Response.json({ file });
+	}
+
+	/** Keeps a picture that was put in a text. */
+	async function pagePicture(request: Request): Promise<Response> {
+		const asked = new URL(request.url).searchParams;
+		return Response.json({ path: newPicture(asked.get("page") ?? "", asked.get("name") ?? "", await request.bytes(), site.config) });
 	}
 
 	const hostname = options.host ?? "localhost";

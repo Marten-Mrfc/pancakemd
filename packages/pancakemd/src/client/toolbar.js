@@ -1,5 +1,6 @@
 import { startInspecting, stopInspecting } from "./inspect.js";
 import { PANCAKE } from "./mascot.js";
+import { offerPage } from "./new-page.js";
 import { reopenOverlay } from "./overlay.js";
 import { element, mount, openFile, problemView } from "./panel.js";
 import { startWriting, stopWriting, writeWithAlt } from "./write.js";
@@ -44,6 +45,7 @@ export function followsEdits() {
 export function updateToolbar(next) {
 	details = next;
 	writeWithAlt(fileOfPage);
+	void offerPage(next);
 	if (sessionStorage.getItem(HIDDEN) === "yes" && details.problems.length === 0) {
 		return;
 	}
