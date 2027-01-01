@@ -15,8 +15,7 @@ Short, complete and in the same shape everywhere. To learn how something works, 
 | A terminal in front of you | [Commands](./03-commands.md) |
 | A colour, font or width to change | [Tokens](./04-tokens.md) |
 | A message such as `link/missing-page` | [Problems](./08-problems.md) |
-| A question about speed | [Benchmarks](./07-benchmarks.md) |
+| A question about speed | [Benchmarks](./07-benchmarks.md), next to seven other tools |
+| A question about a standard, such as CommonMark or WCAG | [Standards](./05-standards.md) |
 | A new version | [Changelog](./06-changelog.md), and [how to update](../guide/updating.md) |
 | A block to write in a page | [Components](../components/index.md) |
-
-::pages

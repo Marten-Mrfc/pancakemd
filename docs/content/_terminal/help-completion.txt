@@ -1,6 +1,6 @@
 Usage  pancakemd completion <shell> [options]
 
-Examples
+Examples:
   pancakemd completion powershell | Add-Content $PROFILE                 For PowerShell on Windows
   pancakemd completion bash >> ~/.bashrc                                 Or zsh, with ~/.zshrc
   pancakemd completion fish > ~/.config/fish/completions/pancakemd.fish  For fish

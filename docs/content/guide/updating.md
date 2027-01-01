@@ -17,9 +17,9 @@ Run it in the folder of your docs, from any older version. It installs the new o
 
 <Steps>
 
-1. It looks whether all your work is in git, and stops when it is not. So you can always go back.
+1. It stops when you have changes that are not in git yet, so that you can always go back. `--force` goes on anyway.
 2. It installs the new version, with the npm, pnpm, Yarn or Bun of your project.
-3. It prints what changed since your old version.
+3. It prints what was removed or changed since your old version, and how much is new.
 4. It renames what PancakeMD renamed, in your pages, config and styles.
 5. It merges changes in the default theme into your [full copies](./components.md#start-from-a-full-copy) of components.
 6. It checks the site, and shows only problems that the old version did not have.
@@ -52,6 +52,7 @@ The best way around conflicts is to have fewer copies. A [`.css` file](./styles.
 | To finish an update by Dependabot, Renovate or `npm update` | `npx pancakemd upgrade --from 0.2.0`, with the version you had |
 | Only the changes in your copies | `npx pancakemd eject --update` |
 | To know whether there is something new | `npx pancakemd doctor` |
+| To hear about old copies without an update | `npx pancakemd check --outdated` |
 
 ## Go back
 

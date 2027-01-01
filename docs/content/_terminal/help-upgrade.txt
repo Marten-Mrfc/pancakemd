@@ -1,0 +1,10 @@
+Usage  pancakemd upgrade [folder] [options]
+
+Examples:
+  npx pancakemd@latest upgrade    From any version
+  pancakemd upgrade --from 0.2.0  After Dependabot or you installed it
+
+Options:
+      --to <version>    Go to this version instead of the newest
+      --from <version>  Install nothing, and do only the rest of the work for a site that had this version
+      --force           Also with changes that are not in git yet

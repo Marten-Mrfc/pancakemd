@@ -1,11 +1,11 @@
 Usage  pancakemd build [folder] [options]
 
-Examples
+Examples:
   pancakemd build           Write the site to dist
   pancakemd build --strict  Fail on warnings, for a build service
   pancakemd build --sizes   See which pages are heavy
 
-Options
+Options:
       --out <dir>      Output folder (default: config out, dist)
       --site <url>     Public address, such as https://docs.example.com
       --base <path>    Folder the site is served from, such as /docs/

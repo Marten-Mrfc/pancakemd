@@ -37,6 +37,19 @@ Put numbers that end in a zero in quotes. Without them, `1.20` turns into `1.2`.
 
 `pancakemd check` tells you about a name that does not exist, and about a value that no page uses.
 
+### Values from your code
+
+A version or a port stands in your code already. Take it from there, and the docs follow by themselves:
+
+```yaml title="variables.yml"
+version: { from: ../package.json#version }
+port: { from: ../src/server.ts, match: "PORT = (\\d+)" }
+```
+
+The path starts at this file, and stays inside the repository. From JSON, YAML and TOML you name the value after the `#`. From any other file, `match` is a [regular expression](https://developer.mozilla.org/docs/Web/JavaScript/Guide/Regular_expressions), and the part between its brackets is the value.
+
+While `pancakemd dev` runs, a change in the code shows at once. An older [version](./versions.md) of the docs gets the value of its own time. When the value is gone, the build stops and says so.
+
 ## Text
 
 ```md

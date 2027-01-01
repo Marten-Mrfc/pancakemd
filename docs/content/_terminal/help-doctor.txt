@@ -1,8 +1,8 @@
 Usage  pancakemd doctor [folder] [options]
 
-Examples
+Examples:
   pancakemd doctor        Add what it prints to a bug report
   pancakemd doctor --fix  Repair what can be repaired
 
-Options
+Options:
   -f, --fix      Repair what PancakeMD can repair itself

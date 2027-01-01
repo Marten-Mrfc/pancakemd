@@ -44,7 +44,7 @@ Without a command, `pancakemd` runs `dev`. Without a folder, it uses the current
 
 ::options{from="../_terminal/help-dev.txt#options" prefix=dev}
 
-`dev` already polls by itself on network drives, on Windows drives in WSL, and when the system cannot follow more files. A folder that a container shares with Windows may need `--poll`.
+`--host` is also needed when you open the site under another name than `localhost`, such as that of a tunnel. `dev` already polls by itself on network drives, on Windows drives in WSL, and when the system cannot follow more files. A folder that a container shares with Windows may need `--poll`.
 
 ### Keys
 
@@ -72,6 +72,8 @@ While `dev` runs in a terminal, one key is enough:
 
 ::options{from="../_terminal/help-build.txt#options" prefix=build}
 
+The output folder is emptied first, so `--out` takes one that is empty or holds an earlier build. `--site` and `--base` set the [public address](../guide/publishing.md#set-the-address) for one build.
+
 :::details[What --sizes shows]
 ```ansi file="../_terminal/sizes.ansi" title="npx pancakemd build --sizes"
 ```
@@ -95,6 +97,8 @@ It serves what `build` made, compressed and cached as a good host does. When the
 It reports broken links, missing files, unknown components, skipped heading levels, images without alternative text, links without text, pages with the same title in one folder and variables that no page uses. [Problems](./08-problems.md) explains each one. The command fails when it finds something. In GitHub Actions, each problem also shows beside its line in the pull request.
 
 ::options{from="../_terminal/help-check.txt#options" prefix=check}
+
+`--only` takes paths from the current folder or from the content folder, with commas between them. `--skip` takes codes, or the part before the `/`.
 
 Some websites refuse programs. Such a link counts as "could not be checked", not as broken.
 

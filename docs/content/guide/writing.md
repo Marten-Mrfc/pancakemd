@@ -182,6 +182,12 @@ Plain HTML works, and Markdown inside it stays Markdown:
 
 That goes for elements that hold text or blocks, such as `<div>`, `<section>`, `<details>` and `<p>`. A `<table>`, `<pre>` or `<script>` stays as you wrote it. React's `className` and `style={{ color: "red" }}` are changed to HTML.
 
+## Change a text in the browser
+
+You read your page in `pancakemd dev` and see a typing error. Hold :kbd[Alt] and click the text. You edit its Markdown right there, and it is saved in your file. **Write on the page** in the menu in the corner does the same without a key.
+
+It works for paragraphs, headings, list items, table rows and code blocks of the page itself. For a text that a component makes, choose "Open in your editor" in the same menu. Readers never see any of this: it is only in `dev`, and only on the computer that runs it.
+
 ## Next
 
 - [Images and files](./images.md): captions, sizes and dark versions

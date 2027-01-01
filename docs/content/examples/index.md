@@ -6,7 +6,7 @@ seoDescription: "Four complete documentation sites to open and copy: an API refe
 order: 3
 ---
 
-Each example is a complete site about something made up. Open it to see how it reads, then start your project from a copy.
+Each of these is a complete site, about something made up. Open one to see how it reads, and start from a copy when it looks like what you need.
 
 :::cards
 - ![Front page with a title, an install command and a code block](../images/example-library.png){dark=../images/example-library-dark.png} [Code library](./library.md) — Guides, reference, changelog and blog for a TypeScript package
@@ -16,6 +16,19 @@ Each example is a complete site about something made up. Open it to see how it r
 :::
 
 ## Which one to start from
+
+:::decide[What are you writing?]
+| Your readers | They want to | Start from |
+|---|---|---|
+| Developers | use a package or a program | [Code library](./library.md) |
+| Developers | call an API | [REST API](./api.md) |
+| Customers | solve a problem | [Help center](./helpcenter.md) |
+| Colleagues | know how we work | [Team handbook](./handbook.md) |
+:::
+
+Nothing that fits? `npx pancakemd new` starts with one page, and [your first site](../guide/first-site.md) builds from there.
+
+## What is in each
 
 :::table{compare}
 | | Library | REST API | Help center | Handbook |
@@ -35,4 +48,4 @@ Each example is a complete site about something made up. Open it to see how it r
 npx pancakemd new my-docs --example library
 ```
 
-`api`, `helpcenter` and `handbook` work the same way. For single parts, see [what it can do](../guide/features.md) or all [components](../components/index.md).
+`api`, `helpcenter` and `handbook` work the same way. To see single parts working, go to [what it can do](../guide/features.md) or all [components](../components/index.md).
