@@ -19,6 +19,8 @@ All notable changes to PancakeMD are written here. The format is [Keep a Changel
 - `pancakemd check --writing` reads your texts: it finds sentences of more than 35 words, words that stand there twice, and words that you avoid. Name those with `writing: { words: { utilize: "use" } }` in the config, and `--fix` replaces them, but never in code or links
 - `:::playground` around code blocks in HTML, CSS and JavaScript: readers change the code and see at once what it does. A script without a page shows what it logs. The code runs apart from your site
 - Change a text on the page itself in `pancakemd dev`: choose **Write on the page** in the menu in the corner, or hold Alt and click. You edit the Markdown of that paragraph, heading, item, row or code block, and it is saved in your file
+- A link to a page that is not there leads to a button in `pancakemd dev` that makes the page, with the text of the link as its title
+- Paste or drop a picture in the text that you change on the page. `pancakemd dev` keeps it in `images` and writes it in your Markdown
 - Variables can take their value from your code: `version: { from: ../package.json#version }` in `variables.yml`, or `from` with a pattern in `match` for any other file
 - `pancakemd migrate` also takes sites of Mintlify, GitBook, Nextra, Fumadocs, mdBook, docsify, Hugo, Jekyll, Quarto, MyST, Jupyter Book, Sphinx and DocFX. Components, snippets, sidebar, redirects, logo and colours come along, and old addresses keep working
 - `pancakemd check --old-site https://docs.example.com` reads the sitemap of your site as it was, and finds the addresses that would lead nowhere on the new one

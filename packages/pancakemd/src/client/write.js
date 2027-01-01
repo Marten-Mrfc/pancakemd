@@ -128,6 +128,16 @@ async function send(body) {
 	}
 }
 
+/** Puts a picture in a folder of the site, and gives its address for the page. */
+async function keep(page, picture) {
+	try {
+		const answer = await fetch(`/__pancakemd/picture?${new URLSearchParams({ page, name: picture.name })}`, { method: "POST", body: picture });
+		return answer.ok ? (await answer.json()).path : undefined;
+	} catch {
+		return undefined;
+	}
+}
+
 async function editor(part, file, root, done) {
 	const text = textOf(part);
 	const tag = part.localName;
@@ -163,7 +173,7 @@ async function editor(part, file, root, done) {
 	}
 	const area = element("textarea", { value: found.markdown, spellcheck: true });
 	area.setAttribute("aria-label", "Markdown");
-	const note = element("span", { class: "muted", textContent: `${found.name}:${found.line}` });
+	const note = element("span", { class: "muted", textContent: `${found.name}:${found.line}. You can paste a picture` });
 	const save = element("button", { type: "button", class: "save", textContent: "Save", title: "Ctrl or ⌘ with Enter" });
 	const write = async () => {
 		if (area.value === found.markdown) {
@@ -179,6 +189,29 @@ async function editor(part, file, root, done) {
 		note.textContent = answer ? "The file changed in the meantime. Copy your text, and click the text on the page again." : "The dev server does not answer. Copy your text before you close this.";
 	};
 	save.addEventListener("click", write);
+	const addPictures = async (event, files) => {
+		const pictures = [...(files ?? [])].filter(({ type }) => type.startsWith("image/"));
+		if (pictures.length === 0) {
+			return;
+		}
+		event.preventDefault();
+		for (const picture of pictures) {
+			const path = await keep(found.file, picture);
+			if (!path) {
+				note.className = "wrong";
+				note.textContent = `${picture.name} could not be saved. It can be a PNG, JPEG, GIF, WebP, AVIF or SVG of up to 30 MB.`;
+				return;
+			}
+			const at = area.selectionStart;
+			area.setRangeText(`![](${path})`, at, area.selectionEnd, "end");
+			// What the picture shows is the next thing to write.
+			area.setSelectionRange(at + 2, at + 2);
+			note.textContent = "Say between the brackets what the picture shows.";
+		}
+	};
+	area.addEventListener("paste", (event) => addPictures(event, event.clipboardData?.files));
+	area.addEventListener("dragover", (event) => event.dataTransfer?.types.includes("Files") && event.preventDefault());
+	area.addEventListener("drop", (event) => addPictures(event, event.dataTransfer?.files));
 	area.addEventListener("keydown", (event) => {
 		if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
 			event.preventDefault();

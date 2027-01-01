@@ -42,3 +42,33 @@ test("another website cannot change a file", async ({ page, startDev }) => {
 	const answer = await page.request.post(`${site.url}__pancakemd/text`, { headers: { origin: "https://example.com" }, data: { file: "x", text: "x", tag: "p" } });
 	expect(answer.status()).toBe(403);
 });
+
+test("a broken link leads to a button that makes the page", async ({ page, startDev, pageErrors }) => {
+	const site = await startDev({ "content/index.md": "---\ntitle: Home\n---\n\nRead [how to set up](./guide/setup.md).\n" });
+	await page.goto(site.url);
+	await page.getByRole("link", { name: "how to set up" }).click();
+	await page.getByRole("button", { name: "Make guide/setup.md" }).click();
+	await expect(page.getByRole("heading", { name: "how to set up" })).toBeVisible();
+	await expect(page.getByText("This page is not there yet.")).toBeHidden();
+	await page.getByText("Write here.").click({ modifiers: ["Alt"] });
+	await expect(page.getByRole("textbox", { name: "Markdown" })).toHaveValue("Write here.");
+	expect(pageErrors.every((error) => error.includes("404"))).toBe(true);
+	pageErrors.length = 0;
+});
+
+test("a picture that is pasted in a text is kept and shown", async ({ page, startDev }) => {
+	const site = await startDev({ "content/index.md": SOURCE });
+	await page.goto(site.url);
+	await page.getByText("The porch is dark.").click({ modifiers: ["Alt"] });
+	const box = page.getByRole("textbox", { name: "Markdown" });
+	await box.fill("");
+	await box.evaluate((area) => {
+		const files = new DataTransfer();
+		files.items.add(new File(['<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"/>'], "Porch light.svg", { type: "image/svg+xml" }));
+		area.dispatchEvent(new ClipboardEvent("paste", { clipboardData: files, bubbles: true, cancelable: true }));
+	});
+	await expect(box).toHaveValue("![](./images/porch-light.svg)");
+	await page.keyboard.type("A lamp");
+	await box.press("Control+Enter");
+	await expect(page.getByRole("img", { name: "A lamp" })).toBeVisible();
+});

@@ -100,7 +100,7 @@ function filesOf(page: string, config: ResolvedConfig): string[] {
 	return [...files];
 }
 
-function isOurs(file: string, { content }: ResolvedConfig): boolean {
+export function isOurs(file: string, { content }: ResolvedConfig): boolean {
 	return typeof file === "string" && PAGE.test(file) && !/\.(?:ipynb|csv)$/i.test(file) && existsSync(file) && realpathSync(file).startsWith(realpathSync(content) + sep);
 }
 
@@ -200,7 +200,7 @@ function fieldValue(line: string): string {
 	}
 }
 
-function yamlText(text: string): string {
+export function yamlText(text: string): string {
 	const isPlain = /^[\p{L}\d][^#:"']*$/u.test(text) && !/^(?:true|false|null|yes|no|on|off|~|[\d.,_-]+)$/i.test(text);
 	return isPlain ? text : JSON.stringify(text);
 }
