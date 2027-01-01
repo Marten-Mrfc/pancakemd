@@ -1,4 +1,4 @@
-import { loadStyles, t } from "pancakemd/client";
+import { t } from "pancakemd/client";
 import { announce } from "./clipboard";
 
 const KEY = "pc-seen";
@@ -11,7 +11,7 @@ const MOVING = "button, input, select, textarea, output, svg, script, style, .pc
 type Visits = Record<string, [read: number, marks: string]>;
 
 /** Remembers this visit, and shows what is different from the last one when the page was changed in between. */
-export async function compareVisit(updated: number, signal: AbortSignal): Promise<void> {
+export async function compareVisit(updated: number, styles: () => Promise<void>, signal: AbortSignal): Promise<void> {
 	const blocks = [...document.querySelectorAll<HTMLElement>(".pc-content > *")].map((block) => ({ block, mark: markOf(block) })).filter(({ mark }) => mark);
 	const visits = read();
 	const last = visits[location.pathname];
@@ -25,7 +25,7 @@ export async function compareVisit(updated: number, signal: AbortSignal): Promis
 	if (changed.length === 0) {
 		return;
 	}
-	await loadStyles("SeenBox");
+	await styles();
 	if (!signal.aborted) {
 		show(changed, last[0], signal);
 	}
