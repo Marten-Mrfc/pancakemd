@@ -24,6 +24,7 @@ All notable changes to PancakeMD are written here. The format is [Keep a Changel
 - `check --coverage` also finds examples that import a name which your package does not export any more, or use it as `lamps.open()`, and says what it may be called now. It reads TypeScript, JavaScript and Python
 - `pancakemd search "put it online"` shows in the terminal what readers find when they search your site, with the file of each page
 - `pancakemd check --search` looks for the title of every page, and for what you write in its frontmatter under `searches`, and reports the pages that are not among the first three results
+- `pancakemd check` reads your examples of JSON and YAML, and finds the missing comma or quote that a reader would copy. Blocks with `...` or a placeholder in them are left alone
 - `pancakemd check --all` runs every check that needs no other website, so you do not have to know them by name
 - Variables can take their value from your code: `version: { from: ../package.json#version }` in `variables.yml`, or `from` with a pattern in `match` for any other file
 - `pancakemd migrate` also takes sites of Mintlify, GitBook, Nextra, Fumadocs, mdBook, docsify, Hugo, Jekyll, Quarto, MyST, Jupyter Book, Sphinx and DocFX. Components, snippets, sidebar, redirects, logo and colours come along, and old addresses keep working

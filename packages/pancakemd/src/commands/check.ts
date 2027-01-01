@@ -14,6 +14,7 @@ import { atOnce, notify, showProgress } from "../terminal";
 import { RenderPool } from "../pool";
 import type { Diagnostic, Edit, Fragment, Heading, Page } from "../types";
 import { type ExternalLink, checkExternalLinks } from "./external-links";
+import { syntaxProblems } from "./code-syntax";
 import { coverage } from "./coverage";
 import { type Repair, repair } from "./fix";
 import { copiesIn } from "./copies";
@@ -135,6 +136,7 @@ async function look(root: string, asked: CheckOptions, talk: boolean): Promise<F
 		...parsed.flatMap(sameTitles),
 		...unusedVariables(config, all),
 		...unknownStyles(config),
+		...syntaxProblems(editions),
 	];
 	const reported = all.filter(({ source }) => isAsked(source));
 	const notes: string[] = [];

@@ -98,7 +98,7 @@ It serves what `build` made, compressed and cached as a good host does. When the
 ```ansi file="../_terminal/check.ansi" title="npx pancakemd check"
 ```
 
-It reports broken links, missing files, unknown components, skipped heading levels, images without alternative text, links without text, pages with the same title in one folder and variables that no page uses. [Problems](./08-problems.md) explains each one. The command fails when it finds something. In GitHub Actions, each problem also shows beside its line in the pull request.
+It reports broken links, missing files, unknown components, skipped heading levels, images without alternative text, links without text, pages with the same title in one folder and variables that no page uses. It also reads your examples of JSON and YAML, and finds the missing comma that a reader would copy. [Problems](./08-problems.md) explains each one. The command fails when it finds something. In GitHub Actions, each problem also shows beside its line in the pull request.
 
 ::options{from="../_terminal/help-check.txt#options" prefix=check}
 

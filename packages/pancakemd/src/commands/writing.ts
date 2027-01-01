@@ -31,11 +31,11 @@ export function writingProblems(config: ResolvedConfig, editions: LoadedEdition[
 		words: Object.entries(words).map(([avoid, instead]) => [wholeText(avoid, "gi"), avoid, instead]),
 		longest: sentence === false ? Number.POSITIVE_INFINITY : sentence,
 	};
-	return [...filesOf(editions)].flatMap(([path, file]) => textProblems(readFileSync(path, "utf8"), rules).map((problem) => ({ ...problem, file })));
+	return [...textFiles(editions)].flatMap(([path, file]) => textProblems(readFileSync(path, "utf8"), rules).map((problem) => ({ ...problem, file })));
 }
 
 /** Pages and the files that they include, each once, by path. */
-function filesOf(editions: LoadedEdition[]): Map<string, string> {
+export function textFiles(editions: LoadedEdition[]): Map<string, string> {
 	const files = new Map<string, string>();
 	for (const { engine, config, folder } of editions) {
 		const pages = engine.pages().map((json) => JSON.parse(json) as Page);

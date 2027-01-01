@@ -26,7 +26,7 @@ export interface Expected {
 	isEmpty?: boolean;
 }
 
-interface Fence {
+export interface Fence {
 	indent: string;
 	lang: string;
 	options: string;
@@ -66,7 +66,7 @@ export function runBlocks(source: string): RunBlock[] {
 	});
 }
 
-function fences(lines: string[], from: number, to: number): Fence[] {
+export function fences(lines: string[], from: number, to: number): Fence[] {
 	const found: Fence[] = [];
 	for (let i = from; i < to; i++) {
 		const [, indent = "", ticks = "", lang = "", options = ""] = FENCE.exec(lines[i] ?? "") ?? [];
@@ -95,7 +95,7 @@ function option(options: string, name: string): string | undefined {
 	return double ?? single;
 }
 
-function inside(lines: string[], { indent, start, end }: Fence): string[] {
+export function inside(lines: string[], { indent, start, end }: Fence): string[] {
 	return lines.slice(start, end).map((line) => (line.startsWith(indent) ? line.slice(indent.length) : line.trimStart()));
 }
 
