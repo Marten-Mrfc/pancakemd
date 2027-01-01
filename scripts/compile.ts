@@ -156,8 +156,7 @@ async function compileToMachineCode(file: string, runtime: { runtime: false } | 
 			console.error(result.logs.map(String).join("\n"));
 			process.exit(1);
 		}
-		copyFileSync(join(SOURCE, "../../CHANGELOG.md"), join(target, "CHANGELOG.md"));
-console.log(`compiled ${modules.length} modules to machine code in ${file}`);
+		console.log(`compiled ${modules.length} modules to machine code in ${file}`);
 	} finally {
 		rmSync(start);
 		rmSync(theme);
