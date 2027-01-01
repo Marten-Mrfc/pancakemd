@@ -45,6 +45,7 @@ All notable changes to PancakeMD are written here. The format is [Keep a Changel
 - The example in the documentation for a link to GitHub used an icon that did not exist
 - A redirect from an address that ends in `.html` works on every host, also when the page has the same name
 - `pancakemd migrate` closes code blocks that were indented inside a component
+- `pancakemd migrate` keeps a component in a table or a heading on its line, takes over the type of a `<Note>`, and turns `<Snippet text="…">` into a command
 
 ## [0.2.0] - 2026-12-31
 
