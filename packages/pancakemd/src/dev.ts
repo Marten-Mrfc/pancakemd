@@ -1,4 +1,4 @@
-import { basename } from "node:path";
+import { basename, relative } from "node:path";
 import { type ResolvedConfig, loadConfig } from "./config";
 import { contentNote } from "./content";
 import { type Diagnostic, ProblemError, errorDiagnostic } from "./diagnostics";
@@ -7,6 +7,7 @@ import { type FilePosition, openInEditor } from "./dev/editor";
 import { type Follow, follower } from "./dev/follow";
 import { DEV_PREFIX, DevPage, KEPT, LIVE_PATH, LIVE_SCRIPT, type LiveMessage, componentSources, devScript, readTabMessage } from "./dev/live";
 import { OpenPages, type Viewer, newViewer } from "./dev/pages";
+import { type Clicked, type Written, findText, writeText } from "./dev/page-text";
 import { PACKAGE_CONFIG } from "./package-config";
 import { type DevSite, type SiteHooks, changedSheets, startSite } from "./dev/site";
 import { watchConfig } from "./dev/watch";
@@ -15,6 +16,7 @@ import { linkedPath } from "./file-link";
 import { decodePath, listen } from "./listen";
 import { lockWithout } from "./lock-file";
 import { addresses, banner, color, duration, event, info, openBrowser, plural, report, serving, success } from "./log";
+import { slashes } from "./paths";
 import { wantsMarkdown } from "./publish/negotiate";
 import { setTitle, showProgress } from "./terminal";
 
@@ -137,7 +139,22 @@ export async function dev(root: string, options: DevOptions = {}): Promise<DevSe
 			const opened = openInEditor((await request.json()) as FilePosition, site.config);
 			return new Response(null, { status: opened ? 204 : 404 });
 		}
+		if (name === "text" && request.method === "POST") {
+			if (!mayOpenFiles(request)) {
+				return new Response("Only pages of this dev server can change files", { status: 403 });
+			}
+			return pageText(await request.json());
+		}
 		return name === LIVE_SCRIPT ? devScript(versionIn(request)) : new Response("Not found", { status: 404 });
+	}
+
+	/** Gives the Markdown behind a text on the page, or writes what somebody made of it. */
+	function pageText(asked: Clicked | (Written & { next: string })): Response {
+		if ("next" in asked) {
+			return Response.json({ isWritten: writeText(asked, asked.next, site.config) });
+		}
+		const found = findText(asked, site.config);
+		return Response.json(found ? { ...found, name: slashes(relative(site.config.content, found.file)) } : null);
 	}
 
 	const hostname = options.host ?? "localhost";

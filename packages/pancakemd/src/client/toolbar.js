@@ -2,6 +2,7 @@ import { startInspecting, stopInspecting } from "./inspect.js";
 import { PANCAKE } from "./mascot.js";
 import { reopenOverlay } from "./overlay.js";
 import { element, mount, openFile, problemView } from "./panel.js";
+import { startWriting, stopWriting, writeWithAlt } from "./write.js";
 
 const FOLLOW = "pc-dev-follow";
 const HIDDEN = "pc-dev-hidden";
@@ -42,6 +43,7 @@ export function followsEdits() {
 
 export function updateToolbar(next) {
 	details = next;
+	writeWithAlt(fileOfPage);
 	if (sessionStorage.getItem(HIDDEN) === "yes" && details.problems.length === 0) {
 		return;
 	}
@@ -78,6 +80,9 @@ function createToolbar() {
 	return { dot, panel };
 }
 
+const isWritten = ({ source }) => /\.(?:mdx?|markdown|[qr]md)$/i.test(source);
+const fileOfPage = () => (isWritten(details) ? details.file : undefined);
+
 function button(label, action) {
 	const node = element("button", { type: "button", textContent: label });
 	node.addEventListener("click", () => action(node));
@@ -89,16 +94,22 @@ function fill(panel) {
 	const follow = element("input", { type: "checkbox", checked: followsEdits() });
 	follow.addEventListener("change", () => sessionStorage.setItem(FOLLOW, follow.checked ? "yes" : "no"));
 	const errors = problems.some((problem) => problem.breaksPage);
-	const isFile = /\.mdx?$/.test(source);
+	const isFile = isWritten(details);
 	panel.replaceChildren(
 		...(problems.length > 0 ? [element("h2", { textContent: "Problems on this page" }), ...problems.map(problemView)] : []),
 		element("h2", { textContent: isFile ? source : "This page is generated" }),
 		element(
 			"div",
 			{ class: "row" },
-			isFile && button("Edit this page", (node) => openFile({ file }, node)),
+			isFile && button("Write on the page", () => {
+				panel.hidePopover();
+				stopInspecting();
+				startWriting(fileOfPage);
+			}),
+			isFile && button("Open in your editor", (node) => openFile({ file }, node)),
 			button("Find a component", () => {
 				panel.hidePopover();
+				stopWriting();
 				startInspecting();
 			}),
 			errors && button("Show the error", () => {
@@ -108,6 +119,7 @@ function fill(panel) {
 			button("Hide", () => {
 				sessionStorage.setItem(HIDDEN, "yes");
 				stopInspecting();
+				stopWriting();
 				panel.hidePopover();
 				panel.getRootNode().host.remove();
 				toolbar = undefined;
