@@ -62,7 +62,7 @@ While `dev` runs in a terminal, one key is enough:
 | Option | What it does |
 |---|---|
 | `--strict` | Fails when there are warnings, so a broken page does not go online |
-| `--site <url>`, `--base <path>` | The [public address](../guide/08-publishing.md#set-the-address), for this build only |
+| `--site <url>`, `--base <path>` | The [public address](../guide/publishing.md#set-the-address), for this build only |
 | `--out <folder>` | Another output folder. `build` empties it first, so it must be empty or hold an earlier build |
 | `--clean` | Makes every file again. Without it, files that would come out the same stay in the output folder |
 | `--sizes` | Shows how much readers download for the ten heaviest pages |
@@ -148,7 +148,7 @@ Makes `package.json`, `content/index.md` and a `.gitignore`. It never changes a 
 npx pancakemd migrate ./old-docs ./new-docs
 ```
 
-Makes a new site and leaves the old folder as it is. Without a second folder, it uses the name of the old one with `-pancakemd` behind it. [Moving from another tool](../guide/09-moving.md) tells what is converted.
+Makes a new site and leaves the old folder as it is. Without a second folder, it uses the name of the old one with `-pancakemd` behind it. [Moving from another tool](../guide/moving.md) tells what is converted.
 
 ## Eject
 
@@ -156,7 +156,7 @@ Makes a new site and leaves the old folder as it is. Without a second folder, it
 npx pancakemd eject Footer
 ```
 
-Makes `components/Footer.tsx`, which shows the default and has room for your additions. `pancakemd eject Footer.before` makes a file for something above the footer instead. Without a name, it lists the components; `--css` and `--script` keep those with styles or a browser script. [Changing components](../guide/06-components.md) explains when to use which option.
+Makes `components/Footer.tsx`, which shows the default and has room for your additions. `pancakemd eject Footer.before` makes a file for something above the footer instead. Without a name, it lists the components; `--css` and `--script` keep those with styles or a browser script. [Changing components](../guide/components.md) explains when to use which option.
 
 | Option | What it does |
 |---|---|

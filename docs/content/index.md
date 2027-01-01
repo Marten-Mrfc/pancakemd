@@ -6,7 +6,7 @@ layout: home
 image: /social.png
 ---
 
-[Make your first site](./guide/01-start.md)
+[Make your first site](./guide/start.md)
 
 ```sh
 npx pancakemd new my-docs
@@ -67,7 +67,7 @@ Your site is at `localhost:4321`. Save a file, and the page in your browser chan
 npm run build
 ```
 
-Plain HTML in `dist/`, for [GitHub Pages, Netlify, Vercel, Cloudflare](./guide/08-publishing.md) or your own server.
+Plain HTML in `dist/`, for [GitHub Pages, Netlify, Vercel, Cloudflare](./guide/publishing.md) or your own server.
 
 0.2 s
 :::::
@@ -104,14 +104,14 @@ Medians of 30 December 2026 on four cores, except for the 10,000 pages, which we
 Everything here is in the package, and works together.
 
 :::facts
-- [Finds it, typos and all](./guide/11-search.md) Search opens with Ctrl K and runs in the browser, for free.
-- [Turns an OpenAPI file into pages](./guide/12-api.md) With examples in 7 languages, and a button that sends the request.
+- [Finds it, typos and all](./guide/search.md) Search opens with Ctrl K and runs in the browser, for free.
+- [Turns an OpenAPI file into pages](./guide/api.md) With examples in 7 languages, and a button that sends the request.
 - [Tells you which link is broken](./reference/03-commands.md) And repairs it for you with `--fix`.
 - [Opens at once](./reference/07-benchmarks.md#read) A whole page of this site. On a slow phone you read it after 0.4 seconds.
-- [Keeps every version](./guide/14-versions.md) From your Git tags, and in [every language](./guide/13-languages.md) you write.
-- [Works for everyone](./guide/17-accessibility.md) Made to meet WCAG 2.2 AA, with the keyboard too.
-- [Speaks to AI](./guide/19-ai.md) Assistants get each page as Markdown.
-- [Looks good when shared](./guide/08-publishing.md) Every page has its own picture, made for you.
+- [Keeps every version](./guide/versions.md) From your Git tags, and in [every language](./guide/languages.md) you write.
+- [Works for everyone](./guide/accessibility.md) Made to meet WCAG 2.2 AA, with the keyboard too.
+- [Speaks to AI](./guide/ai.md) Assistants get each page as Markdown.
+- [Looks good when shared](./guide/publishing.md) Every page has its own picture, made for you.
 :::
 
 ## Type a table, get a chart
@@ -213,7 +213,7 @@ Every queue gets five attempts.
 </Steps>
 ::::
 
-To change more, put a file with the same name in `components/`. It [replaces that part](./guide/06-components.md), and everything else keeps getting updates. These sites are made that way:
+To change more, put a file with the same name in `components/`. It [replaces that part](./guide/components.md), and everything else keeps getting updates. These sites are made that way:
 
 :::looks
 [![A page of an API reference, with its fields on the left and a request and a response on the right](./images/home-api.png){dark=./images/home-api-dark.png}](https://pancakemd.com/demo/api/)
@@ -240,7 +240,7 @@ You can look at the result first, and decide after that.
 npx pancakemd dev ./my-project
 ```
 
-A repository, a wiki or an Obsidian vault works as it is. Your folder stays as it is. [What it understands](./guide/18-any-folder.md)
+A repository, a wiki or an Obsidian vault works as it is. Your folder stays as it is. [What it understands](./guide/any-folder.md)
 
 ### In another docs tool
 
@@ -248,7 +248,7 @@ A repository, a wiki or an Obsidian vault works as it is. Your folder stays as i
 npx pancakemd migrate ./old ./new
 ```
 
-For Docusaurus, VitePress, Starlight and MkDocs. Your sidebar and addresses come along. We tried it on the docs of four real projects, together 722 pages. [How to move](./guide/09-moving.md)
+For Docusaurus, VitePress, Starlight and MkDocs. Your sidebar and addresses come along. We tried it on the docs of four real projects, together 722 pages. [How to move](./guide/moving.md)
 :::::
 
 ## Good to know
@@ -275,7 +275,7 @@ Product docs, an API reference, a help center, a handbook, a blog or a changelog
 
 ## Your docs are 7 seconds away.
 
-[Make your first site](./guide/01-start.md)
+[Make your first site](./guide/start.md)
 
 ```sh
 npx pancakemd new my-docs

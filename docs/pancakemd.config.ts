@@ -11,9 +11,9 @@ export default defineConfig({
 	code: {
 		links: {
 			defineConfig: "reference/01-config.md",
-			ComponentProps: "guide/06-components.md#a-new-component",
-			LayoutProps: "guide/06-components.md#parts-of-the-page",
-			behavior: "guide/07-scripts.md",
+			ComponentProps: "guide/components.md#write-a-new-component",
+			LayoutProps: "guide/components.md#the-parts-of-the-page",
+			behavior: "guide/scripts.md",
 		},
 	},
 	/** For https://pancakemd.com, until 25 May 2027: https://developer.chrome.com/origintrials/ */
@@ -21,20 +21,13 @@ export default defineConfig({
 	description: "Documentation sites from a folder of Markdown.",
 	nav: {
 		guide: [
-			"start",
-			"features",
-			"writing",
-			"any-folder",
-			"navigation",
-			"images",
-			"styles",
-			"publishing",
-			"cloudflare",
-			{ label: "Your own parts", items: ["components", "scripts", "sharing", "landing-page"] },
-			{ label: "For your readers", items: ["search", "accessibility", "ai", "print-offline"] },
-			{ label: "Larger sites", items: ["languages", "versions", "blog", "api"] },
-			"moving",
-			"comparison",
+			{ label: "Begin", items: ["start", "first-site", "features", "how-it-works"] },
+			{ label: "Write", items: ["writing", "images", "reuse", "checking", "good-docs"] },
+			{ label: "Arrange", items: ["navigation", "landing-page", "search", "api", "blog", "languages", "versions"] },
+			{ label: "Make it yours", items: ["styles", "components", "scripts", "sharing"] },
+			{ label: "Publish", items: ["publishing", "cloudflare", "private-site", "being-found"] },
+			{ label: "For your readers", items: ["accessibility", "ai", "feedback", "print-offline"] },
+			{ label: "Move and update", items: ["any-folder", "moving", "updating", "comparison"] },
 		],
 		components: [
 			{ label: "Everyday", items: ["asides", "tabs", "steps", "code-blocks", "cards", "tables"] },

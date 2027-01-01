@@ -54,7 +54,7 @@ The headings that release-please, conventional-changelog and Changesets write ar
 
 With [`site`](../reference/01-config.md#site) set, a page with dated versions gets an RSS feed at its address plus `feed.xml`, such as `/changelog/feed.xml`, and the same as Atom (`atom.xml`) and JSON Feed (`feed.json`). Readers find it in the menu next to **Copy page**, and feed readers find it by themselves.
 
-A folder gets one too when its pages have a `date` in their frontmatter and it has an `index.md`, for example for a [blog](../guide/15-blog.md). `feed: false` in the frontmatter of the changelog or the index turns it off.
+A folder gets one too when its pages have a `date` in their frontmatter and it has an `index.md`, for example for a [blog](../guide/blog.md). `feed: false` in the frontmatter of the changelog or the index turns it off.
 
 ## Options
 

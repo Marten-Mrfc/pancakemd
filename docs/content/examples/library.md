@@ -24,7 +24,7 @@ Kettle is a made-up job queue. This is the shape most packages need: a front pag
 | [Options read from the TypeScript code](https://pancakemd.com/demo/library/reference/queue/) | [Fields](../components/fields.md) |
 | [Code that changes from version 1 to 2](https://pancakemd.com/demo/library/blog/kettle-2/) | [Code groups](../components/code-groups.md#versions-of-the-same-code) |
 | [A changelog you can filter](https://pancakemd.com/demo/library/changelog/) | [Changelog](../components/changelog.md) |
-| [Posts with authors, tags and a feed](https://pancakemd.com/demo/library/blog/) | [Blog](../guide/15-blog.md) |
+| [Posts with authors, tags and a feed](https://pancakemd.com/demo/library/blog/) | [Blog](../guide/blog.md) |
 
 ## Start from it
 

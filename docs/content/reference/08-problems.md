@@ -17,7 +17,7 @@ Each problem has a code, such as `link/missing-page`. In a terminal that knows l
 | `link/missing-file` | A picture or download does not exist | Correct the path, or add the file |
 | `link/draft` | The link leads to a page with `draft: true`, which is not published | Publish that page, or remove the link |
 | `link/no-text` | There is nothing between the brackets of the link | Write where it leads |
-| `link/script` | The link starts with `javascript:` | Use a [component with a script](../guide/07-scripts.md) |
+| `link/script` | The link starts with `javascript:` | Use a [component with a script](../guide/scripts.md) |
 | `link/external` | Another website did not answer, or said that the page is gone. Only with `check --external` | Open the link yourself, then change or remove it |
 
 ## image
@@ -77,7 +77,7 @@ Each problem has a code, such as `link/missing-page`. In a terminal that knows l
 | `component/failed` | Your component threw an error on this page | The place in the message is in your component |
 | `component/broken` | The file of a component could not be loaded | Repair the error in the message |
 | `component/no-export` | The file of a component has no component | Add an `export default function` |
-| `component/no-slot` | This part of the layout has no place before or after it | [Wrap the part](../guide/06-components.md) instead |
+| `component/no-slot` | This part of the layout has no place before or after it | [Wrap the part](../guide/components.md) instead |
 | `component/layout-part` | A part of the layout, such as `Header`, is used in a page | Use a component for content |
 
 ## directive
@@ -162,7 +162,7 @@ Each problem has a code, such as `link/missing-page`. In a terminal that knows l
 | `config/wrong-value` | An option has a value that cannot be used | See the message |
 | `config/missing-path` | A file or folder in the config does not exist | Correct the path |
 | `config/missing-name`, `config/unknown-name` | A part of an option misses a name, or has one that does not exist | Correct the name |
-| `config/package-option` | A [shared package](../guide/16-sharing.md) sets an option that only a site can set | Move it to the config of the site |
+| `config/package-option` | A [shared package](../guide/sharing.md) sets an option that only a site can set | Move it to the config of the site |
 | `config/no-translation` | A language has no folder with pages | Add the folder, or remove the language |
 | `config/cloudflare-domain` | `cloudflare.domain` is on, and there is no `site` | Add the address of the site |
 | `config/version-path` | Two versions have the same address | Give one another `path` |
@@ -172,7 +172,7 @@ Each problem has a code, such as `link/missing-page`. In a terminal that knows l
 
 | Code | What it means | What to do |
 |---|---|---|
-| `version/missing` | The branch or tag of an older [version](../guide/14-versions.md) was not found | Correct its name, or fetch the whole git history |
+| `version/missing` | The branch or tag of an older [version](../guide/versions.md) was not found | Correct its name, or fetch the whole git history |
 
 ## translation
 
@@ -221,7 +221,7 @@ These are about `::options`, which lists [fields from code or help texts](../com
 
 ## openapi
 
-These are about the file that [API pages](../guide/12-api.md) are made from.
+These are about the file that [API pages](../guide/api.md) are made from.
 
 | Code | What it means | What to do |
 |---|---|---|

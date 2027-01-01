@@ -17,13 +17,13 @@ Northlight is a made-up studio of eleven people. A handbook is read once from th
 | On the site | Made with |
 |---|---|
 | [A first week that differs per laptop](https://pancakemd.com/demo/handbook/first-week/) | [Text for some readers](../components/audience.md), [checklist](../components/checklist.md) |
-| [The people, from a list in a file](https://pancakemd.com/demo/handbook/people/) | [A component of your own](../guide/06-components.md#data-in-a-file) |
+| [The people, from a list in a file](https://pancakemd.com/demo/handbook/people/) | [A component of your own](../guide/reuse.md#data) |
 | [A procedure from the first call to the invoice](https://pancakemd.com/demo/handbook/projects/from-call-to-invoice/) | [Steps](../components/steps.md), [file tree](../components/files.md) |
 | [How a price is made, with a formula and a chart](https://pancakemd.com/demo/handbook/projects/prices/) | [Math](../components/math.md), [chart](../components/chart.md) |
 | [A question to check what stuck](https://pancakemd.com/demo/handbook/projects/reviews/) | [Quiz](../components/quiz.md) |
 | [Asking for a holiday, as a drawing](https://pancakemd.com/demo/handbook/working/time-off/) | [Flow](../components/flow.md) |
-| [News for the team](https://pancakemd.com/demo/handbook/news/) | [Blog](../guide/15-blog.md) |
-| [Everything on one page, for a new colleague](https://pancakemd.com/demo/handbook/print/) | [Print](../guide/20-print-offline.md) |
+| [News for the team](https://pancakemd.com/demo/handbook/news/) | [Blog](../guide/blog.md) |
+| [Everything on one page, for a new colleague](https://pancakemd.com/demo/handbook/print/) | [Print](../guide/print-offline.md) |
 
 ## Start from it
 

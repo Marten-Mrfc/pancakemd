@@ -63,7 +63,7 @@ Servers in different countries then start a report at the same moment.
 
 ## Colours
 
-Set `--pc-aside-info`, `--pc-aside-warning`, `--pc-aside-danger`, `--pc-aside-success`, `--pc-aside-tip`, `--pc-aside-note`, `--pc-aside-example` or `--pc-aside-experimental` in your [styles](../guide/05-styles.md). The default colours keep a contrast of 4.5:1 in light and dark, so check yours too.
+Set `--pc-aside-info`, `--pc-aside-warning`, `--pc-aside-danger`, `--pc-aside-success`, `--pc-aside-tip`, `--pc-aside-note`, `--pc-aside-example` or `--pc-aside-experimental` in your [styles](../guide/styles.md). The default colours keep a contrast of 4.5:1 in light and dark, so check yours too.
 
 ```css
 :root {

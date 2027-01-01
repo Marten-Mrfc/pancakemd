@@ -36,7 +36,7 @@ A wrong value stops the start, and so does a missing name inside an option, such
 
 ::options{from="../../../packages/pancakemd/src/types.ts#UserConfig" only="nav, logo, look, links, footer, announcement, editLink"}
 
-More about [`nav`](../guide/03-navigation.md#changing-the-sidebar-in-the-config).
+More about [`nav`](../guide/navigation.md#another-order-than-your-folders).
 
 ```ts title="pancakemd.config.ts"
 export default defineConfig({
@@ -53,7 +53,7 @@ export default defineConfig({
 
 ::options{from="../../../packages/pancakemd/src/types.ts#UserConfig" only="search, llms, images, lastUpdated, contributors, typography, autoTerms, math"}
 
-More about [steering the search](../guide/11-search.md) and [printed quotes](../guide/02-writing.md#quotes-and-dashes).
+More about [steering the search](../guide/search.md) and [printed quotes](../guide/writing.md#quotes-and-dashes).
 
 ## Code
 
@@ -65,7 +65,7 @@ More about [links from code](../components/code-blocks.md#links-from-code).
 
 ::options{from="../../../packages/pancakemd/src/types.ts#UserConfig" only="api"}
 
-More about [documenting an API](../guide/12-api.md).
+More about [documenting an API](../guide/api.md).
 
 ## Publishing
 
@@ -73,7 +73,7 @@ More about [documenting an API](../guide/12-api.md).
 
 ## Search engines and AI
 
-[AI assistants](../guide/19-ai.md) explains what each of these does, and [which to use to keep AI or search engines out](../guide/19-ai.md#who-may-read-your-site).
+[AI assistants](../guide/ai.md) explains what each of these does, and [which to use to keep AI or search engines out](../guide/ai.md#who-may-read-your-site).
 
 ::options{from="../../../packages/pancakemd/src/types.ts#UserConfig" only="searchEngines, aiCrawlers, webmcp, browserAi, agentCatalog, indexNow, assistants"}
 
@@ -81,10 +81,10 @@ More about [documenting an API](../guide/12-api.md).
 
 ::options{from="../../../packages/pancakemd/src/types.ts#UserConfig" only="content, out, components, extends, variables, styles, directives, fields, port"}
 
-More about [`extends`](../guide/16-sharing.md).
+More about [`extends`](../guide/sharing.md).
 
 ## Languages and versions
 
 ::options{from="../../../packages/pancakemd/src/types.ts#UserConfig" only="languages, text, versions"}
 
-More about [languages](../guide/13-languages.md) and [versions](../guide/14-versions.md).
+More about [languages](../guide/languages.md) and [versions](../guide/versions.md).

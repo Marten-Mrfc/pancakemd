@@ -16,7 +16,7 @@ Parcelroute is a made-up courier service. The whole reference comes from one Ope
 
 | On the site | Made with |
 |---|---|
-| [An endpoint with requests in five languages, and a button to send one](https://pancakemd.com/demo/api/api/shipments/create-shipment/) | [Document an API](../guide/12-api.md) |
+| [An endpoint with requests in five languages, and a button to send one](https://pancakemd.com/demo/api/api/shipments/create-shipment/) | [Document an API](../guide/api.md) |
 | [From a key to a first parcel in numbered steps](https://pancakemd.com/demo/api/first-shipment/) | [Steps](../components/steps.md) |
 | [A request that fills in your own key](https://pancakemd.com/demo/api/signing-in/) | [Try it](../components/try.md) |
 | [What can go wrong, found by answering questions](https://pancakemd.com/demo/api/errors/) | [Wizard](../components/wizard.md), [sortable table](../components/tables.md) |
@@ -54,7 +54,7 @@ Put your own OpenAPI file in place of `content/api.yaml`:
 
 ## How it is made
 
-Pages of your own link to an endpoint as to any other page. `aiCrawlers: "no-training"` lets assistants answer from the docs, and [asks them not to train on them](../guide/19-ai.md#who-may-read-your-site).
+Pages of your own link to an endpoint as to any other page. `aiCrawlers: "no-training"` lets assistants answer from the docs, and [asks them not to train on them](../guide/ai.md#who-may-read-your-site).
 
 ::::code-group[Files of the example]
 ```ts file="../../../packages/pancakemd/examples/api/pancakemd.config.ts" title="pancakemd.config.ts"

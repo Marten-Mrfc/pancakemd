@@ -29,19 +29,19 @@ badge: new
 | `boost` | `1` | Higher moves the page up in search, lower moves it down |
 | `llms` | `true` | `false` leaves the page out of the Markdown copies |
 | `sitemap` | `true` | `false` leaves the page out of `sitemap.xml` |
-| `layout` | `docs` | `wide` has no table of contents, `centered` no sidebar, `minimal` neither. `home` makes a [landing page](../guide/10-landing-page.md) |
+| `layout` | `docs` | `wide` has no table of contents, `centered` no sidebar, `minimal` neither. `home` makes a [landing page](../guide/landing-page.md) |
 | `toc` | `true` | `false` leaves out the table of contents |
 | `autoTerms` | `true` | `false` marks no [glossary terms](../components/glossary.md) by itself on this page |
 | `aiDisclosure` | none | Says how AI was used, with a short explanation: `human`, `human-checked`, `human-assisted`, `ai-drafted-rewritten`, `ai-drafted-reviewed` or `ai-generated` |
-| `date` | none | Day of publication, as `2026-12-18`. Makes the page a [post](../guide/15-blog.md) and puts it in the [feed](../components/changelog.md#let-readers-follow-it) of its folder |
+| `date` | none | Day of publication, as `2026-12-18`. Makes the page a [post](../guide/blog.md) and puts it in the [feed](../components/changelog.md#let-readers-follow-it) of its folder |
 | `reviewed` | none | Day on which you last read the page and found it right, as `2026-12-31`. For [`check --outdated`](./03-commands.md#what-fell-behind) |
 | `authors` | none | Who wrote the page, as names or as keys of `content/data/authors.yml`. `author` works too |
 | `tags` | none | Subjects of a post, as a list or with commas between them |
 | `feed` | `true` | `false` leaves out the feeds of a changelog or folder |
 | `changelog` | `true` | `false` shows a `CHANGELOG.md` as ordinary headings, not as a [list of releases](../components/changelog.md#use-your-changelogmd) |
 | `unlisted` | `false` | Publishes the page at its address, and leaves it out of the sidebar, lists, search, sitemap, `llms.txt` and search engines |
-| `postsPerPage` | `10` | On the index page of a [blog](../guide/15-blog.md#long-blogs): posts on one page of the list. `false` puts all on one |
-| `feedback` | `true` | `false` leaves out "Was this page helpful?", on a site that [asks it](../guide/20-print-offline.md#reader-feedback) |
+| `postsPerPage` | `10` | On the index page of a [blog](../guide/blog.md#when-the-blog-grows): posts on one page of the list. `false` puts all on one |
+| `feedback` | `true` | `false` leaves out "Was this page helpful?", on a site that [asks it](../guide/feedback.md) |
 | `draft` | `false` | `true` keeps the page out of the published site |
 
 ## Search engines and sharing

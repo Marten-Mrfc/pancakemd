@@ -28,7 +28,7 @@ The accent is :color[#2359a8], on a :color[oklch(0.97 0.01 90)] background.
 ## Button
 
 :::demo
-:button[Get started]{href=../guide/01-start.md} :button[All components]{href=./index.md quiet}
+:button[Get started]{href=../guide/start.md} :button[All components]{href=./index.md quiet}
 :::
 
 A page needs one button at most for the thing you want the reader to do. `quiet` is for the choice next to it. Add `download` when the link is a file, and `icon` for an [icon](./badges-and-icons.md#icons) in front of the text.
@@ -50,7 +50,7 @@ The button goes to the latest release on GitHub, also when a newer one comes out
 ::search-field[What do you want to know?]
 :::
 
-It opens the same search as the button in the header. Use it once, on a page where people arrive with a question, such as the [front page](../guide/10-landing-page.md) of a help center. Without a text it says "Search the docs", in the language of the page.
+It opens the same search as the button in the header. Use it once, on a page where people arrive with a question, such as the [front page](../guide/landing-page.md) of a help center. Without a text it says "Search the docs", in the language of the page.
 
 ## Requirements
 

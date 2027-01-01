@@ -8,8 +8,9 @@
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { type Page, chromium } from "@playwright/test";
+import { tutorialFiles } from "./support/tutorial";
 
 const ROOT = join(import.meta.dir, "..");
 const BUILD = join(ROOT, "docs/dist");
@@ -63,6 +64,36 @@ function buildVersions(): string {
 	return join(root, "dist");
 }
 
+/** The library in the other look, without its own colour. */
+function buildPrintLook(): string {
+	const root = copyOfLibrary("print-look");
+	rmSync(join(root, "components/theme.css"));
+	const config = join(root, "pancakemd.config.ts");
+	writeFileSync(config, readFileSync(config, "utf8").replace("defineConfig({\n", 'defineConfig({\n\tlook: "print",\n'));
+	const { exitCode, stdout, stderr } = Bun.spawnSync([...CLI, "build", root, "--base", "/print-look/"]);
+	if (exitCode !== 0) {
+		throw new Error(`${stdout}${stderr}`);
+	}
+	return join(root, "dist");
+}
+
+/** The site that the tutorial makes. */
+function buildTutorial(): string {
+	const root = join(work, "lantern-docs");
+	const files = { "package.json": '{ "name": "lantern-docs" }', ...tutorialFiles() };
+	for (const [path, text] of Object.entries(files)) {
+		mkdirSync(dirname(join(root, path)), { recursive: true });
+		writeFileSync(join(root, path), text);
+	}
+	mkdirSync(join(root, "node_modules"));
+	symlinkSync(PACKAGE, join(root, "node_modules/pancakemd"), "junction");
+	const { exitCode, stdout, stderr } = Bun.spawnSync([...CLI, "build", root, "--base", "/tutorial/"]);
+	if (exitCode !== 0) {
+		throw new Error(`${stdout}${stderr}`);
+	}
+	return join(root, "dist");
+}
+
 /** A site in `pancakemd dev` with a mistake in a component. */
 async function startBroken(): Promise<{ url: string; stop: () => void }> {
 	const root = copyOfLibrary("broken");
@@ -85,7 +116,8 @@ export default function Price({ plan }: ComponentProps) {
 	return { url, stop: () => dev.kill() };
 }
 
-const versions = buildVersions();
+/** Sites of their own, by the start of their address. */
+const SITES: Record<string, string> = { "/versions/": buildVersions(), "/tutorial/": buildTutorial(), "/print-look/": buildPrintLook() };
 const broken = await startBroken();
 
 const PICTURES: Picture[] = [
@@ -141,6 +173,9 @@ const PICTURES: Picture[] = [
 		scale: 1.5,
 		act: (page) => page.locator(".pc-switch-open:visible").first().click({ timeout: 5000 }),
 	},
+	{ name: "tutorial-home", from: "tutorial/", page: "", size: [1200, 620], scale: 1 },
+	{ name: "look-print", from: "print-look/", page: "guide/retries/", size: [1440, 800], scale: 1.25 },
+	{ name: "parts", page: "library/guide/retries/", size: [1440, 800], scale: 1.25 },
 	{ name: "feature-error", from: broken.url, page: "guide/testing/", size: [1200, 640], scale: 1.5, act: async (page) => void (await page.getByRole("dialog").waitFor()) },
 ];
 
@@ -148,9 +183,9 @@ const server = Bun.serve({
 	port: 0,
 	fetch: ({ url }) => {
 		const path = decodeURIComponent(new URL(url).pathname);
-		const isVersions = path.startsWith("/versions/");
-		const file = isVersions ? path.slice("/versions".length) : path;
-		return new Response(Bun.file(join(isVersions ? versions : BUILD, file.endsWith("/") ? `${file}index.html` : file)));
+		const [base = "/", root = BUILD] = Object.entries(SITES).find(([start]) => path.startsWith(start)) ?? [];
+		const file = path.slice(base.length);
+		return new Response(Bun.file(join(root, file.endsWith("/") || !file ? `${file}index.html` : file)));
 	},
 });
 const browser = await chromium.launch();

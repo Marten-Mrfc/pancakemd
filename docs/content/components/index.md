@@ -6,7 +6,7 @@ seoDescription: "Ready-made blocks for Markdown pages: callouts, tabs, steps, ca
 order: 2
 ---
 
-You can use all of these without an import. To change how one looks or works, see [changing components](../guide/06-components.md).
+You can use all of these without an import. To change how one looks or works, see [changing components](../guide/components.md).
 
 ## Everyday
 
@@ -70,6 +70,6 @@ You can use all of these without an import. To change how one looks or works, se
 - [Demo](./demo.md) — An example with its own source below it
 - [Glossary](./glossary.md) — Definitions of your terms where they are used
 - [Changelog](./changelog.md) — Releases with dates and tags, and a filter
-- [API pages](../guide/12-api.md) — A page for every endpoint in an OpenAPI file
-- [Landing page](../guide/10-landing-page.md) — A front page with a large title, buttons and a picture
+- [API pages](../guide/api.md) — A page for every endpoint in an OpenAPI file
+- [Landing page](../guide/landing-page.md) — A front page with a large title, buttons and a picture
 :::

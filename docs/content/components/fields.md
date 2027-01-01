@@ -111,4 +111,4 @@ Use fields when an explanation takes a sentence or more: a table gets narrow col
 ::endpoint[GET /orders/{id}]{server="https://shop.example.com"}
 :::
 
-For a whole API, [use its OpenAPI file](../guide/12-api.md).
+For a whole API, [use its OpenAPI file](../guide/api.md).

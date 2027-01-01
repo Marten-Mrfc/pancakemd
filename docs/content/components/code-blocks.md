@@ -98,7 +98,7 @@ print(sum([3, 5, 8]))
 :::
 ::::
 
-A [Jupyter notebook](../guide/18-any-folder.md#jupyter-notebooks) gets these results by itself.
+A [Jupyter notebook](../guide/any-folder.md#jupyter-notebooks) gets these results by itself.
 
 ## Code from files
 
