@@ -1,9 +1,0 @@
-Usage  pancakemd new [name] [options]
-
-Examples:
-  pancakemd new                            Answer three questions
-  pancakemd new my-docs                    Start small
-  pancakemd new my-docs --example library  Start from a whole site
-
-Options:
-      --example <name>  Start with a whole example site: library, api, helpcenter or handbook

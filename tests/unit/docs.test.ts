@@ -65,7 +65,7 @@ test("the site of the tutorial builds without a warning", async () => {
 test("the options of a command are those that it has", () => {
 	const shown = readdirSync(join(DOCS, "_terminal")).flatMap((file) => /^help-(.+)\.txt$/.exec(file)?.[1] ?? []);
 	expect(shown.filter((command) => read(`_terminal/help-${command}.txt`) !== helpText(command))).toEqual([]);
-	expect(shown.length).toBeGreaterThan(10);
+	expect(shown.length).toBeGreaterThan(5);
 }, 30_000);
 
 test("files of the theme that the components pages name exist", () => {

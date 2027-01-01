@@ -6,7 +6,7 @@ The engine is a compiled file in a package of its own, `@pancakemd/<system>`. It
 
 ## Icons
 
-`theme/icons.txt` holds the drawings of [Lucide](https://lucide.dev) 1.94.0, one icon per line. Pages contain only the icons they use.
+`theme/icons.txt` holds the drawings of [Lucide](https://lucide.dev) 1.94.0, one icon per line. `github`, `gitlab`, `slack` and `youtube` come from Lucide 0.460.0, which still had them. Pages contain only the icons they use.
 
 ISC License
 

@@ -63,7 +63,7 @@ There is one other look, with serif headings, red links, black on white and squa
 
 :::compare[Default|Print]{start=60}
 ![A page in the default look, with a grey sidebar](../images/parts.png)
-![The same page in the print look, with serif headings and red links](../images/look-print.png)
+![The same page in the print look, with serif headings and red links](../images/look-print.png){dark=../images/look-print-dark.png}
 :::
 
 ```ts title="pancakemd.config.ts"

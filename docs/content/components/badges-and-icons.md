@@ -28,7 +28,7 @@ For "since version 2.4", use [`:since[2.4]`](./changelog.md#mark-what-is-new-els
 
 ## Icons
 
-Use any name from the [Lucide set](https://lucide.dev/icons): :icon[printer] :icon[map] :icon[key-round] :icon[terminal]
+Use any name from the [Lucide set](https://lucide.dev/icons): :icon[printer] :icon[map] :icon[key-round] :icon[terminal]. Lucide has no brands, so PancakeMD adds :icon[github] `github`, :icon[gitlab] `gitlab`, :icon[slack] `slack` and :icon[youtube] `youtube`.
 
 A name that does not exist gives a warning with the closest match. A page contains only the icons that it uses.
 

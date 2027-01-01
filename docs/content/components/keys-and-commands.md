@@ -14,7 +14,7 @@ Run :cmd[git pull], then press :kbd[Ctrl+R] to load the page again.
 
 Write `+` between keys that are pressed together, and `,` between keys that come one after another. A key on the page lights up when the reader presses it.
 
-| You write | You get | |
+| You write | You get | What it means |
 |---|---|---|
 | `:kbd[Ctrl+K]` | :kbd[Ctrl+K] | Together |
 | `:kbd[G, D]` | :kbd[G, D] | One after another |

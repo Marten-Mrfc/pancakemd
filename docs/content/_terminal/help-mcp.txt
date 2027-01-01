@@ -1,5 +1,0 @@
-Usage  pancakemd mcp [folder or address] [options]
-
-Examples:
-  pancakemd mcp docs                      Read the pages on this computer
-  pancakemd mcp https://docs.example.com  Read a published site

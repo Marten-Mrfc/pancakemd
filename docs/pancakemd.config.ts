@@ -38,6 +38,7 @@ export default defineConfig({
 			{ label: "Reference", items: ["fields", "demo", "glossary", "changelog"] },
 		],
 	},
+	links: [{ label: "GitHub", href: "https://github.com/Marten-Mrfc/pancakemd", icon: "github" }],
 	footer: {
 		text: "PancakeMD is free software under the MIT licence. The name is for a stack of pages, served warm.",
 		columns: [

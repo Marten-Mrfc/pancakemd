@@ -14,6 +14,17 @@ All notable changes to PancakeMD are written here. The format is [Keep a Changel
 - `:::playground` around code blocks in HTML, CSS and JavaScript: readers change the code and see at once what it does. A script without a page shows what it logs. The code runs apart from your site
 - Change a text on the page itself in `pancakemd dev`: choose **Write on the page** in the menu in the corner, or hold Alt and click. You edit the Markdown of that paragraph, heading, item, row or code block, and it is saved in your file
 - Variables can take their value from your code: `version: { from: ../package.json#version }` in `variables.yml`, or `from` with a pattern in `match` for any other file
+- The icons `github`, `gitlab`, `slack` and `youtube`, for links in the header and the footer
+- `:color[--pc-accent]` shows the colour of a token, in the theme that the reader has on
+
+### Changed
+
+- The code of a problem in the terminal opens what to do about that one problem, and not the list of its kind
+- The documentation is written new. Each component says when to use it and what to use instead, and there are pages about writing good docs, updating, private sites and code that is tested
+
+### Fixed
+
+- The example in the documentation for a link to GitHub used an icon that did not exist
 
 ## [0.2.0] - 2026-12-31
 
@@ -24,7 +35,7 @@ All notable changes to PancakeMD are written here. The format is [Keep a Changel
 - A [skill for coding assistants](https://pancakemd.com/guide/ai/#an-assistant-that-writes-your-docs), which teaches them to write PancakeMD pages: `npx skills add Marten-Mrfc/pancakemd`
 - The menus, buttons and messages in Chinese (simplified), Italian, Japanese and Brazilian Portuguese
 - `pancakemd new` writes a `.gitignore`
-- The guide says how to [keep a site for some people only](https://pancakemd.com/guide/publishing/#only-for-some-people), and how to have [comments below a page](https://pancakemd.com/guide/print-offline/#comments-below-a-page)
+- The guide says how to [keep a site for some people only](https://pancakemd.com/guide/private-site/), and how to have [comments below a page](https://pancakemd.com/guide/feedback/#comments-below-a-page)
 - `/.well-known/agent-skills/index.json`, where agents look for the skill that explains your docs
 
 ### Changed

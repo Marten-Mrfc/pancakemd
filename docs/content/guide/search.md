@@ -12,6 +12,8 @@ Search is there from your first page, and needs no setup. Try it, for example wi
 
 It opens with :kbd[Mod+K] or :kbd[/]. Text that is selected on the page is filled in. The index is a set of plain files in your site, so there is no service to run, and nothing that readers type leaves their browser.
 
+![The search window: "shedule" finds the pages about schedules](../images/feature-search.png){frame dark=../images/feature-search-dark.png}
+
 ## What readers can type
 
 | Typed | Finds |
