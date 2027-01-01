@@ -43,6 +43,7 @@ New here? [Get started](./start.md) takes two minutes, and [build a small site](
 
 :::cards
 - [Colours and styles](./styles.md) — Your own colour, font or CSS
+- [Header, footer and logo](./header-footer.md) — What stands around your text on every page
 - [Change a component](./components.md) — Add to a part, replace it, or write a new one
 - [Browser scripts](./scripts.md) — Code that runs in the reader's browser
 - [Share a theme](./sharing.md) — The same look on more than one site

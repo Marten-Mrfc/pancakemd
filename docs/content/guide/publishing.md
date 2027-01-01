@@ -84,6 +84,16 @@ Fill this in, and the files below are right for your repository:
 
 </Steps>
 
+:::details[Your own domain]
+Fill it in at **Custom domain** on the same settings page, and [make the DNS record](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site) that GitHub asks for. Then the site is no longer in a folder, so take `base` out:
+
+```ts title="pancakemd.config.ts"
+export default defineConfig({
+	site: "https://docs.example.com",
+});
+```
+:::
+
 :::details[A site with many pictures]
 It builds faster when GitHub keeps the converted ones. Add this before `npm install`:
 
@@ -175,7 +185,7 @@ It needs the history of git. In GitHub Actions, check out with `fetch-depth: 0`,
 
 ## Files at the root
 
-Everything in `content/public/` goes to the root of the site as it is: `CNAME`, a file that proves the domain is yours, or a [`security.txt`](https://www.rfc-editor.org/rfc/rfc9116) in `.well-known/`. Your own `robots.txt` replaces the one from the build. Your own `_headers` and `_redirects` are added to it.
+Everything in `content/public/` goes to the root of the site as it is: a file that proves the domain is yours, or a [`security.txt`](https://www.rfc-editor.org/rfc/rfc9116) in `.well-known/`. Your own `robots.txt` replaces the one from the build. Your own `_headers` and `_redirects` are added to it.
 
 ## Before the first time
 

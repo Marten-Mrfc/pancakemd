@@ -26,7 +26,7 @@ export default defineConfig({
 			{ label: "Begin", items: ["start", "first-site", "features", "how-it-works"] },
 			{ label: "Write", items: ["writing", "images", "reuse", "checking", "good-docs"] },
 			{ label: "Arrange", items: ["navigation", "landing-page", "search", "api", "blog", "languages", "versions"] },
-			{ label: "Make it yours", items: ["styles", "components", "scripts", "sharing"] },
+			{ label: "Make it yours", items: ["styles", "header-footer", "components", "scripts", "sharing"] },
 			{ label: "Publish", items: ["publishing", "cloudflare", "private-site", "being-found"] },
 			{ label: "For your readers", items: ["accessibility", "ai", "feedback", "print-offline"] },
 			{ label: "Move and update", items: ["any-folder", "moving", "updating", "comparison"] },
