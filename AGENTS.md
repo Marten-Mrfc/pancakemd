@@ -66,6 +66,7 @@ A fast docs framework. A Rust engine parses Markdown, directives and component t
 - Theme CSS has no `@layer` (the build adds it) and no `!important`, which would beat the user's styles
 - In `packages/pancakemd/src`, find files with `PACKAGE` or `CODE` from `package-dir.ts`, not `import.meta`: the published code is one bundle
 - Modules that `src/worker.ts` loads stay few and small, because every component edit starts a new worker
+- A new name for an option, frontmatter field, component, token or class goes in `src/renames.ts`, so that `check --fix` and `upgrade` change it in the sites of users. Something that goes away goes there too, with advice
 - `CHANGELOG.md` follows Keep a Changelog: add what a user notices under `[Unreleased]`, in Added, Changed, Deprecated, Removed, Fixed or Security
 - `docs/content/reference/05-standards.md` names the standards PancakeMD follows; keep it true
 - Performance is a feature: measure with the bench before and after any change to the hot path

@@ -12,6 +12,8 @@ import { nativePackage } from "../native";
 import { openEngine } from "../engine";
 import { PACKAGE } from "../package-dir";
 import { displayPath, slashes } from "../paths";
+import { copiesIn } from "./copies";
+import { release } from "./npm";
 
 interface Finding {
 	name: string;
@@ -56,13 +58,23 @@ export async function doctor(root: string, isFix = false): Promise<boolean> {
 
 async function examine(root: string): Promise<Finding[]> {
 	const read = await readProject(root);
-	return [versions(), engine(read.config), read.finding, ...(read.config ? await project(read.config) : [])];
+	return [versions(), ...(await newest()), engine(read.config), read.finding, ...(read.config ? await project(read.config) : [])];
 }
 
 function versions(): Finding {
 	const own = isWholeProgram ? "inside it" : process.execPath.includes(join("@oven", "bun-")) ? "that came with it" : `at ${process.execPath}`;
 	const state = `PancakeMD ${VERSION}, Bun ${Bun.version} ${own}${isMachineCode ? ", as machine code" : ""}, ${process.platform} ${process.arch}`;
 	return Bun.semver.satisfies(Bun.version, ">=1.4.0") ? { name: "Versions", state } : { name: "Versions", state, fix: "PancakeMD needs Bun 1.4 or newer. Run bun upgrade, or start it with npx pancakemd to use the one that came with it" };
+}
+
+/** Nothing without a connection, which most of PancakeMD does not need. */
+async function newest(): Promise<Finding[]> {
+	const found = await release("latest", 3000).catch(() => undefined);
+	if (!found) {
+		return [];
+	}
+	const isBehind = Bun.semver.order(VERSION, found.version) < 0;
+	return [isBehind ? { name: "Update", state: `PancakeMD ${found.version} is out`, fix: "Run npx pancakemd@latest upgrade" } : { name: "Update", state: "this is the newest version" }];
 }
 
 function engine(config: ResolvedConfig | undefined): Finding {
@@ -102,6 +114,7 @@ async function project(config: ResolvedConfig): Promise<Finding[]> {
 		...ignored(config),
 		...locked(config),
 		...types(config),
+		...copies(config),
 	];
 }
 
@@ -197,4 +210,15 @@ function types({ components, root }: ResolvedConfig): Finding[] {
 		return `Made ${linkedPath(file)}`;
 	};
 	return [{ name: "Editor", state: "does not know the types for your components", fix: 'Add a tsconfig.json with { "extends": "pancakemd/tsconfig" }', repair }];
+}
+
+/** Full copies of default components, which do not follow the defaults. */
+function copies(config: ResolvedConfig): Finding[] {
+	const all = copiesIn(config);
+	if (all.length === 0) {
+		return [];
+	}
+	const old = all.filter(({ isFresh, original }) => !isFresh && original).map(({ name }) => name);
+	const fix = "Run pancakemd eject --update, which keeps your own changes";
+	return [old.length > 0 ? { name: "Copies", state: `the default changed after you copied ${old.join(", ")}`, fix } : { name: "Copies", state: "are like the defaults of this version, with your changes" }];
 }

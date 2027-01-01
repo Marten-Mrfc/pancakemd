@@ -79,7 +79,7 @@ test("a script of the site joins the ready-made one of every page, and shares it
 
 test("the package has its code ready to run, and the repository keeps none of it", () => {
 	const installed = join(root, "project/node_modules/pancakemd/compiled");
-	expect(readdirSync(installed).sort()).toEqual(["cli.js", "modules.js", "modules.js.jsc", "package.json", "theme.json", "worker.js"]);
+	expect(readdirSync(installed).sort()).toEqual(["CHANGELOG.md", "cli.js", "modules.js", "modules.js.jsc", "package.json", "theme.json", "worker.js"]);
 	expect(readFileSync(join(installed, "modules.js"), "utf8").includes(PACKAGE)).toBe(false);
 	expect(existsSync(join(PACKAGE, "compiled"))).toBe(false);
 });

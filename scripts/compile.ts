@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
@@ -117,6 +117,7 @@ for (const name of ["cli", "worker"]) {
 }
 writeFileSync(join(target, "theme.json"), JSON.stringify(await readyMade()));
 writeFileSync(join(target, "package.json"), '{ "type": "commonjs" }\n');
+copyFileSync(join(SOURCE, "../../CHANGELOG.md"), join(target, "CHANGELOG.md"));
 console.log(`compiled ${modules.length} modules to ${target}`);
 
 /**
