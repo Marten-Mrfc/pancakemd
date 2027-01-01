@@ -157,9 +157,26 @@ const COMMANDS: Record<string, Command> = {
 		},
 		run: async (root, values) => {
 			const { check } = await import("./commands/check");
-			const list = (value: Values[string]) => string(value)?.split(",").map((item) => item.trim()).filter(Boolean);
 			const { external, outdated, json, fix } = values;
 			const problems = await check(root, { external: external === true, outdated: outdated === true, json: json === true, fix: fix === true, only: list(values.only), skip: list(values.skip) });
+			return problems.length > 0 ? 1 : 0;
+		},
+	},
+	test: {
+		summary: "Run the code in your docs, and compare what it gives with the page",
+		examples: [
+			["pancakemd test", "Run every code block with `run` behind its language"],
+			["pancakemd test --update", "Write the new output in your pages"],
+			["pancakemd test --only guide", "Run those of one folder"],
+		],
+		options: {
+			update: { type: "boolean", short: "u", description: "Write what the code gives in your pages, where it differs" },
+			only: { type: "string", value: "<paths>", description: "Run the code of these files and folders, such as guide,blog/new.md" },
+			timeout: { type: "string", value: "<s>", description: "Seconds that one code block may take (default: 30)" },
+		},
+		run: async (root, values) => {
+			const { test } = await import("./commands/test");
+			const { problems } = await test(root, { update: values.update === true, only: list(values.only), timeout: count("--timeout", values.timeout) });
 			return problems.length > 0 ? 1 : 0;
 		},
 	},
@@ -309,6 +326,11 @@ function string(value: string | boolean | undefined): string | undefined {
 	return typeof value === "string" ? value : undefined;
 }
 
+/** What stands between commas. */
+function list(value: string | boolean | undefined): string[] | undefined {
+	return string(value)?.split(",").map((item) => item.trim()).filter(Boolean);
+}
+
 /** Whether somebody sits at the keyboard. Loading `node:tty` takes 5 ms, so only the commands that ask do. */
 function isInteractive(): boolean {
 	const { isatty } = require("node:tty") as typeof import("node:tty");
@@ -354,7 +376,7 @@ function withOptionalHost(args: string[]): string[] {
 }
 
 const GROUPS: Record<string, string[]> = {
-	"Every day": ["dev", "build", "preview", "check"],
+	"Every day": ["dev", "build", "preview", "check", "test"],
 	"Start a site": ["new", "migrate"],
 	"Go further": ["eject", "mcp", "indexnow", "completion", "doctor"],
 };

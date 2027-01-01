@@ -447,6 +447,11 @@ export interface CodeConfig {
 	 * `{ createLamp: "reference/lamps.md#createlamp" }`, with paths from your content folder.
 	 */
 	links?: Record<string, string>;
+	/**
+	 * Commands for `pancakemd test`, for languages that it does not know or that you run in your own way:
+	 * `{ rust: "rust-script {file}" }`. `{file}` becomes the file with the code.
+	 */
+	run?: Record<string, string>;
 }
 
 export interface SearchOptions {

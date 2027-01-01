@@ -21,8 +21,8 @@ use meta::Meta;
 
 pub use render::escape;
 
-/// Code above this line is only there for TypeScript, and readers do not see it.
-const CUT: &str = "// ---cut---";
+/// Code above this line, in a comment, is only there for TypeScript or for `pancakemd test`. Readers do not see it.
+const CUT: &str = "---cut---";
 /// The attribute of code with types: what TypeScript has to know, and readers do not see.
 pub(crate) const HIDDEN: &str = "hiddenCode";
 
@@ -79,6 +79,8 @@ pub fn component(info: &str, mut code: String, scope: &mut Scope) -> Component {
             let problem = Diagnostic::warning("code/types", format!("types on hover do not work for \"{written}\""));
             errors.push(problem.hint("Use ts, tsx, js or jsx"));
         }
+    } else if meta.run {
+        code = cut(&code).1.into();
     }
     props.insert("lang".into(), written.into());
     props.insert("meta".into(), options.trim().into());
@@ -150,11 +152,18 @@ fn cut(code: &str) -> (&str, &str) {
     let mut at = 0;
     for line in code.split_inclusive('\n') {
         at += line.len();
-        if line.trim() == CUT {
+        if is_cut(line) {
             return (&code[..at], &code[at..]);
         }
     }
     ("", code)
+}
+
+/// Such as `// ---cut---`, `# ---cut---` and `-- ---cut---`.
+fn is_cut(line: &str) -> bool {
+    line.trim()
+        .strip_suffix(CUT)
+        .is_some_and(|sign| matches!(sign.trim_end(), "//" | "#" | "--" | ";" | "%"))
 }
 
 /// The language of what a program printed with colours.
@@ -170,7 +179,11 @@ pub fn without_hidden(fence: &str) -> Option<String> {
         return Some(ansi::read(fence).0);
     }
     let options = first.split_once(char::is_whitespace).map_or("", |(_, options)| options);
-    if !fence.contains(CUT) || !meta::parse(options, &mut Vec::new()).types {
+    if !fence.contains(CUT) {
+        return None;
+    }
+    let meta = meta::parse(options, &mut Vec::new());
+    if !meta.types && !meta.run {
         return None;
     }
     Some(format!("{first}\n{}", cut(body).1))
@@ -500,6 +513,9 @@ mod tests {
                 .props
                 .contains_key("hiddenCode")
         );
+        let props = component("py run", "a = 1\n# ---cut---\nprint(a)\n".into(), &mut scope).props;
+        assert_eq!(props["code"], "print(a)\n");
+        assert!(!props.contains_key("hiddenCode"));
         assert!(scope.problems.is_empty());
         component("rust types", code.into(), &mut scope);
         assert!(scope.problems[0].text().contains("do not work for \"rust\""));
@@ -509,6 +525,8 @@ mod tests {
     fn markdown_copy_leaves_out_hidden_code() {
         let copy = without_hidden("```ts types\nlet a;\n// ---cut---\nlet b;\n```\n");
         assert_eq!(copy.as_deref(), Some("```ts types\nlet b;\n```\n"));
+        let copy = without_hidden("```py run\na = 1\n# ---cut---\nprint(a)\n```\n");
+        assert_eq!(copy.as_deref(), Some("```py run\nprint(a)\n```\n"));
         assert!(without_hidden("```ts\nlet a;\n// ---cut---\n```\n").is_none());
     }
 

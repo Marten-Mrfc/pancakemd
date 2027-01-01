@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { cardStyle, textFile } from "../assets";
 import { buildClient, clientWithText, textScript } from "../client-bundle";
 import type { ResolvedConfig } from "../config";
@@ -11,6 +11,7 @@ import { color, duration, pathText, plural } from "../log";
 import { pathInFolder } from "../listen";
 import { type ExportedFiles, type LoadStats, type UpdateResult, createEngine, exportPart } from "../native";
 import { navProblems } from "../nav-config";
+import { slashes } from "../paths";
 import { type RenderPool, StandbyWorker } from "../pool";
 import { siteIcons } from "../publish/icons";
 import { copiesOfPage } from "../publish/negotiate";
@@ -23,6 +24,7 @@ import { withBase } from "../renderer";
 import { exportOptions, homeRedirect, notFoundPage } from "../special";
 import { type Sheets, type Styles, buildStyles } from "../styles";
 import type { Page } from "../types";
+import { variableSources } from "../variable-sources";
 import type { Follow } from "./follow";
 import { type Handover, clientFrom, engineFrom, madeFrom, workersFrom } from "./handover";
 import { DevPage, type LiveMessage, type Versions, versionOf } from "./live";
@@ -349,6 +351,9 @@ export async function startSite(config: ResolvedConfig, hooks: SiteHooks, before
 		return { outside, engine };
 	});
 
+	const variableFiles = watchOutside(config.content, changeVariables, hooks.follow);
+	followVariables();
+
 	const ownerOf = (path: string) => live.find(({ folder }) => folder && `${path}/`.startsWith(folder));
 	/** A changed page is part of its own language, and of every language without a translation of it. */
 	const changedIn = (paths: string[]): [LoadedEdition, UpdateResult][] =>
@@ -396,7 +401,13 @@ export async function startSite(config: ResolvedConfig, hooks: SiteHooks, before
 		apply(named(paths, config.content), updates, edited.at(-1));
 	}
 
+	function followVariables(): void {
+		const sources = variableSources(config.variables).map((file) => slashes(relative(config.content, resolve(dirname(config.variables), file))));
+		variableFiles.follow(sources.map((file) => (file.startsWith("../") ? file : `./${file}`)));
+	}
+
 	function changeVariables(): void {
+		followVariables();
 		try {
 			apply("variables", live.map((edition) => [edition, JSON.parse(edition.engine.updateVariables()) as UpdateResult]));
 		} catch (error) {
@@ -613,6 +624,7 @@ export async function startSite(config: ResolvedConfig, hooks: SiteHooks, before
 			isFollowing = false;
 			unwatch();
 			followers.forEach(({ outside }) => outside.close());
+			variableFiles.close();
 			live.forEach(forget);
 		}
 	};
