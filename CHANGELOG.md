@@ -4,9 +4,13 @@ All notable changes to PancakeMD are written here. The format is [Keep a Changel
 
 ## [Unreleased]
 
+## [0.2.0] - 2027-01-01
+
+This version looks after a site that grows: it updates itself and your copies of components, moves pages with every link to them, runs the code in your docs, and takes in sites of thirteen more tools. To update, run `npx pancakemd@latest upgrade`.
+
 ### Added
 
-- `npx pancakemd@latest upgrade` installs the newest version with your own package manager and brings the site along: it takes changes in the default components into your full copies, changes names that PancakeMD changed, tells what is new, and shows the problems that the old version did not report. After Dependabot or Renovate, `pancakemd upgrade --from 0.2.0` does the rest
+- `npx pancakemd@latest upgrade` installs the newest version with your own package manager and brings the site along: it takes changes in the default components into your full copies, changes names that PancakeMD changed, tells what is new, and shows the problems that the old version did not report. After Dependabot or Renovate, `pancakemd upgrade --from 0.1.1` does the rest
 - `pancakemd eject --update` takes what changed in the defaults into your full copies and keeps your own changes. Where both changed the same lines, it leaves the marks that git uses
 - `pancakemd check` finds tokens, classes and attributes of the theme in your styles and scripts that do not exist, such as `--pc-acent`. CSS itself says nothing about those
 - `pancakemd check --outdated` also finds full copies of components whose default changed, and `pancakemd doctor` tells about those and about a newer version
@@ -33,6 +37,13 @@ All notable changes to PancakeMD are written here. The format is [Keep a Changel
 - Pages of GitBook show their steppers, cards, columns, buttons, files, shared texts, the titles of code blocks and videos, also without `migrate`
 - The icons `github`, `gitlab`, `slack` and `youtube`, for links in the header and the footer
 - `:color[--pc-accent]` shows the colour of a token, in the theme that the reader has on
+- `cloudflare` in the config makes a site ready for `npx wrangler deploy`, without a settings file. The site gets a search for AI agents at `/.well-known/search`, an MCP server at `/mcp`, videos that play in Safari, and lasting redirects to its pages. With `feedback: true` it also keeps the answers to "Was this page helpful?"
+- `pancakemd check --outdated` finds pages that show code which changed after them (it looks only at the part that the page shows, such as `types.ts#Lamp`), translations that are behind their original, and pages that a language does not have. `reviewed: 2026-12-31` in the frontmatter says that a page is still right
+- A [skill for coding assistants](https://pancakemd.com/guide/ai/#an-assistant-that-writes-your-docs), which teaches them to write PancakeMD pages: `npx skills add Marten-Mrfc/pancakemd`
+- The menus, buttons and messages in Chinese (simplified), Italian, Japanese and Brazilian Portuguese
+- `pancakemd new` writes a `.gitignore`
+- The guide says how to [keep a site for some people only](https://pancakemd.com/guide/private-site/), and how to have [comments below a page](https://pancakemd.com/guide/feedback/#comments-below-a-page)
+- `/.well-known/agent-skills/index.json`, where agents look for the skill that explains your docs
 
 ### Changed
 
@@ -40,9 +51,10 @@ All notable changes to PancakeMD are written here. The format is [Keep a Changel
 - `pancakemd` in a folder without pages offers to make a site there
 - Commands and options with the name that another tool gives them, such as `pancakemd serve`, `baseUrl` and `sidebar`, get an answer that says what it is called here
 - `nav` as one list works on every site, and makes one sidebar for all pages. On a site with only folders it used to have no effect
-- `pancakemd check --outdated` looks at the part of a file that a page shows, such as `types.ts#Lamp`. A change elsewhere in that file is no reason to read the page again
 - The code of a problem in the terminal opens what to do about that one problem, and not the list of its kind
 - The documentation is written new. Each component says when to use it and what to use instead, and there are pages about writing good docs, updating, private sites and code that is tested
+- A site in Chinese, Italian, Japanese or Portuguese now has its menus and buttons in that language instead of English
+- `reviewed` in the frontmatter has a meaning now. A site that already used it for its own date gets that date checked by `pancakemd check --outdated`
 
 ### Fixed
 
@@ -55,26 +67,6 @@ All notable changes to PancakeMD are written here. The format is [Keep a Changel
 - `pancakemd migrate` closes code blocks that were indented inside a component
 - Attributes of a directive, such as `{href=…}`, stay in a folder of another tool that also has tags like `{{< note >}}`
 - `pancakemd migrate` keeps a component in a table or a heading on its line, takes over the type of a `<Note>`, and turns `<Snippet text="…">` into a command
-
-## [0.2.0] - 2026-12-31
-
-### Added
-
-- `cloudflare` in the config makes a site ready for `npx wrangler deploy`, without a settings file. The site gets a search for AI agents at `/.well-known/search`, an MCP server at `/mcp`, videos that play in Safari, and lasting redirects to its pages. With `feedback: true` it also keeps the answers to "Was this page helpful?"
-- `pancakemd check --outdated` finds pages that show code which changed after them, translations that are behind their original, and pages that a language does not have. `reviewed: 2026-12-31` in the frontmatter says that a page is still right
-- A [skill for coding assistants](https://pancakemd.com/guide/ai/#an-assistant-that-writes-your-docs), which teaches them to write PancakeMD pages: `npx skills add Marten-Mrfc/pancakemd`
-- The menus, buttons and messages in Chinese (simplified), Italian, Japanese and Brazilian Portuguese
-- `pancakemd new` writes a `.gitignore`
-- The guide says how to [keep a site for some people only](https://pancakemd.com/guide/private-site/), and how to have [comments below a page](https://pancakemd.com/guide/feedback/#comments-below-a-page)
-- `/.well-known/agent-skills/index.json`, where agents look for the skill that explains your docs
-
-### Changed
-
-- A site in Chinese, Italian, Japanese or Portuguese now has its menus and buttons in that language instead of English
-- `reviewed` in the frontmatter has a meaning now. A site that already used it for its own date gets that date checked by `pancakemd check --outdated`
-
-### Fixed
-
 - On a site at Cloudflare that counts visits, Chrome again opens the next page without loading a new document
 - The picture for shared links can no longer be cut off in a site with more than one language, when two languages have the same picture
 
