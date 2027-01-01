@@ -383,7 +383,7 @@ These are about the file that [API pages](../guide/api.md) are made from.
 Only with [`check --search`](./03-commands.md#searches).
 
 :::fields
-- `search/not-found`: Readers who search for the title of this page, or for words in its `searches`, do not see it among the first three results.\
+- `search/not-found`: This page is not among the first three results for its title, or for words in its `searches`.\
   → Use the words in the title or a heading, or add them to `keywords`. `npx pancakemd search` shows which pages come first.
 :::
 
