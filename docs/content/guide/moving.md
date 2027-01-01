@@ -76,7 +76,7 @@ export default defineConfig({
 - images and other files
 - order, groups and names of the sidebar
 - title, address, logo, header links and redirects
-- shared pieces of text, and the accent colour of Mintlify
+- shared pieces of text, and the variables and accent colour of Mintlify
 - the address of every page, or a redirect from it
 - the ids of headings, as `{#old-id}` where they would change
 - posts, dates, authors and tags of a [blog](./blog.md)
@@ -92,6 +92,7 @@ export default defineConfig({
 - older versions in `versioned_docs`. Only the newest docs are moved. From now on, [versions](./versions.md) come from Git tags
 - translations whose main language is in a folder of its own
 - redirects with a pattern, such as `/old/*`
+- words that a Mintlify page passes to a snippet, `{% if %}` of GitBook, and shortcodes that a Hugo site made itself
 - pages in reStructuredText, and notebooks
 - what plugins added
 
