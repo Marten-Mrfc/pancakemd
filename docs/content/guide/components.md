@@ -69,6 +69,8 @@ export default function Reviewed({ page }: LayoutProps) {
 }
 ```
 
+`reviewed` is a field of PancakeMD. Any other name at the top of a page works in the same way, such as `owner: Noor`. List yours in the config as `fields: ["owner"]`, and a typing error such as `onwer` is reported.
+
 `npx pancakemd eject PageTitle.after` makes such a file. Styles and scripts for it go in `PageTitle.after.css` and `PageTitle.after.client.ts`, or in any other file in `components/`.
 
 Two things to know: return one element for `PageTitle`, because there is one row for it. And a part that appears twice, such as `Brand` in the header and in the menu on phones, has your addition in both places.
@@ -130,6 +132,7 @@ The name of the file is the name in your pages: `<Price>` or `:::price`. A file 
 
 - An attribute can hold an element: `<Price note={<em>excl. VAT</em>} />`. The component gets it as HTML, as `{props.note}`.
 - The second argument has the site, the page and the files in `content/data/`: `Price(props, { site, page, data })`. [Data](./reuse.md#data) has an example.
+- Another name for it in your pages goes in [`directives`](../reference/01-config.md#files): with `directives: { price: "PriceTable" }`, `:::price` makes a `PriceTable`.
 - What has to move or react gets a [browser script](./scripts.md).
 
 ## Start from a full copy

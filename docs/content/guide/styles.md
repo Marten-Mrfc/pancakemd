@@ -106,5 +106,6 @@ In your own styles, use the durations of the theme, such as `transition: color v
 
 ## Next
 
+- Your logo, links and a footer? [Header, footer and logo](./header-footer.md)
 - CSS cannot do it? [Change a component](./components.md)
 - The same look on more sites? [Share a theme](./sharing.md)
