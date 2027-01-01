@@ -75,6 +75,22 @@ npx pancakemd check --writing
 
 It reports the words on the left, with what to write instead. An empty text means that the word can go. It also finds a word that stands there twice, and sentences that are longer than `sentence`, or than 35 words without that setting. `--fix` replaces the words, and leaves code, links and HTML alone.
 
+## What no page explains yet
+
+A new function is exported, the pull request is merged, and nobody writes about it. Name the files that your users import from:
+
+```ts title="pancakemd.config.ts"
+export default defineConfig({
+	covers: "../src/index.ts",
+});
+```
+
+```sh
+npx pancakemd check --coverage
+```
+
+Now you get every exported name that no page mentions. It reads TypeScript, JavaScript, Python, Rust, Go, Ruby, Java and C#, and for another language you [give a pattern](../reference/01-config.md#covers). Write `@internal` in the comment above a name that is not for your users.
+
 ## Links to other websites
 
 ```sh
@@ -107,6 +123,7 @@ reviewed: 2026-12-31
 :::checklist[Docs that stay good]
 - [ ] `check --external`: links to other websites work
 - [ ] `check --outdated`: no page is behind its code
+- [ ] `check --coverage`: everything new is explained
 - [ ] `check --writing`: no sentence got out of hand
 - [ ] `build --sizes`: no page became heavy
 - [ ] Read the [answers of readers](./feedback.md), and repair the page with the most "no"

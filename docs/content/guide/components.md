@@ -161,7 +161,19 @@ A copy uses helpers of the theme from `pancakemd/theme/lib/`. These stay the sam
 | `pancakemd/theme/lib/clipboard` | `copy`, and `announce` to tell screen readers something |
 | `pancakemd/theme/lib/client-tools` | `motion`, `onceVisible` and `remember`, for [scripts](./scripts.md) |
 
-Any update can change the rest of that folder. `eject --full` names what your copy uses of it. So look at the page with your copy after an update.
+The package itself has these, which you import from `pancakemd`:
+
+| Name | What it does |
+|---|---|
+| `component` | Shows another component inside yours, by its name |
+| `raw`, `toHtml`, `Html` and `Fragment` | Put text that already is HTML in a page, turn content into HTML, the type of both, and a group without a tag around it |
+| `once` | Makes HTML that is the same on every page a single time |
+| `iconShape` and `similarIcon` | The drawing of an icon by name, and the closest name to a misspelled one |
+| `pageMetadata`, `extraTags` and `translations` | What `Head` says about a page: title, picture and address, the tags from your config, and the other languages |
+| `editHref` and `markdownHref` | The address to edit a page, and that of its Markdown copy |
+| `scriptText` | A small function as text, for a script inside a page |
+
+Any update can change the rest of the `theme/lib` folder. `eject --full` names what your copy uses of it. So look at the page with your copy after an update.
 
 ## Another layout
 

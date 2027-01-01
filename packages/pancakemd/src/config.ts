@@ -15,7 +15,7 @@ import { PACKAGE_CONFIG, packageOptions } from "./package-config";
 import { PACKAGE } from "./package-dir";
 import { type ExtendedPackage, findPackages } from "./packages";
 import { type Repository, editPattern, repositoryAround } from "./repository";
-import type { Announcement, ApiConfig, Assistant, BrowserAiConfig, CodeConfig, HeaderLink, HeadTag, Logo, Look, NavEntry, SearchOptions, SiteFooter, UserConfig, WritingOptions } from "./types";
+import type { Announcement, ApiConfig, Assistant, BrowserAiConfig, CodeConfig, CoverageSource, HeaderLink, HeadTag, Logo, Look, NavEntry, SearchOptions, SiteFooter, UserConfig, WritingOptions } from "./types";
 
 export interface ResolvedConfig {
 	root: string;
@@ -68,6 +68,7 @@ export interface ResolvedConfig {
 	packageFiles: Map<string, string>;
 	variables: string;
 	writing: WritingOptions;
+	covers: (string | CoverageSource)[];
 	styles: string[];
 	directives: Record<string, string>;
 	fields?: string[];
@@ -178,6 +179,7 @@ export async function loadConfig(root: string, overrides: Pick<UserConfig, "site
 		packageFiles: new Map(shared.flatMap(({ files }) => files)),
 		variables: resolve(root, user.variables ?? "variables.yml"),
 		writing: user.writing ?? {},
+		covers: [user.covers ?? []].flat(),
 		styles: (user.styles ?? []).map((style) => resolve(root, style)),
 		directives: user.directives ?? {},
 		fields: user.fields,

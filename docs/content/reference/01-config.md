@@ -89,13 +89,25 @@ More about [documenting an API](../guide/api.md).
 
 More about [`extends`](../guide/sharing.md).
 
-## Writing
+## Checks of your texts
+
+### Writing
 
 What [`pancakemd check --writing`](../guide/checking.md#one-tone-in-all-pages) looks for.
 
 ::options{from="../../../packages/pancakemd/src/types.ts#UserConfig" only="writing"}
 
 ::options{from="../../../packages/pancakemd/src/types.ts#WritingOptions"}
+
+### Covers
+
+The code that [`pancakemd check --coverage`](../guide/checking.md#what-no-page-explains-yet) compares with your pages.
+
+::options{from="../../../packages/pancakemd/src/types.ts#UserConfig" only="covers"}
+
+Each entry of a list is a path, or has these:
+
+::options{from="../../../packages/pancakemd/src/types.ts#CoverageSource"}
 
 ## Languages and versions
 

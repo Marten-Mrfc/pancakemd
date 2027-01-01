@@ -1,0 +1,184 @@
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import type { ResolvedConfig } from "../config";
+import type { LoadedEdition } from "../editions";
+import { displayPath } from "../paths";
+import type { CoverageSource, Diagnostic, Page } from "../types";
+
+const MARKDOWN = /\.(md|mdx|markdown)$/i;
+const SCRIPT = /\.[cm]?[jt]sx?$/;
+
+/** What other languages let others use, by the ending of the file. */
+const PUBLIC: Record<string, RegExp> = {
+	py: /^(?:async )?(?:def|class) ([A-Za-z]\w*)/gm,
+	rs: /^pub (?:async |unsafe |const )*(?:fn|struct|enum|trait|type|const|static|union|macro) ([A-Za-z]\w*)/gm,
+	go: /^(?:func|type|var|const) ([A-Z]\w*)/gm,
+	rb: /^\s*(?:class|module) ([A-Z]\w*)/gm,
+	java: /^\s*public (?:static |final |abstract |sealed )*(?:class|interface|enum|record) (\w+)/gm,
+	cs: /^\s*public (?:static |sealed |abstract |partial |readonly )*(?:class|interface|enum|record|struct) (\w+)/gm,
+};
+
+interface Name {
+	name: string;
+	/** Absolute path. */
+	file: string;
+	line: number;
+	column: number;
+}
+
+export interface Coverage {
+	problems: Diagnostic[];
+	/** Such as "38 of 40 names in your code are explained". */
+	note: string;
+}
+
+/** Names that users of the code can use, and that no page has. */
+export function coverage(config: ResolvedConfig, editions: LoadedEdition[]): Coverage {
+	if (config.covers.length === 0) {
+		throw new Error('--coverage needs to know which code your docs explain. Add covers: "../src/index.ts" to your config, with the path from there');
+	}
+	const names = new Map<string, Name>();
+	const problems: Diagnostic[] = [];
+	for (const source of config.covers) {
+		const { files, match, types = false }: CoverageSource = typeof source === "string" ? { files: source } : source;
+		const found = filesOf(files, config.root);
+		if (found.length === 0) {
+			problems.push({ level: "warning", code: "code/missing-file", message: `covers names ${files}, which does not exist`, file: config.file, near: files });
+		}
+		for (const name of found.flatMap((file) => namesIn(file, match, types))) {
+			names.set(name.name, names.get(name.name) ?? name);
+		}
+	}
+	const known = mentioned(config, editions, new Set([...names.values()].map(({ file }) => file)));
+	const missing = [...names.values()].filter(({ name }) => !known(name));
+	return {
+		problems: [
+			...problems,
+			...missing.map(({ name, file, line, column }): Diagnostic => ({
+				level: "warning",
+				code: "code/undocumented",
+				message: `no page mentions ${name}`,
+				file,
+				line,
+				column,
+				hint: SCRIPT.test(file) ? "Explain it, or write @internal in the comment above it" : "Explain it, or write internal in a comment on the line above it",
+			})),
+		],
+		note: `${names.size - missing.length} of ${names.size} names in your code are in your docs`,
+	};
+}
+
+function filesOf(pattern: string, root: string): string[] {
+	if (!/[*?{[]/.test(pattern)) {
+		const file = resolve(root, pattern);
+		return existsSync(file) ? [file] : [];
+	}
+	// A pattern cannot start with "../", so the part before the first sign is the folder.
+	const fixed = pattern.slice(0, pattern.search(/[^/]*[*?{[]/));
+	const folder = resolve(root, fixed);
+	const files = existsSync(folder) ? [...new Bun.Glob(pattern.slice(fixed.length)).scanSync({ cwd: folder })] : [];
+	return files.filter((file) => !/(?:^|[\\/])(?:node_modules|target|vendor)[\\/]/.test(file)).sort().map((file) => join(folder, file));
+}
+
+function namesIn(file: string, match: string | undefined, types: boolean): Name[] {
+	const text = readFileSync(file, "utf8");
+	if (match === undefined && SCRIPT.test(file)) {
+		return exportsOf(file, types, new Set());
+	}
+	const find = match === undefined ? PUBLIC[file.split(".").pop() ?? ""] : new RegExp(match, "gm");
+	if (!find) {
+		throw new Error(`covers cannot see what is public in ${displayPath(file)}. Say how with { files: "…", match: "^function (\\\\w+)" }, with the name between the brackets`);
+	}
+	return [...text.matchAll(find)].flatMap((found) => (found[1] === undefined ? [] : named(found[1], file, text, found.index + found[0].lastIndexOf(found[1]))));
+}
+
+/** With the word before the name, which says whether it is only a type. */
+const DECLARED = /^export\s+(?:default\s+)?(?:declare\s+)?(?:abstract\s+)?(?:async\s+)?(const\s+enum|function\s*\*?|class|const|let|var|interface|type|enum|namespace)\s+([\p{L}_$][\p{L}\p{N}_$]*)/gmu;
+const LISTED = /^export\s+(type\s+)?\{([^}]*)\}(?:\s*from\s*["']([^"']+)["'])?/gm;
+const ALL = /^export\s+(?:type\s+)?\*(?:\s+as\s+([\w$]+))?\s+from\s*["']([^"']+)["']/gm;
+
+/** What a module exports, also through other modules of the same package. */
+function exportsOf(file: string, types: boolean, seen: Set<string>): Name[] {
+	if (seen.has(file)) {
+		return [];
+	}
+	seen.add(file);
+	const text = readFileSync(file, "utf8");
+	const own = [...text.matchAll(DECLARED)].filter(([found, kind = ""]) => !/\bdefault\b/.test(found) && (types || !isType(kind))).flatMap((found) => named(found[2] ?? "", file, text, found.index + found[0].length - (found[2]?.length ?? 0)));
+	const listed = [...text.matchAll(LISTED)].flatMap(({ 0: all, 1: onlyTypes, 2: list = "", 3: from, index }) => {
+		const start = index + all.indexOf("{") + 1;
+		const origin = from === undefined ? file : moduleAt(file, from);
+		if (onlyTypes && !types) {
+			return [];
+		}
+		return [...list.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, (comment) => " ".repeat(comment.length)).matchAll(/(type\s+)?\b([\w$]+)(?:\s+as\s+([\w$]+))?\s*(?:,|$)/g)]
+			.filter(([, type, name = "", as]) => (as ?? name) !== "default" && (types || !type) && !(origin && isLeftOut(name, origin, types)))
+			.flatMap((found) => named(found[3] ?? found[2] ?? "", file, text, start + found.index + found[0].lastIndexOf(found[3] ?? found[2] ?? "")));
+	});
+	const all = [...text.matchAll(ALL)].flatMap(({ 0: found, 1: as, 2: from = "", index }) => {
+		const origin = moduleAt(file, from);
+		return as ? named(as, file, text, index + found.indexOf(as)) : origin ? exportsOf(origin, types, seen) : [];
+	});
+	return [...own, ...listed, ...all];
+}
+
+/** The file of a module beside this one. A package of somebody else has docs of its own. */
+function moduleAt(file: string, from: string): string | undefined {
+	if (!from.startsWith(".")) {
+		return undefined;
+	}
+	const path = join(dirname(file), from);
+	const bare = path.replace(/\.[cm]?jsx?$/, "");
+	return [path, ...[".ts", ".tsx", ".mts", ".d.ts", ".js", ".mjs", ".jsx", "/index.ts", "/index.tsx", "/index.js"].map((end) => bare + end)].find((candidate) => SCRIPT.test(candidate) && existsSync(candidate));
+}
+
+const isType = (kind: string) => /^(?:interface|type)$/.test(kind);
+
+/** Whether a name from another module is internal there, or only a type. */
+function isLeftOut(name: string, file: string, types: boolean): boolean {
+	const text = readFileSync(file, "utf8");
+	const found = new RegExp(`^(?:export\\s+)?(?:declare\\s+)?(?:abstract\\s+)?(?:async\\s+)?(function\\s*\\*?|class|const|let|var|interface|type|enum|namespace)\\s+${RegExp.escape(name)}(?![\\w$])`, "m").exec(text);
+	return found !== null && ((!types && isType(found[1] ?? "")) || hasMark(text, found.index));
+}
+
+/** Whether the comment right above a place says that it is internal. */
+function hasMark(text: string, at: number): boolean {
+	const above = text.slice(0, text.lastIndexOf("\n", at - 1) + 1).trimEnd();
+	const comment = /(?:\/\*(?:(?!\*\/)[\s\S])*\*\/|(?:^[ \t]*(?:\/\/|#(?!\[)).*\n?)+)(?![\s\S])/m.exec(above)?.[0] ?? "";
+	return /(?:^|[\s@*#/])internal\b/i.test(comment);
+}
+
+function named(name: string, file: string, text: string, at: number): Name[] {
+	if (!name || hasMark(text, at)) {
+		return [];
+	}
+	const before = text.slice(0, at);
+	return [{ name, file, line: before.split("\n").length, column: at - before.lastIndexOf("\n") }];
+}
+
+/** Says whether the pages have a name. A name that is also a plain word only counts in code and in headings. */
+function mentioned(config: ResolvedConfig, editions: LoadedEdition[], covered: Set<string>): (name: string) => boolean {
+	const texts: string[] = [];
+	const code: string[] = [];
+	for (const { engine, config: own } of editions) {
+		const pages = engine.pages().map((json) => JSON.parse(json) as Page).filter(({ fallback }) => !fallback);
+		const written = pages.filter(({ origin, blog }) => !origin && !blog).flatMap(({ source }) => [source, ...engine.usedFiles(source)]);
+		for (const file of new Set(written)) {
+			const path = resolve(own.content, file);
+			if (!existsSync(path) || covered.has(path)) {
+				continue;
+			}
+			const text = readFileSync(path, "utf8");
+			(MARKDOWN.test(file) ? texts : code).push(text);
+		}
+		// Pages from an OpenAPI file have no source of their own.
+		code.push(...pages.filter(({ origin }) => origin).map((page) => JSON.stringify(page.body)));
+	}
+	const text = texts.join("\n\n");
+	code.push(...(text.match(/^\s*(`{3,}|~{3,})[\s\S]*?^\s*\1|(?<!`)(`+)(?!`)[^\n]*?(?<!`)\2(?!`)|^#{1,6}\s.*|\{[^{}\n]*\}|<[A-Z][^<>]*>/gm) ?? []));
+	const words = (list: string[]) => new Set(list.flatMap((part) => part.match(/[\p{L}_$][\p{L}\p{N}_$]*/gu) ?? []));
+	const inText = words([text]);
+	const inCode = words(code);
+	return (name) => inCode.has(name) || (!/^\p{L}?\p{Ll}+$/u.test(name) && inText.has(name));
+}
+

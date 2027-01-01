@@ -130,6 +130,20 @@ export default defineConfig({
 
 When the sections do not fit, a button at the end of the row shows the rest.
 
+## Move or rename a page
+
+Renaming a file by hand breaks every link to it. Let PancakeMD do it:
+
+```sh
+npx pancakemd move guide/setup.md guide/install.md
+npx pancakemd move guide/faq.md help/
+npx pancakemd move guide handbook
+```
+
+The links to the page and the links inside it still work, translations come along, and the old address leads readers to the new one. For a page that nobody has seen yet, add `--no-redirect`.
+
+Did you already move the file? [`check --fix`](./checking.md#let-it-repair) repairs the links to it.
+
 ## What readers can change
 
 - **Width of the sidebar.** They drag its edge, click it for the next width, or use the arrow keys. A double click brings back the normal width.

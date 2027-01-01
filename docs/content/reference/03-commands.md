@@ -18,6 +18,7 @@ npx pancakemd <command> [folder]
 | [`preview`](#preview) | Serves that folder, to look at it before you publish |
 | [`check`](#check) | Finds mistakes without building, and repairs them |
 | [`test`](#test) | Runs the code in your docs, and compares what it prints with the page |
+| [`move`](#move) | Gives a page or folder another place, and repairs every link to it |
 | **Start and update** | |
 | [`new`](#new) | Starts a site |
 | [`migrate`](#migrate) | Makes a site from Docusaurus, VitePress, Starlight or MkDocs |
@@ -137,6 +138,20 @@ The dates need the whole history, so use `fetch-depth: 0` in GitHub Actions. Cha
 ### Words and sentences
 
 `--writing` also reports the words that [`writing`](./01-config.md#writing) in the config avoids, words that stand there twice, and long sentences. With `--fix` it replaces the words. [One tone in all pages](../guide/checking.md#one-tone-in-all-pages) has an example.
+
+### Names without a page
+
+`--coverage` compares the files in [`covers`](./01-config.md#covers) with your pages, and reports each name that no page mentions. [What no page explains yet](../guide/checking.md#what-no-page-explains-yet) has an example.
+
+## Move
+
+```sh
+npx pancakemd move guide/setup.md guide/install.md
+```
+
+It gives a page or a whole folder another place, and repairs every link, picture and `file=` that leads there or stands in the page. Translations move along, names in your config change, and the old address leads to the new one.
+
+::options{from="../_terminal/help-move.txt#options" prefix=move}
 
 ## Test
 

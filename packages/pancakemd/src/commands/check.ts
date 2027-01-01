@@ -14,6 +14,7 @@ import { atOnce, notify, showProgress } from "../terminal";
 import { RenderPool } from "../pool";
 import type { Diagnostic, Edit, Fragment, Heading, Page } from "../types";
 import { type ExternalLink, checkExternalLinks } from "./external-links";
+import { coverage } from "./coverage";
 import { type Repair, repair } from "./fix";
 import { copiesIn } from "./copies";
 import { outdatedPages } from "./outdated";
@@ -27,6 +28,8 @@ export interface CheckOptions {
 	outdated?: boolean;
 	/** Also look at the words and sentences themselves. */
 	writing?: boolean;
+	/** Also look for names in the code that no page mentions. */
+	coverage?: boolean;
 	/** Codes to leave out, such as "image" or "image/no-alt". */
 	skip?: string[];
 	/** Files and folders to report about, from the current folder or from the content folder. */
@@ -137,6 +140,11 @@ async function look(root: string, options: CheckOptions, talk: boolean): Promise
 	}
 	if (options.outdated) {
 		found.push(...outdatedPages(config, editions), ...outdatedCopies(config));
+	}
+	if (options.coverage) {
+		const covered = coverage(config, editions);
+		found.push(...covered.problems);
+		notes.push(covered.note);
 	}
 	if (options.writing) {
 		found.push(...writingProblems(config, editions));
