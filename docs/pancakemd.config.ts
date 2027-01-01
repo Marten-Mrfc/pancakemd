@@ -32,7 +32,7 @@ export default defineConfig({
 		components: [
 			{ label: "Everyday", items: ["asides", "tabs", "steps", "code-blocks", "cards", "tables"] },
 			{ label: "Text and layout", items: ["details", "columns", "badges-and-icons", "keys-and-commands", "quotes-and-buttons", "files"] },
-			{ label: "More with code", items: ["code-groups", "tested-code", "tour", "try", "logs", "replay", "math"] },
+			{ label: "More with code", items: ["code-groups", "tested-code", "playground", "tour", "try", "logs", "replay", "math"] },
 			{ label: "Pictures and drawings", items: ["video", "compare", "hotspots", "chart", "diagrams", "flow"] },
 			{ label: "Questions and choices", items: ["audience", "wizard", "decide", "checklist", "quiz", "spoiler"] },
 			{ label: "Reference", items: ["fields", "demo", "glossary", "changelog"] },

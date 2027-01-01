@@ -157,7 +157,16 @@ async function walk(page: Page): Promise<string[]> {
 				const s = getComputedStyle(target);
 				return [s.outlineStyle, s.outlineWidth, s.outlineColor, s.boxShadow, s.backgroundColor, s.borderColor, s.color].join();
 			};
-			const box = element.getBoundingClientRect();
+			const isInView = () => {
+				const box = element.getBoundingClientRect();
+				return box.width > 0 && box.bottom > 0 && box.right > 0 && box.top < innerHeight && box.left < innerWidth;
+			};
+			const late = performance.now() + patience;
+			// A frame of its own origin is another process, which asks this one to scroll.
+			while (element.localName === "iframe" && !isInView() && performance.now() < late) {
+				await new Promise(requestAnimationFrame);
+			}
+			const onScreen = isInView();
 			const near = [element, element.parentElement as Element];
 			const focused = near.map(look).join("|");
 			const native = element.localName === "video" || element.localName === "iframe";
@@ -188,7 +197,7 @@ async function walk(page: Page): Promise<string[]> {
 				ring,
 				isSeen,
 				isCovered,
-				onScreen: box.width > 0 && box.bottom > 0 && box.right > 0 && box.top < innerHeight && box.left < innerWidth,
+				onScreen,
 			};
 		}, CARD_MS);
 		if (!stop || (stop.again && !stop.same)) {

@@ -93,6 +93,23 @@ start(JSON.parse(text));
 ```
 :::
 
+Readers can change code for the web, and see what it does. Make the lamp rounder or another colour:
+
+:::playground[A lamp]{height=150}
+```css
+#lamp {
+  padding: 1rem 2rem;
+  border-radius: 8px;
+  background: gold;
+  color: #222;
+}
+```
+
+```html
+<button id="lamp">Lamp</button>
+```
+:::
+
 Commands take the values of the reader. Type a name:
 
 :::try[Your lamp]
@@ -117,7 +134,7 @@ java.lang.IllegalStateException: No power
 [12:00:03 INFO]: Done (2.8s)!
 ```
 
-More about [code blocks](../components/code-blocks.md), [code groups](../components/code-groups.md), [fill-in values](../components/try.md), [logs](../components/logs.md), [tours through code](../components/tour.md) and [terminal sessions that play](../components/replay.md).
+More about [code blocks](../components/code-blocks.md), [examples that are tested](../components/tested-code.md), [playgrounds](../components/playground.md), [code groups](../components/code-groups.md), [fill-in values](../components/try.md), [logs](../components/logs.md), [tours through code](../components/tour.md) and [terminal sessions that play](../components/replay.md).
 
 ## Draw with text
 
@@ -204,6 +221,8 @@ A page with a date is a post. Lists, tags, authors and feeds follow by themselve
 `pancakemd dev` shows a change as soon as you save. When something is wrong it shows where, and goes away when you fix it:
 
 ![The error screen: the message, the file, and the line with a wavy mark below the mistake](../images/feature-error.png){frame dark=../images/feature-error-dark.png}
+
+A typing error in the text? Hold :kbd[Alt], click it in the browser and [change it there](./writing.md#change-a-text-in-the-browser).
 
 `pancakemd check --fix` [repairs](./checking.md) what has one clear answer:
 

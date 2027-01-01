@@ -18,6 +18,7 @@ Every block here works in any page, without an import. Each example shows its ow
 | Keep code and its output right | [Code that stays right](./tested-code.md) |
 | Explain code | [Notes](./code-blocks.md#notes) for a few lines, a [tour](./tour.md) for a long block |
 | Help somebody choose | A [decision table](./decide.md) or a [wizard](./wizard.md) |
+| Let readers try out code for the web | [Playground](./playground.md) |
 | Explain a screen | [Hotspots](./hotspots.md) |
 | Show how parts work together | [Diagrams](./diagrams.md) |
 | Compare numbers | [Chart](./chart.md), or a [table](./tables.md) for exact values |
@@ -53,6 +54,7 @@ Plain text, lists and headings do most of the work on a good page. [Writing good
 :::gallery
 - [Code groups](./code-groups.md) — Code blocks behind tabs
 - [Code that stays right](./tested-code.md) — Code from real files, examples that run, and types
+- [Playground](./playground.md) — Code that readers change, with its result
 - [Code tour](./tour.md) — A long block explained step by step
 - [Fill-in values](./try.md) — Fields that fill in the commands on a page
 - [Logs](./logs.md) — Server logs with levels and filters

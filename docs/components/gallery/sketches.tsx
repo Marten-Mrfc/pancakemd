@@ -153,6 +153,15 @@ export const SKETCHES: Record<string, () => Child> = {
 		dot(122, 66, 6, "success"),
 		tick(122, 66),
 	],
+	playground: () => [
+		box(24, 12, 112, 66),
+		code(33, 21, [16, "special"], [26, "strong"], [14, "success"]),
+		code(33, 31, [12, "special"], [20, "strong"]),
+		path("M58 29v8", "accent"),
+		path("M24 43h112", "line"),
+		box(33, 52, 40, 17, "accent", 4),
+		text(43, 58.5, 20, "on"),
+	],
 	tour: () => [
 		box(18, 14, 72, 62),
 		box(18.5, 32, 71, 19, "soft", 0),

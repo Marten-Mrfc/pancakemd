@@ -1,0 +1,173 @@
+.pc-playground {
+	container-type: inline-size;
+	margin-block: var(--pc-space-5);
+	border: 1px solid var(--pc-border);
+	border-radius: var(--pc-radius-l);
+	overflow: clip;
+}
+
+/* The frame goes around the code and the result together. */
+.pc-playground-code :is(.pc-code, .pc-code-group) {
+	margin: 0;
+}
+
+.pc-playground-code > .pc-code-group,
+.pc-playground-code > .pc-code::before {
+	border-width: 0;
+	border-radius: 0;
+}
+
+.pc-playground-code .pc-pre {
+	border-width: 0;
+	border-radius: 0;
+}
+
+.pc-playground-code .pc-code-title {
+	border-width: 0 0 1px;
+	border-radius: 0;
+}
+
+.pc-playground-code .pc-pre > code {
+	position: relative;
+}
+
+/* The same text in the same place, so that the letters with colours are what the reader seems to type in. */
+.pc-playground-edit {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	padding: 0 var(--pc-line-pad);
+	overflow: hidden;
+	resize: none;
+	border: 0;
+	outline: 0;
+	background: none;
+	color: transparent;
+	caret-color: var(--pc-strong);
+	font: inherit;
+	font-variant-ligatures: none;
+	line-height: inherit;
+	letter-spacing: inherit;
+	tab-size: inherit;
+	white-space: pre;
+}
+
+.pc-playground-edit:focus-visible {
+	background: color-mix(in oklab, var(--pc-accent) 4%, transparent);
+}
+
+.pc-playground-edit::selection {
+	background: color-mix(in oklab, var(--pc-accent) 28%, transparent);
+	color: transparent;
+}
+
+.pc-playground-code .pc-pre:has(.pc-playground-edit:focus-visible) {
+	outline: 2px solid var(--pc-focus);
+	outline-offset: -2px;
+}
+
+.pc-playground-bar {
+	display: none;
+	align-items: center;
+	min-height: 2.25rem;
+	padding-inline: 1.125rem 0.5rem;
+	border-block: 1px solid var(--pc-border);
+	background: var(--pc-surface);
+	font-size: var(--pc-text-xs);
+	color: var(--pc-muted);
+}
+
+.pc-playground-hint {
+	margin-inline: auto 0.625rem;
+}
+
+.pc-playground-hint:has(+ :not([hidden])),
+.pc-playground-reset[hidden] {
+	display: none;
+}
+
+.pc-playground-reset {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4em;
+	min-height: 1.5rem;
+	margin-inline-start: auto;
+	padding: 0.125rem 0.5rem;
+	border: 0;
+	border-radius: var(--pc-radius-s);
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+.pc-playground-reset:hover {
+	background: color-mix(in oklab, var(--pc-text) 7%, transparent);
+	color: var(--pc-text);
+}
+
+.pc-playground-result {
+	display: none;
+	grid-template-rows: minmax(0, 1fr) auto;
+	background: var(--pc-bg);
+}
+
+@media (scripting: enabled) {
+	.pc-playground-bar {
+		display: flex;
+	}
+
+	.pc-playground-result {
+		display: grid;
+	}
+}
+
+.pc-playground-page {
+	width: 100%;
+	height: 100%;
+	border: 0;
+}
+
+/* A script without a page only has its messages. */
+.pc-playground[data-script] .pc-playground-page {
+	display: none;
+}
+
+.pc-playground-log {
+	max-height: 8rem;
+	margin: 0;
+	padding: 0.625rem 1.125rem;
+	overflow: auto;
+	direction: ltr;
+	text-align: left;
+	background: none;
+	color: var(--pc-text);
+	font-size: var(--pc-text-sm);
+	line-height: 1.6;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.pc-playground:not([data-script]) .pc-playground-log:not(:empty) {
+	border-block-start: 1px solid var(--pc-border);
+}
+
+.pc-playground[data-script] .pc-playground-log {
+	grid-row: 1 / -1;
+	max-height: none;
+}
+
+.pc-playground-log:empty {
+	padding: 0;
+	border: 0;
+}
+
+.pc-playground-log [data-level="error"] {
+	color: var(--pc-danger-text);
+}
+
+.pc-playground-log [data-level="warn"] {
+	color: var(--pc-warning-text);
+}

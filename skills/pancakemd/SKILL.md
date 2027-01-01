@@ -100,6 +100,7 @@ Use plain text and lists first. A component is for what they cannot do.
 | One of several variants, such as a system | `<Tabs>`, with `syncKey` to switch all groups together |
 | A procedure in order | `<Steps>` around a numbered list |
 | The same code in several languages | `:::code-group` around the code blocks |
+| Code in HTML, CSS or JavaScript to try out | `:::playground[Name]` around the code blocks |
 | Options, parameters or fields | `:::fields`, or `::options{from="../src/config.ts#Config"}` to read them from the code |
 | Links to other pages | `:::cards` around a list of links |
 | A comparison | A table. With `:::table{compare}` around it, `yes`, `no` and `partly` become marks |
