@@ -1,5 +1,5 @@
-import { existsSync, readFileSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { basename, dirname, join, relative, resolve } from "node:path";
 import type { ResolvedConfig } from "../config";
 import type { LoadedEdition } from "../editions";
 import { displayPath } from "../paths";
@@ -79,11 +79,75 @@ interface Entry {
 /** Entries of packages that the config covers. One whose names are not all known is left out. */
 function entriesOf({ covers, root }: ResolvedConfig): Entry[] {
 	const files = covers.flatMap((source) => (typeof source === "string" ? filesOf(source, root) : source.match === undefined ? filesOf(source.files, root) : [])).filter((file) => SCRIPT.test(file));
-	return files.flatMap((file) => {
+	return [...pythonEntries(covers, root), ...files.flatMap((file) => {
 		const path = importPath(file);
 		const names = path === undefined ? undefined : everyExport(file, new Set());
 		return path !== undefined && names && names.size > 0 ? [{ path, names }] : [];
-	});
+	})];
+}
+
+/** Every module of the Python packages that the config covers. The folders with an __init__.py are its name. */
+function pythonEntries(covers: ResolvedConfig["covers"], root: string): Entry[] {
+	const files = covers.flatMap((source) => filesOf(typeof source === "string" ? source : source.files, root)).filter((file) => file.endsWith(".py"));
+	const tops = new Set(files.map((file) => topPackage(file)).filter((folder) => folder !== undefined));
+	return [...tops].flatMap((top) =>
+		[...new Bun.Glob("**/*.py").scanSync({ cwd: top })].flatMap((file) => {
+			const names = pythonNames(join(top, file));
+			const path = [basename(top), ...file.replace(/(?:^|[\\/])__init__\.py$|\.py$/, "").split(/[\\/]/)].filter(Boolean).join(".");
+			return names ? [{ path, names }] : [];
+		}),
+	);
+}
+
+function topPackage(file: string): string | undefined {
+	let folder = dirname(file);
+	while (existsSync(join(folder, "..", "__init__.py"))) {
+		folder = dirname(folder);
+	}
+	return existsSync(join(folder, "__init__.py")) ? folder : undefined;
+}
+
+/** Everything a module has at its top, also below an `if` or `try`. Undefined when some of it comes from somewhere we cannot see. */
+function pythonNames(file: string, seen = new Set<string>()): Set<string> | undefined {
+	if (seen.has(file)) {
+		return new Set();
+	}
+	seen.add(file);
+	const written = readFileSync(file, "utf8");
+	const text = written.replace(/("""|''')[\s\S]*?\1/g, '""').replace(/#.*/g, "");
+	const looksUp = /^def __getattr__/m.test(text);
+	if (!looksUp && /\bglobals\(\)|\bsys\.modules\b/.test(text)) {
+		return undefined;
+	}
+	// A module that looks names up while it runs has them as texts.
+	const names = new Set<string>(looksUp ? [...written.matchAll(/(["'])(\w+)\1/g)].map(([, , name = ""]) => name) : []);
+	for (const [, from = ""] of text.matchAll(/^[ \t]*from\s+(\S+)\s+import\s+\*/gm)) {
+		const origin = pythonModule(file, from);
+		const inside = origin && pythonNames(origin, seen);
+		if (!inside) {
+			return undefined;
+		}
+		[...inside].forEach((name) => names.add(name));
+	}
+	const add = (list: string) => list.split(",").forEach((part) => names.add(part.trim().split(/\s+/).at(-1) ?? ""));
+	for (const [, name = ""] of text.matchAll(/^[ \t]*(?:async\s+)?(?:def|class)\s+(\w+)/gm)) {
+		names.add(name);
+	}
+	for (const [, list = ""] of text.matchAll(/^[ \t]*((?:\w+\s*(?:,|=(?!=))\s*)*\w+)\s*(?::[^=\n]+)?=(?!=)/gm)) {
+		list.split(/[,=]/).forEach((name) => names.add(name.trim()));
+	}
+	for (const [, name = ""] of text.matchAll(/^[ \t]*(?:type\s+)?(\w+)\s*(?::|=)/gm)) {
+		names.add(name);
+	}
+	for (const [, many, one] of text.matchAll(/^[ \t]*from\s+\S+\s+import\s+(?:\(([^)]*)\)|([^\n(]+))/gm)) {
+		add(many ?? one ?? "");
+	}
+	for (const [, list = ""] of text.matchAll(/^[ \t]*import\s+([\w., \t]+)/gm)) {
+		list.split(",").forEach((part) => names.add((part.trim().split(/\s+as\s+/).at(-1) ?? "").split(".")[0] ?? ""));
+	}
+	const inside = basename(file) === "__init__.py" ? readdirSync(dirname(file), { withFileTypes: true }) : [];
+	inside.forEach(({ name }) => names.add(name.replace(/\.\w+$/, "")));
+	return names;
 }
 
 const stem = (file: string) => file.replace(/^.*[\\/]/, "").replace(/(?:\.d)?\.[cm]?[jt]sx?$/, "");
@@ -148,7 +212,9 @@ function everyExport(file: string, seen: Set<string>): Set<string> | undefined {
 
 const IMPORT = /^[ \t>]*(?:import|export)\s+(?:type\s+)?(?:[\w$]+\s*,\s*)?\{([^{}]*)\}\s*from\s*(["'])([^"'\n]+)\2/gm;
 const IMPORT_ALL = /^[ \t>]*import\s+(?:type\s+)?\*\s*as\s+([\w$]+)\s+from\s*(["'])([^"'\n]+)\2/gm;
-const IN_CODE = /^[ \t>]*(`{3,}|~{3,})[ \t]*(?:[cm]?[jt]sx?|javascript|typescript|vue|svelte|astro)\b[^\n]*\n([\s\S]*?)^[ \t>]*\1/gm;
+const PYTHON = /^([ \t>]*(?:>>>\s*)?from\s+([\w.]+)\s+import\s+)(?:\(([^)]*)\)|([^\n(#;]+))/gm;
+const PYTHON_ALL = /^[ \t>]*(?:>>>\s*)?import\s+(\w+)(?:\s+as\s+(\w+))?[ \t]*$/gm;
+const IN_CODE = /^[ \t>]*(`{3,}|~{3,})[ \t]*(?:[cm]?[jt]sx?|javascript|typescript|vue|svelte|astro|py|python3?|pycon)\b[^\n]*\n([\s\S]*?)^[ \t>]*\1/gm;
 
 interface Used {
 	name: string;
@@ -161,16 +227,25 @@ interface Used {
 /** Names that some code takes from other modules. Lines that are shown as removed do not count. */
 function namesUsed(code: string): Used[] {
 	const listed = [...code.matchAll(IMPORT)].flatMap(({ 0: whole, 1: list = "", 3: from = "", index }) => {
-		const start = index + whole.indexOf("{") + 1;
-		const names = list.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, (comment) => " ".repeat(comment.length));
-		return [...names.matchAll(/(?<=(?:^|,)[\s>]*(?:type\s+)?)(?!type\s+[\w$])[\w$]+/g)].map(({ 0: name, index: at }) => ({ name, from, at: start + at }));
+		const names = list.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, blank);
+		return [...names.matchAll(/(?<=(?:^|,)[\s>]*(?:type\s+)?)(?!type\s+[\w$])[\w$]+/g)].map(({ 0: name, index: at }) => ({ name, from, at: index + whole.indexOf("{") + 1 + at }));
 	});
-	const members = [...code.matchAll(IMPORT_ALL)].flatMap(({ 1: as = "", 3: from = "" }) =>
-		[...code.matchAll(new RegExp(`(?<![\\w$.'"\`/-]|\\/\\/.*)${RegExp.escape(as)}\\.([A-Za-z_$][\\w$]*)`, "g"))].map(({ 0: whole, 1: name = "", index }) => ({ name, from, at: index + whole.length - name.length })),
+	const python = [...code.matchAll(PYTHON)].flatMap(({ 1: start = "", 2: from = "", 3: many, 4: one = "", index }) => {
+		const names = (many ?? one).replace(/#.*/g, blank);
+		return [...names.matchAll(/(?<=(?:^|,)[\s>.]*)[A-Za-z_]\w*/g)].map(({ 0: name, index: at }) => ({ name, from, at: index + start.length + Number(many !== undefined) + at }));
+	});
+	const spaces = [
+		...[...code.matchAll(IMPORT_ALL)].map(([, as = "", , from = ""]) => [as, from] as const),
+		...[...code.matchAll(PYTHON_ALL)].map(([, from = "", as = from]) => [as, from] as const),
+	];
+	const members = spaces.flatMap(([as, from]) =>
+		[...code.matchAll(new RegExp(`(?<![\\w$.'"\`/-]|(?:\\/\\/|#).*)${RegExp.escape(as)}\\.([A-Za-z_$][\\w$]*)`, "g"))].map(({ 0: whole, 1: name = "", index }) => ({ name, from, at: index + whole.length - name.length })),
 	);
 	const lineOf = (at: number) => code.slice(code.lastIndexOf("\n", at - 1) + 1, (code.indexOf("\n", at) + 1 || code.length + 1) - 1);
-	return [...listed, ...members].filter(({ name, at }) => name !== "default" && !/\[!code\s*--|^[ \t>]*-/.test(lineOf(at)));
+	return [...listed, ...python, ...members].filter(({ name, at }) => name !== "default" && !/\[!code\s*--|^[ \t>]*-/.test(lineOf(at)));
 }
+
+const blank = (text: string) => " ".repeat(text.length);
 
 /** Pages that show how things were. */
 const ABOUT_OLD = /(?:^|[\\/._-])(?:changelog|changes|releases?|migrat\w*|upgrad\w*)(?=[\\/._-])/i;
@@ -223,11 +298,44 @@ function namesIn(file: string, match: string | undefined, types: boolean): Name[
 	if (match === undefined && SCRIPT.test(file)) {
 		return exportsOf(file, types, new Set());
 	}
+	if (match === undefined && file.endsWith(".py")) {
+		const listed = pythonList(file, text);
+		if (listed.length > 0) {
+			return listed;
+		}
+	}
 	const find = match === undefined ? PUBLIC[file.split(".").pop() ?? ""] : new RegExp(match, "gm");
 	if (!find) {
 		throw new Error(`covers cannot see what is public in ${displayPath(file)}. Say how with { files: "…", match: "^function (\\\\w+)" }, with the name between the brackets`);
 	}
 	return [...text.matchAll(find)].flatMap((found) => (found[1] === undefined ? [] : named(found[1], file, text, found.index + found[0].lastIndexOf(found[1]))));
+}
+
+/** The file of a module that is named from another one with dots, such as `.models`. */
+function pythonModule(file: string, from: string): string | undefined {
+	const [, dots = "", path = ""] = /^(\.*)([\w.]*)$/.exec(from) ?? [];
+	if (!dots) {
+		return undefined;
+	}
+	const place = join(dirname(file), ...Array(dots.length - 1).fill(".."), ...path.split("."));
+	return [`${place}.py`, join(place, "__init__.py")].find(existsSync);
+}
+
+/** What a Python module says that it offers: in `__all__`, or else what an __init__.py takes from its own modules. */
+function pythonList(file: string, text: string): Name[] {
+	const all = /^__all__\b[^=\n]*=\s*[[(]([^\])]*)[\])]/m.exec(text);
+	if (all) {
+		const start = all.index + all[0].indexOf(all[1] ?? "");
+		return [...(all[1] ?? "").matchAll(/(["'])(\w+)\1/g)].filter(([, , name = ""]) => !name.startsWith("__")).flatMap(({ 2: name = "", index }) => named(name, file, text, start + index + 1));
+	}
+	if (basename(file) !== "__init__.py") {
+		return [];
+	}
+	return [...text.matchAll(/^from\s+\.[\w.]*\s+import\s+(?:\(([^)]*)\)|([^\n(#]+))/gm)].flatMap(({ 0: whole, 1: many, 2: one = "", index }) => {
+		const list = (many ?? one).replace(/#.*/g, blank);
+		const start = index + whole.indexOf(many ?? one, whole.indexOf("import") + 6);
+		return [...list.matchAll(/(?:\w+\s+as\s+)?(\w+)\s*(?:,|$)/g)].filter(([, name = ""]) => !name.startsWith("_")).flatMap(({ 0: found, 1: name = "", index: at }) => named(name, file, text, start + at + found.lastIndexOf(name)));
+	});
 }
 
 /** With the word before the name, which says whether it is only a type. */

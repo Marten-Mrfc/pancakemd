@@ -74,3 +74,20 @@ test("examples that use a name the package does not export are found, also throu
 	made.write("src/index.ts", `${LIBRARY["src/index.ts"]}export * from "elsewhere";\n`);
 	expect(await gone()).toEqual([]);
 });
+
+test("Python packages are read by what they list, and examples in Python are checked", async () => {
+	const example = "```python\nimport lamps\nfrom lamps import (\n    Porch,  # fine\n    Porsch,\n)\nfrom lamps.tools import dim, gone\nfrom elsewhere import x\n@lamps.shut()\ndef f(): lamps.late; lamps.fade  # lamps.nope\n```";
+	const files = {
+		"src/lamps/__init__.py": 'from ._core import *\nfrom .tools import dim as dim, _own\n\n__all__ = [\n    "Porch",\n    "fade",\n    "dark",\n]\n\ndef __getattr__(name):\n    if name == "late":\n        return 1\n',
+		"src/lamps/_core.py": '"""from x import *"""\nclass Porch: pass\nfade = lit = 1\n',
+		"src/lamps/tools.py": "try:\n    from fast import dim\nexcept ImportError:\n    def dim(): pass\n",
+	};
+	const made = site("src/lamps/__init__.py", example, files);
+	expect(await missing(made)).toEqual(["dark __init__.py 7:6"]);
+	const gone = async () => (await check(made.root, { quiet: true, coverage: true })).filter(({ code }) => code === "code/unknown-import").map(({ message, line, column }) => `${line}:${column} ${message}`);
+	expect(await gone()).toEqual(["9:5 lamps does not export Porsch", "11:30 lamps.tools does not export gone", "13:8 lamps does not export shut"]);
+	made.write("src/lamps/__init__.py", "from .tools import dim as dim, _own\n");
+	expect(await missing(made)).toEqual([]);
+	made.write("src/lamps/__init__.py", "from elsewhere import *\n");
+	expect(await gone()).toEqual(["11:30 lamps.tools does not export gone"]);
+});
