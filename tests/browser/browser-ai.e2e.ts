@@ -92,6 +92,7 @@ test("gives the key points of a page, as text only", async ({ page: browser, sta
 	await expect(dialog.getByRole("listitem")).toHaveText(["It gives light", "It uses 5 watts", "See <img src=x onerror=alert(1)>"]);
 	await expect(dialog.locator("img")).toHaveCount(0);
 	expect((await asked(browser))[0]).toContain("A lamp gives light.");
+	await expect.poll(() => dialog.evaluate((element) => element.getAnimations({ subtree: true }).length)).toBe(0);
 	const { violations } = await new AxeBuilder({ page: browser }).include(".pc-assist").analyze();
 	expect(violations.map(({ id }) => id)).toEqual([]);
 	await browser.keyboard.press("Escape");
@@ -131,6 +132,7 @@ test("says what a download means before it starts, and offers other ways", async
 	await expect(dialog.getByText("On-device AI")).toBeVisible();
 	await expect(dialog.getByRole("link", { name: "Claude" })).toHaveAttribute("href", /claude/);
 	await expect(dialog.getByRole("progressbar")).toHaveCount(0);
+	await expect.poll(() => dialog.evaluate((element) => element.getAnimations({ subtree: true }).length)).toBe(0);
 	const { violations } = await new AxeBuilder({ page: browser }).include(".pc-assist").analyze();
 	expect(violations.map(({ id }) => id)).toEqual([]);
 	await dialog.getByRole("button", { name: "No thanks" }).click();
