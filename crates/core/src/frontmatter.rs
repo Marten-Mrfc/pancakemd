@@ -31,6 +31,7 @@ const FIELDS: &[(&str, Type)] = &[
     ("layout", Type::Text),
     ("toc", Type::Any),
     ("keywords", Type::Any),
+    ("searches", Type::Any),
     ("boost", Type::Number),
     ("redirectFrom", Type::Any),
     ("image", Type::Any),

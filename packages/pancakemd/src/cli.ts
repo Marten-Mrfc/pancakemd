@@ -151,6 +151,7 @@ const COMMANDS: Record<string, Command> = {
 			["pancakemd check --outdated", "Find pages and translations that fell behind"],
 			["pancakemd check --old-site https://docs.example.com", "Find old addresses that would break"],
 			["pancakemd check --coverage", "Find what your code exports and no page mentions"],
+			["pancakemd check --search", "Find pages that do not come up when readers search for them"],
 			["pancakemd check --writing", "Find long sentences and words that you avoid"],
 			["pancakemd check --skip heading", "Leave out what you do not mind"],
 		],
@@ -158,6 +159,7 @@ const COMMANDS: Record<string, Command> = {
 			external: { type: "boolean", description: "Also ask other websites whether links to them still work" },
 			outdated: { type: "boolean", description: "Also find pages whose code changed after them, and translations that are missing or behind" },
 			"old-site": { type: "string", value: "<address>", description: "Also find addresses of your site as it was that lead nowhere now. Takes the address of that site, or a file with its sitemap" },
+			search: { type: "boolean", description: "Also search for the title and the `searches` of every page, and say which do not find it" },
 			coverage: { type: "boolean", description: "Also find public names in the code of `covers` in your config that no page mentions" },
 			writing: { type: "boolean", description: "Also find long sentences, words that stand there twice, and words that `writing` in your config avoids" },
 			fix: { type: "boolean", short: "f", description: "Repair what has one clear answer, such as a misspelled name or link" },
@@ -167,9 +169,28 @@ const COMMANDS: Record<string, Command> = {
 		},
 		run: async (root, values) => {
 			const { check } = await import("./commands/check");
-			const { external, outdated, coverage, writing, json, fix } = values;
-			const problems = await check(root, { external: external === true, outdated: outdated === true, coverage: coverage === true, writing: writing === true, json: json === true, fix: fix === true, oldSite: string(values["old-site"]), only: list(values.only), skip: list(values.skip) });
+			const { external, outdated, coverage, search, writing, json, fix } = values;
+			const problems = await check(root, { external: external === true, outdated: outdated === true, coverage: coverage === true, search: search === true, writing: writing === true, json: json === true, fix: fix === true, oldSite: string(values["old-site"]), only: list(values.only), skip: list(values.skip) });
 			return problems.length > 0 ? 1 : 0;
+		},
+	},
+	search: {
+		summary: "Show what readers find when they search your site",
+		examples: [
+			['pancakemd search "put it online"', "The pages that come up, with their files"],
+			["pancakemd search install --language nl", "In another language of the site"],
+		],
+		names: "<words>",
+		options: {
+			language: { type: "string", value: "<code>", description: "The language to search in (default: the first)" },
+			json: { type: "boolean", description: "Print the results as JSON" },
+		},
+		run: async (root, values, names) => {
+			if (names.length === 0) {
+				throw new UsageError("Expected some words to search for");
+			}
+			const { search } = await import("./commands/search");
+			return (await search(root, names.join(" "), { json: values.json === true, language: string(values.language) })) > 0 ? 0 : 1;
 		},
 	},
 	test: {

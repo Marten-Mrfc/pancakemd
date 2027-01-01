@@ -3,7 +3,9 @@ title: Publishing
 description: Build the site and put it online with GitHub Pages, Netlify, Vercel, Cloudflare or any other host.
 seoTitle: "Host docs on GitHub Pages or Netlify | PancakeMD"
 seoDescription: "Put a documentation site online with GitHub Pages, Netlify, Vercel, Cloudflare or your own server, with a workflow you can copy."
-keywords: [deploy, host, GitHub Pages, netlify, vercel, nginx, hosting, ci]
+keywords: [deploy, host, put it online, GitHub Pages, netlify, vercel, nginx, hosting, ci]
+boost: 1.5
+searches: [deploy, put it online, github pages, netlify]
 ---
 
 ```sh

@@ -20,6 +20,7 @@ import { copiesIn } from "./copies";
 import { lostAddresses, readOldSite } from "./old-site";
 import { outdatedPages } from "./outdated";
 import { writingProblems } from "./writing";
+import { searchProblems } from "./search";
 import { unknownStyles } from "./style-names";
 
 export interface CheckOptions {
@@ -33,6 +34,8 @@ export interface CheckOptions {
 	writing?: boolean;
 	/** Also look for names in the code that no page mentions. */
 	coverage?: boolean;
+	/** Also try what readers would type to find each page. */
+	search?: boolean;
 	/** Codes to leave out, such as "image" or "image/no-alt". */
 	skip?: string[];
 	/** Files and folders to report about, from the current folder or from the content folder. */
@@ -157,6 +160,11 @@ async function look(root: string, options: CheckOptions, talk: boolean): Promise
 	}
 	if (options.writing) {
 		found.push(...writingProblems(config, editions));
+	}
+	if (options.search) {
+		const tried = await searchProblems(config, editions);
+		found.push(...tried.problems);
+		notes.push(tried.note);
 	}
 	const problems = uniqueDiagnostics(found)
 		.filter(({ code }) => !options.skip?.some((skip) => code === skip || code.startsWith(`${skip}/`)))

@@ -43,6 +43,28 @@ boost: 2
 
 `boost` above 1 moves the page up, and below 1 down. `search: false` leaves it out.
 
+## See what readers find
+
+Ask the search of your site from the terminal:
+
+```sh
+npx pancakemd search "put it online"
+```
+
+You get the pages in the order that readers see, each with its file. Is the right page too low, or missing? Add the words to its title, a heading or its `keywords`.
+
+Then write in the page what should lead to it, so that it stays that way:
+
+```yaml
+---
+title: Publishing
+keywords: [deploy, put it online]
+searches: [deploy, put it online, github pages]
+---
+```
+
+`npx pancakemd check --search` tries all of these, and the title of every page. It reports the pages that are not among the first three results.
+
 ## Words that mean the same
 
 For words that mean the same on your whole site:

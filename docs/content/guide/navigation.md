@@ -3,7 +3,8 @@ title: Pages and navigation
 description: How files and folders become addresses, a sidebar and an order, and how to change that.
 seoTitle: "Sidebar and navigation from folders | PancakeMD"
 seoDescription: "How a folder of Markdown files becomes the addresses, the sidebar and the order of a documentation site, and how to change it."
-keywords: [sidebar, menu, order, hide a page, nav, sections, header links, 404]
+keywords: [sidebar, menu, order, hide a page, nav, sections, header links, 404, table of contents]
+searches: [sidebar order, hide page, rename page]
 ---
 
 Your folders are the structure of the site. Add a file and it is in the sidebar. There is no list to keep up to date.

@@ -1,6 +1,7 @@
 import type { Docs } from "pancakemd/theme/lib/docs-tools";
 import { type ResolvedConfig, loadConfig } from "../config";
 import { editionEngine, loadEdition, openEditions } from "../editions";
+import type { NativeEngine } from "../native";
 import { exportOptions } from "../special";
 import { type Files, docsFrom } from "./files";
 
@@ -33,7 +34,11 @@ function exported(config: ResolvedConfig): Map<string, string> {
 	if (!edition) {
 		return new Map();
 	}
-	const { engine } = loadEdition(edition, editionEngine(edition, { images: false, drafts: false }));
+	return siteFiles(config, loadEdition(edition, editionEngine(edition, { images: false, drafts: false })).engine);
+}
+
+/** The search index and the Markdown copies of a site, without writing them. */
+export function siteFiles(config: ResolvedConfig, engine: NativeEngine): Map<string, string> {
 	const options = { ...exportOptions({ ...config, llms: true }, engine), search: config.search ?? {}, sitemap: false };
 	return new Map(JSON.parse(engine.export(JSON.stringify(options))) as [string, string][]);
 }

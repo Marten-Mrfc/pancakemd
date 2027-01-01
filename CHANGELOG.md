@@ -22,6 +22,8 @@ All notable changes to PancakeMD are written here. The format is [Keep a Changel
 - A link to a page that is not there leads to a button in `pancakemd dev` that makes the page, with the text of the link as its title
 - Paste or drop a picture in the text that you change on the page. `pancakemd dev` keeps it in `images` and writes it in your Markdown
 - `check --coverage` also finds examples that import a name which your package does not export any more, or use it as `lamps.open()`, and says what it may be called now
+- `pancakemd search "put it online"` shows in the terminal what readers find when they search your site, with the file of each page
+- `pancakemd check --search` looks for the title of every page, and for what you write in its frontmatter under `searches`, and reports the pages that are not among the first three results
 - Variables can take their value from your code: `version: { from: ../package.json#version }` in `variables.yml`, or `from` with a pattern in `match` for any other file
 - `pancakemd migrate` also takes sites of Mintlify, GitBook, Nextra, Fumadocs, mdBook, docsify, Hugo, Jekyll, Quarto, MyST, Jupyter Book, Sphinx and DocFX. Components, snippets, sidebar, redirects, logo and colours come along, and old addresses keep working
 - `pancakemd check --old-site https://docs.example.com` reads the sitemap of your site as it was, and finds the addresses that would lead nowhere on the new one

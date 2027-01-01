@@ -15,6 +15,8 @@ PancakeMD turns a folder of Markdown into a documentation site. Most of what you
 3. Run `npx pancakemd check`. It names the file and line of every broken link, wrong option and unclosed block, and `npx pancakemd check --fix` repairs what has one clear answer. Go on until there are no problems. `npx pancakemd check --writing` also finds sentences that are too long and words that this site avoids.
 4. Put `run` behind the language of an example that can run, such as ` ```js run `, with what it prints in `:::output` below it. `npx pancakemd test` runs these and tells where the page is wrong.
 
+`npx pancakemd search "put it online"` shows what readers find for some words, with the file of each page. Use it to find the page to change, and to see whether a new page comes up. Words that readers use and the page does not go in `keywords` in its frontmatter.
+
 `npx pancakemd dev` shows the site at http://localhost:4321, and `npx pancakemd build` writes it to `dist/`. Never change files in `dist/`.
 
 To give a page another name or folder, run `npx pancakemd move guide/setup.md guide/install.md`. It repairs every link and keeps the old address working.

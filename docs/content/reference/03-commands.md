@@ -143,6 +143,10 @@ The dates need the whole history, so use `fetch-depth: 0` in GitHub Actions. Cha
 
 `--coverage` compares the files in [`covers`](./01-config.md#checks-of-your-texts-covers) with your pages, and reports each name that no page mentions. [What no page explains yet](../guide/checking.md#what-no-page-explains-yet) has an example.
 
+### Searches
+
+`--search` looks for the title of every page, and for the words in its [`searches`](./02-frontmatter.md#who-can-find-it), with the search of the site itself. It reports each page that is not among the first three results. [See what readers find](../guide/search.md#see-what-readers-find) has an example.
+
 ### Lost addresses
 
 `--old-site` takes the address of your site as it is online now, or a file with its sitemap or one address on each line. It reports each address that would lead nowhere after you publish. Redirects in the config, in pages and in `public/_redirects` count, and addresses of old versions are left out. [Find addresses that would break](../guide/moving.md#find-addresses-that-would-break) has an example.
@@ -156,6 +160,16 @@ npx pancakemd move guide/setup.md guide/install.md
 It gives a page or a whole folder another place, and repairs every link, picture and `file=` that leads there or stands in the page. Translations move along, names in your config change, and the old address leads to the new one.
 
 ::options{from="../_terminal/help-move.txt#options" prefix=move}
+
+## Search
+
+```sh
+npx pancakemd search "put it online"
+```
+
+It shows what readers get for these words, with the heading, the address and the file of each page. It reads your files as they are now, so you don't have to build first.
+
+::options{from="../_terminal/help-search.txt#options" prefix=search}
 
 ## Test
 

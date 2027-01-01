@@ -1,0 +1,9 @@
+Usage  pancakemd search <words> [options]
+
+Examples:
+  pancakemd search "put it online"        The pages that come up, with their files
+  pancakemd search install --language nl  In another language of the site
+
+Options:
+      --language <code>  The language to search in (default: the first)
+      --json             Print the results as JSON

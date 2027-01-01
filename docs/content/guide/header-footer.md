@@ -4,7 +4,8 @@ sidebarLabel: Header and footer
 description: Put your logo, links, a message and a footer on every page, and choose what stands below the text.
 seoTitle: "Logo, header links and footer for docs | PancakeMD"
 seoDescription: "Add a logo with a dark version, links in the header, an announcement bar, footer columns and an edit link to a documentation site, each with a few lines."
-keywords: [logo, brand, announcement, banner, footer, edit this page, last updated, contributors, github link, topbar]
+keywords: [logo, brand, announcement, banner, footer, edit this page, last updated, contributors, github link, topbar, remove footer]
+searches: [logo, footer, remove footer, announcement]
 ---
 
 Everything around your text comes from a few options. This is a config with all of them, to copy and cut down:

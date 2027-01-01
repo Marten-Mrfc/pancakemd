@@ -53,6 +53,7 @@ A name that does not exist gives a warning with the closest one. For a field of 
 - `unlisted` boolean, default `false`: `true` publishes the page at its address, and leaves it out of the sidebar, lists, search, sitemap, `llms.txt` and search engines.
 - `search` boolean, default `true`: `false` leaves the page out of the search of the site.
 - `keywords` string or list: More words that find the page in the search of the site.
+- `searches` string or list: What readers type to get here. [`check --search`](../guide/search.md#see-what-readers-find) tells you when this page is not among the first three results.
 - `boost` number, default `1`: Higher moves the page up in search, and lower moves it down.
 - `llms` boolean, default `true`: `false` leaves the page out of the [Markdown copies](../guide/ai.md#every-page-as-markdown).
 :::
