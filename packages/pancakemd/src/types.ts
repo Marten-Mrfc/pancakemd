@@ -469,6 +469,19 @@ export interface WritingOptions {
 	sentence?: number | false;
 }
 
+/** Code whose public names belong in the docs. */
+export interface CoverageSource {
+	/** A file or a pattern, such as `"../src/**\/*.php"`, from the folder of the config. */
+	files: string;
+	/** Finds a name, which stands between brackets, such as `"^function (\\w+)"`. */
+	match?: string;
+	/**
+	 * Also count types and interfaces of TypeScript.
+	 * @default false
+	 */
+	types?: boolean;
+}
+
 export interface SearchOptions {
 	/** Groups of words that mean the same, such as `[["login", "signin"]]`. */
 	synonyms?: string[][];
@@ -663,6 +676,11 @@ export interface UserConfig {
 	variables?: string;
 	/** What `pancakemd check --writing` looks for in your texts. */
 	writing?: WritingOptions;
+	/**
+	 * The code that these docs explain, such as `"../src/index.ts"`. `pancakemd check --coverage` finds what it exports and no page mentions.
+	 * It can read TypeScript, JavaScript, Python, Rust, Go, Ruby, Java and C#, and anything else with `match`.
+	 */
+	covers?: string | (string | CoverageSource)[];
 	/**
 	 * Packages with components, styles and options to build on, such as `"@acme/docs-theme"`, or a folder such as `"../shared"`.
 	 * A later one wins over an earlier one, and your own files win over all of them.

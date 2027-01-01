@@ -80,6 +80,10 @@ const words: OptionKind = {
 	accepts: (value) => typeof value === "object" && value !== null && Object.values(value).every(names.accepts),
 };
 
+const covers: OptionKind = {
+	expected: 'a file such as "../src/index.ts", or a list of files and { files: "../src/*.php", match: "^function (\\\\w+)" }',
+	accepts: (value) => text.accepts(value) || (Array.isArray(value) && value.every((item) => text.accepts(item) || (text.accepts(Object(item).files) && text.accepts(Object(item).match ?? "") && flag.accepts(Object(item).types ?? false)))),
+};
 const writing: OptionKind = {
 	expected: 'an object such as { words: { utilize: "use" }, sentence: 30 }',
 	accepts: (value) => {
@@ -188,6 +192,7 @@ export const CONFIG_OPTIONS: Record<keyof UserConfig, OptionKind> = {
 	components: text,
 	variables: text,
 	writing,
+	covers,
 	extends: packages,
 	styles: texts,
 	directives: names,

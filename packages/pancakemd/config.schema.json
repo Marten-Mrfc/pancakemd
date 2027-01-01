@@ -405,6 +405,49 @@
 			"description": "File with values for :var.",
 			"default": "variables.yml"
 		},
+		"covers": {
+			"anyOf": [
+				{
+					"type": "string"
+				},
+				{
+					"type": "array",
+					"items": {
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "object",
+								"additionalProperties": false,
+								"required": [
+									"files"
+								],
+								"properties": {
+									"files": {
+										"type": "string",
+										"description": "A file or a pattern, from the folder of the config."
+									},
+									"match": {
+										"type": "string",
+										"description": "Finds a name, which stands between brackets, such as `^function (\\w+)`."
+									},
+									"types": {
+										"type": "boolean",
+										"description": "Also count types and interfaces of TypeScript.",
+										"default": false
+									}
+								}
+							}
+						]
+					}
+				}
+			],
+			"description": "The code that these docs explain. `pancakemd check --coverage` finds what it exports and no page mentions.",
+			"examples": [
+				"../src/index.ts"
+			]
+		},
 		"writing": {
 			"type": "object",
 			"additionalProperties": false,
