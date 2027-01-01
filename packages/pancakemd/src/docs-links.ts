@@ -7,7 +7,7 @@ export function docsLink(text: string, page: string): string {
 	return hyperlink(text, DOCS + page);
 }
 
-/** The code of a problem, which opens what to do about that kind. */
+/** The code of a problem, which opens what to do about it. */
 export function codeLink(code: string): string {
-	return docsLink(code, `reference/problems/#${code.split("/")[0]}`);
+	return docsLink(code, `reference/problems/#${code.replace("/", "-")}`);
 }

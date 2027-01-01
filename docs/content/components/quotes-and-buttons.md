@@ -70,7 +70,7 @@ New colleagues find the answer themselves now, and we find out which page is mis
 
 ## Colour
 
-A click copies the value. Every way to write a colour in CSS works.
+A click copies the value. Every way to write a colour in CSS works, and so does the name of a [token](../reference/04-tokens.md): `:color[--pc-accent]` follows the theme of the page.
 
 :::demo
 The accent is :color[#2359a8], on a :color[oklch(0.97 0.01 90)] background.

@@ -76,7 +76,7 @@ test.skipIf(process.platform === "win32")("dev tells the tab and the taskbar whe
 	const { type, shows, exited } = inTerminal(site.root, ["dev"], WINDOWS_TERMINAL);
 	await shows("\x1b]0;▲ 1 ");
 	await shows("\x1b[4:3m\x1b[58:5:3m\x1b[33m./gone.md");
-	await shows("https://pancakemd.com/reference/problems/#link");
+	await shows("https://pancakemd.com/reference/problems/#link-missing-page");
 	await Bun.sleep(300);
 	writeFileSync(join(site.root, "pancakemd.config.ts"), "export default {");
 	await shows("\x1b]9;4;2;100");

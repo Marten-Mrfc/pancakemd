@@ -1,7 +1,9 @@
 ---
 title: Tokens
-description: CSS values that the whole theme uses.
-keywords: [CSS variables, custom properties, colors]
+description: The colours, fonts, sizes and distances that the whole theme uses, to change in one place.
+seoTitle: "CSS variables of the theme | PancakeMD"
+seoDescription: "Every CSS variable of the PancakeMD theme: colours, fonts, sizes, widths and motion, with what each one is used for."
+keywords: [CSS variables, custom properties, colors, palette, theme, dark mode, font size, width]
 ---
 
 Set a token in any style file in `components/`, and everything that uses it follows.
@@ -14,7 +16,7 @@ Set a token in any style file in `components/`, and everything that uses it foll
 }
 ```
 
-For different values in the light and the dark theme, use `light-dark(light, dark)`.
+For different values in the light and the dark theme, use `light-dark(light, dark)`. [Styles](../guide/styles.md) shows what most sites change, and how to change one component only.
 
 ## Colour
 
@@ -22,23 +24,37 @@ Start with `--pc-accent`. The text and background versions are calculated from i
 
 | Token | Used for |
 |---|---|
-| `--pc-accent` | Your colour |
-| `--pc-accent-text` | Links, the mark of the current page, and other coloured text |
-| `--pc-accent-solid` | Filled areas in your colour, such as the main button or a checked box |
-| `--pc-accent-soft` | A light tint behind text |
-| `--pc-on-accent` | Text on top of the accent colour |
-| `--pc-bg` | The page |
-| `--pc-surface` | Boxes on the page |
-| `--pc-raised`, `--pc-overlay` | Cards, menus and dialogs |
-| `--pc-inset` | Areas that look sunken, such as code in the dark theme |
-| `--pc-strong` | Headings and bold text |
-| `--pc-text` | Text to read |
-| `--pc-muted`, `--pc-faint` | Text beside it, from quiet to quietest |
-| `--pc-border`, `--pc-border-strong` | Lines |
-| `--pc-highlight` | Marked text |
-| `--pc-focus` | The ring around the element that has keyboard focus |
+| :color[--pc-accent] | Your colour |
+| :color[--pc-accent-text] | Links, the mark of the current page, and other coloured text |
+| :color[--pc-accent-solid] | Filled areas in your colour, such as the main button or a checked box |
+| :color[--pc-accent-soft] | A light tint behind text |
+| :color[--pc-on-accent] | Text on top of the accent colour |
+| :color[--pc-bg] | The page |
+| :color[--pc-surface] | Boxes on the page |
+| :color[--pc-raised] :color[--pc-overlay] | Cards, menus and dialogs |
+| :color[--pc-inset] | Areas that look sunken, such as code in the dark theme |
+| :color[--pc-strong] | Headings and bold text |
+| :color[--pc-text] | Text to read |
+| :color[--pc-muted] :color[--pc-faint] | Text beside it, from quiet to quietest |
+| :color[--pc-border] :color[--pc-border-strong] | Lines |
+| :color[--pc-highlight] | Marked text |
+| :color[--pc-focus] | The ring around the element that has keyboard focus |
 
-Asides, badges and marks use tones: `info`, `tip`, `success`, `warning`, `danger`, `note` and `special`. Each has three tokens, for example `--pc-tip`, `--pc-tip-text` and `--pc-tip-soft`.
+The samples show the values of this site, in the theme that you have on now. A click copies the name.
+
+## Tones
+
+Asides, badges and marks use tones. Each has three tokens: the colour itself, a version for text, and a soft one for behind the text.
+
+| Tone | Colour | Text | Soft |
+|---|---|---|---|
+| info | :color[--pc-info] | :color[--pc-info-text] | :color[--pc-info-soft] |
+| tip | :color[--pc-tip] | :color[--pc-tip-text] | :color[--pc-tip-soft] |
+| success | :color[--pc-success] | :color[--pc-success-text] | :color[--pc-success-soft] |
+| warning | :color[--pc-warning] | :color[--pc-warning-text] | :color[--pc-warning-soft] |
+| danger | :color[--pc-danger] | :color[--pc-danger-text] | :color[--pc-danger-soft] |
+| note | :color[--pc-note] | :color[--pc-note-text] | :color[--pc-note-soft] |
+| special | :color[--pc-special] | :color[--pc-special-text] | :color[--pc-special-soft] |
 
 ## Type
 

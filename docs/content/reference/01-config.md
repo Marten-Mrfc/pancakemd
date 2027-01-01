@@ -6,7 +6,7 @@ seoDescription: "Every option of pancakemd.config.ts with its type and default, 
 keywords: [settings, site title, logo, favicon]
 ---
 
-Without a config file, the title and description come from `package.json`, and pages from `content/`. Add one when you need more:
+You can do without this file. The title and description then come from `package.json`, and the pages from `content/`. Make it when you want something else:
 
 ```ts title="pancakemd.config.ts"
 import { defineConfig } from "pancakemd";
@@ -17,7 +17,10 @@ export default defineConfig({
 });
 ```
 
-A `pancakemd.config.json` with the same options works too. With this first line, your editor completes and explains them:
+Most sites need three options: [`title`](#site-title), [`site`](#site-site) once the site goes online, and [`look`](#look-look) for the colours.
+
+:::details[Write it as JSON]
+A `pancakemd.config.json` takes the same options. With this first line, your editor completes and explains them:
 
 ```json title="pancakemd.config.json"
 {
@@ -25,8 +28,11 @@ A `pancakemd.config.json` with the same options works too. With this first line,
 	"title": "Lantern"
 }
 ```
+:::
 
+:::details[What happens with a mistake]
 A wrong value stops the start, and so does a missing name inside an option, such as `links` with `url` where `href` should be. A name that PancakeMD does not know, and can do without, is only a warning and has no effect. Both messages say what was expected and on which line, and all mistakes show at once.
+:::
 
 ## Site
 
@@ -59,7 +65,7 @@ More about [steering the search](../guide/search.md) and [printed quotes](../gui
 
 ::options{from="../../../packages/pancakemd/src/types.ts#UserConfig" only="code"}
 
-More about [links from code](../components/code-blocks.md#links-from-code).
+More about [links from code](../components/code-blocks.md#links-from-code), [editor themes](../components/code-blocks.md#editor-themes) and [code that runs](../components/tested-code.md#examples-that-run).
 
 ## API pages
 
