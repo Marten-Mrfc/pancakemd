@@ -1,0 +1,9 @@
+Usage  pancakemd add [section...] [options]
+
+Examples:
+  pancakemd add blog              A list of posts, with the first one
+  pancakemd add changelog faq     More than one at a time
+  pancakemd add blog --site docs  To the site in another folder
+
+Options:
+      --site <dir>  Site folder (default: the current folder)

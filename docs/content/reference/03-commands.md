@@ -195,6 +195,18 @@ Without a name, `pancakemd new` also asks where the site goes and what it starts
 
 `--example library`, `api`, `helpcenter` or `handbook` copies a [whole example site](../examples/index.md) instead. It stops when one of its files is already there.
 
+## Add
+
+```sh
+npx pancakemd add blog
+```
+
+Copies a [ready-made section](../guide/sections.md) into your content folder: `blog`, `changelog`, `api`, `tutorial`, `faq`, `troubleshooting` or `glossary`. It takes several names at once. Without a name, it shows the sections that your site does not have yet, and in a terminal you can choose one.
+
+It never changes a file that exists. When one of the sections is already there, it adds none of them.
+
+::options{from="../_terminal/help-add.txt#options" prefix=add}
+
 ## Migrate
 
 ```sh

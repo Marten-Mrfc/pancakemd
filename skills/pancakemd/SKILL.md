@@ -21,7 +21,7 @@ PancakeMD turns a folder of Markdown into a documentation site. Most of what you
 
 To give a page another name or folder, run `npx pancakemd move guide/setup.md guide/install.md`. It repairs every link and keeps the old address working.
 
-There is no site yet? `npx pancakemd new my-docs` makes one. In a project with a `docs` folder, `npx pancakemd dev` works at once.
+There is no site yet? `npx pancakemd new my-docs` makes one. `npx pancakemd add blog` adds a section to it, also `changelog`, `api`, `tutorial`, `faq`, `troubleshooting` and `glossary`. In a project with a `docs` folder, `npx pancakemd dev` works at once.
 
 ## Pages
 

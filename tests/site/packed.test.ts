@@ -97,6 +97,8 @@ test("the command works for someone who has Node but not Bun", async () => {
 	expect(output).toContain("Built 1 page");
 	const made = await run([join(node, "node"), "node_modules/pancakemd/bin/pancakemd.cjs", "new", "../made"], project, node);
 	expect(made).toContain("npm install");
+	const added = await run([join(node, "node"), "node_modules/pancakemd/bin/pancakemd.cjs", "add", "faq"], project, node);
+	expect(added).toContain("Added faq");
 }, TIMEOUT);
 
 test("the package has no tests or development files in it", async () => {

@@ -222,6 +222,8 @@ Somebody who comes back to a page is told which parts changed since they read it
 
 Your reviewers get the same for a pull request, on a build of the site with every changed word marked. [Show what a change does](./publishing.md#show-what-a-change-does-to-the-site)
 
+A blog, a changelog and other sections are [one command away](./sections.md).
+
 ## Write without surprises
 
 `pancakemd dev` shows a change as soon as you save. When something is wrong it shows where, and goes away when you fix it:

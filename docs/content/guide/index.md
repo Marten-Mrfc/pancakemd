@@ -32,6 +32,7 @@ New here? [Get started](./start.md) takes two minutes, and [build a small site](
 :::cards
 - [Pages and navigation](./navigation.md) — How folders become addresses and a sidebar
 - [Landing page](./landing-page.md) — A front page with a large title and buttons
+- [Add a section](./sections.md) — A blog, a changelog or a list of questions with one command
 - [Search](./search.md) — What readers can type, and how to steer the results
 - [Document an API](./api.md) — A page for every endpoint of an OpenAPI file
 - [Blog](./blog.md) — Dated posts with authors, tags and a feed

@@ -36,7 +36,7 @@ console.log(\`\${lamps.length} lamps\`);
 :::
 `;
 /** The commands whose options the reference shows as it prints them. */
-const COMMANDS = ["dev", "build", "preview", "check", "search", "test", "upgrade", "eject", "indexnow", "move"];
+const COMMANDS = ["dev", "build", "preview", "check", "search", "test", "upgrade", "eject", "indexnow", "move", "add"];
 
 const work = mkdtempSync(join(tmpdir(), "terminal-"));
 const lantern = join(work, "lantern");

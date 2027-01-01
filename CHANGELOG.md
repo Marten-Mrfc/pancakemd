@@ -4,6 +4,11 @@ All notable changes to PancakeMD are written here. The format is [Keep a Changel
 
 ## [Unreleased]
 
+### Added
+
+- `pancakemd add blog` makes a [section](https://pancakemd.com/guide/sections/) that is ready to fill. There are seven: `blog`, `changelog`, `api`, `tutorial`, `faq`, `troubleshooting` and `glossary`. `changelog` shows the `CHANGELOG.md` of your project when there is one. Without a name, the command lets you choose
+- A theme that sites share through `extends` can have a folder `sections`, with pages of your own for `pancakemd add`
+
 ## [0.2.0] - 2027-01-01
 
 This version looks after a site that grows: it updates itself and your copies of components, moves pages with every link to them, runs the code in your docs, and takes in sites of thirteen more tools. To update, run `npx pancakemd@latest upgrade`.

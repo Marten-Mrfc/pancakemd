@@ -16,6 +16,8 @@ Use it for words that your readers may not know and your team uses every day. Te
 
 ## Add a term
 
+`npx pancakemd add glossary` makes the page with two terms to replace.
+
 Most terms need a line or two. List them in the frontmatter of `content/glossary/index.md`, the page that shows them all:
 
 ```md title="content/glossary/index.md"

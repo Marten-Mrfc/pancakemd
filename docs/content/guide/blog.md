@@ -3,11 +3,15 @@ title: Blog
 description: Publish dated posts, with a list, authors, tags and a feed.
 seoTitle: "Add a blog to your documentation | PancakeMD"
 seoDescription: "Publish dated posts next to your documentation, in Markdown, with authors, tags, an archive and an RSS feed."
-keywords: [news, posts, rss, atom, feed, authors, tags, archive, release notes]
+keywords: [add a blog, news, posts, rss, atom, feed, authors, tags, archive, release notes]
 searches: [rss, blog]
 ---
 
-A page with a `date` is a post. Make a folder with two files:
+```sh
+npx pancakemd add blog
+```
+
+This makes a folder with two files, the list and the first post. A page with a `date` is a post:
 
 ```md title="content/blog/index.md"
 ---

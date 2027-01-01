@@ -29,6 +29,8 @@ Write what changes for the person who reads it. "Reports can be exported to CSV"
 
 ## Use your CHANGELOG.md
 
+`npx pancakemd add changelog` makes the page. Is there a `CHANGELOG.md` in your project? Then the page shows that file.
+
 A file with the name `CHANGELOG.md` that follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) looks like this list without any change. Put it in your content folder as `changelog.md`, or leave it where it is and bring it into a page:
 
 ```md

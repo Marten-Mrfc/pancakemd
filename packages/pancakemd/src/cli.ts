@@ -267,6 +267,27 @@ const COMMANDS: Record<string, Command> = {
 			return 0;
 		},
 	},
+	add: {
+		summary: "Add a section to your site, such as a blog; without a name, choose one",
+		examples: [
+			["pancakemd add blog", "A list of posts, with the first one"],
+			["pancakemd add changelog faq", "More than one at a time"],
+			["pancakemd add blog --site docs", "To the site in another folder"],
+		],
+		names: "[section...]",
+		options: {
+			site: { type: "string", value: "<dir>", description: "Site folder (default: the current folder)" },
+		},
+		run: async (root, _values, names) => {
+			const { add, askSection } = await import("./commands/add");
+			if (names.length === 0) {
+				await askSection(root, isInteractive());
+				return 0;
+			}
+			await add(root, names);
+			return 0;
+		},
+	},
 	migrate: {
 		summary: "Make a PancakeMD site from Docusaurus, VitePress, Starlight, MkDocs, Mintlify, GitBook and eleven others",
 		examples: [
@@ -484,7 +505,7 @@ function withOptionalHost(args: string[]): string[] {
 
 const GROUPS: Record<string, string[]> = {
 	"Every day": ["dev", "build", "preview", "check", "test"],
-	"Start a site": ["new", "migrate"],
+	"Start a site": ["new", "add", "migrate"],
 	"Keep it up to date": ["upgrade", "doctor"],
 	"Go further": ["eject", "mcp", "indexnow", "completion"],
 };

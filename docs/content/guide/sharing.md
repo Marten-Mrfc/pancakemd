@@ -123,6 +123,23 @@ What a site sets itself wins, for each option as a whole: a site with its own `l
 
 Paths start from the theme. A logo that starts with a slash, such as `/logo.svg`, is a file in the content folder of each site. The file is always JSON, because then reading the options of a package never runs its code.
 
+## Share sections
+
+A folder `sections` in the theme holds pages that `npx pancakemd add` can [copy into a site](./sections.md). Each page or folder in it is one section:
+
+:::files
+- acme-docs-theme/
+  - sections/
+    - incident.md `npx pancakemd add incident`
+    - blog/ Instead of the blog of PancakeMD
+      - index.md
+      - first-post.md
+:::
+
+`{{today}}` in a page becomes the day on which somebody adds it. The copy belongs to the site, so a later change in the theme does not reach it. What has to stay the same everywhere goes in a component, which the page can use.
+
+Do you publish the theme? Then add `sections` to `files` in its `package.json`.
+
 ## Change one thing in a site
 
 A file in the site wins over the same file in the theme. To keep what the theme does and add to it, import it from there:

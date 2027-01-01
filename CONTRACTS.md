@@ -48,6 +48,7 @@ export default function Footer(props: LayoutProps) {
 - A new layout part is added to the named exports and `LAYOUT_PARTS` in `src/components.ts`. Content cannot use layout parts as tags and gets a warning.
 - `Name.before.tsx` and `Name.after.tsx` work for the parts that `hasSlots` in `src/components.ts` allows. They get `LayoutProps`, also around `Sidebar`, where they are rendered for every page while the sidebar itself is rendered once.
 - `extends` names packages, or folders, that have a `components/` folder. Order for every kind of file: theme, packages in the order of the list, the site. Options come from a `pancakemd.config.json` in the package, only the ones in `SHARED` of `src/package-config.ts`, and each option of the site wins as a whole. Packages are not read recursively, and their `pancakemd` imports always resolve to the site's own copy.
+- A package can have `sections/`, which `pancakemd add` copies from. A copy belongs to the site and gets no updates, so what has to stay equal is a component. There are no plugins with code that runs in the build: `components/`, options and sections cover what those are for, and the engine stays free to change.
 - `tests/site/contract.test.ts` wraps and copies every default component and script, and fails when a page changes or a wrapper is not reached. A new option that shows a part must be on in its `everything()` site.
 - Every component gets the render context (`site`, `page`, `slot`) as its second argument, also when nested in JSX.
 

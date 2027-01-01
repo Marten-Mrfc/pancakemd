@@ -186,7 +186,7 @@ describe("a package in `extends`", () => {
 	test.each([
 		["@acme/none", "the package @acme/none is not installed. Run: npm install @acme/none"],
 		["./none", "the folder ./none does not exist"],
-		["pancakemd", "pancakemd has no components folder and no pancakemd.config.json"],
+		["pancakemd", "pancakemd has no components folder, no sections folder and no pancakemd.config.json"],
 	])("%s is explained", async (name, message) => {
 		const site = siteWith({ "pancakemd.config.ts": `export default { extends: "${name}" };` });
 		await expect(site.build()).rejects.toThrow(message);

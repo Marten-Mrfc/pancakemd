@@ -1,0 +1,56 @@
+openapi: 3.1.0
+info:
+  title: API
+  version: "1.0"
+  description: |
+    Put your own OpenAPI file in place of this one. Every endpoint in it gets a page.
+servers:
+  - url: https://api.example.com/v1
+tags:
+  - name: Orders
+    description: What a customer bought.
+paths:
+  /orders:
+    get:
+      tags: [Orders]
+      operationId: listOrders
+      summary: List orders
+      parameters:
+        - name: limit
+          in: query
+          description: How many orders you get at most.
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        "200":
+          description: The newest first.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Order" }
+  /orders/{id}:
+    get:
+      tags: [Orders]
+      operationId: getOrder
+      summary: Get an order
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, example: ord_42 }
+      responses:
+        "200":
+          description: The order.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Order" }
+        "404":
+          description: There is no order with this id.
+components:
+  schemas:
+    Order:
+      type: object
+      required: [id, total]
+      properties:
+        id: { type: string, example: ord_42 }
+        total: { type: number, description: In euros., example: 24.5 }

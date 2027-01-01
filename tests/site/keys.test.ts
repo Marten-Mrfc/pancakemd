@@ -102,3 +102,12 @@ test.skipIf(process.platform !== "linux")("dev copies its address, and shows a c
 	await open.type("q", "Scan this");
 	expect(await open.exited).toBe(0);
 }, 20_000);
+
+test.skipIf(process.platform === "win32")("add lets you choose a section that the site does not have", async () => {
+	const site = testSite({ "content/index.md": page("Hi"), "content/blog.md": page("Mine") });
+	const { type, shows, exited } = inTerminal(site.root, ["add"]);
+	await type("\x1b[B\x1b[B\x1b[B\r", "What do you want to add?");
+	await shows("Added faq at /faq/");
+	expect(await exited).toBe(0);
+	expect(existsSync(join(site.root, "content/faq.md"))).toBe(true);
+});
