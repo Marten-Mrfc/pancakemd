@@ -41,3 +41,36 @@ test("without code to cover it says what to do", async () => {
 	const made = testSite({ "content/index.md": page("Text.") });
 	expect(check(made.root, { quiet: true, coverage: true })).rejects.toThrow('Add covers: "../src/index.ts"');
 });
+
+test("examples that use a name the package does not export are found, also through a namespace", async () => {
+	const example = [
+		"```ts",
+		'import { openLamp, openLmp, type Options } from "lamps";',
+		"import {",
+		"  Porch,",
+		"  Gone, // [!code --]",
+		"  Away,",
+		'} from "lamps";',
+		'import { anything } from "zod";',
+		"```",
+		"",
+		"```tsx",
+		'import * as l from "lamps";',
+		"l.openLamp(); l.tools.any; x.l.nope; // l.nope",
+		"l.shut();",
+		"```",
+		"",
+		"```sh",
+		'import { nope } from "lamps"',
+		"```",
+	].join("\n");
+	const made = site("src/index.ts", example, { ...LIBRARY, "package.json": '{ "name": "lamps", "exports": { ".": "./dist/index.js" } }', "content/migration-v2.md": page(example, "Moving") });
+	const gone = async () => (await check(made.root, { quiet: true, coverage: true })).filter(({ code }) => code === "code/unknown-import").map(({ message, line, column, hint }) => `${line}:${column} ${message}. ${hint}`);
+	expect(await gone()).toEqual([
+		"6:20 lamps does not export openLmp. Did you mean openLamp?",
+		"10:3 lamps does not export Away. It may have gone, or have another name now",
+		"18:3 lamps does not export shut. It may have gone, or have another name now",
+	]);
+	made.write("src/index.ts", `${LIBRARY["src/index.ts"]}export * from "elsewhere";\n`);
+	expect(await gone()).toEqual([]);
+});
