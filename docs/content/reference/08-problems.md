@@ -106,6 +106,7 @@ Each problem has a code, such as `link/missing-page`. In a terminal that knows l
 | `code/missing-region` | The file has no region with that name | Correct the name |
 | `code/failed` | Code with `run` stopped with a mistake, or cannot run here. Only with `pancakemd test` | See the reason in the message |
 | `code/output` | Code gives something else than the page shows. Only with `pancakemd test` | Correct the page, or run `pancakemd test --update` |
+| `code/undocumented` | Your code exports a name that no page mentions. Only with `check --coverage` | Explain it, or write `@internal` in the comment above it |
 | `code/types` | Types on hover do not work for this block | See the reason in the message |
 
 ## include
@@ -257,3 +258,13 @@ These are about the file that [API pages](../guide/12-api.md) are made from.
 | `dev/limit` | The system cannot tell about changes in so many files, so `dev` looks for them now and then | Run the command in the message |
 | `dev/drive` | This drive does not tell about every change, so `dev` looks for them now and then | Put the site on a drive of the computer itself |
 | `dev/failed` | A change could not be handled | Press :kbd[r] in the terminal to start again |
+
+## writing
+
+Only with `check --writing`.
+
+| Code | What it means | What to do |
+|---|---|---|
+| `writing/word` | The text has a word that `writing.words` in the config avoids | Write the other word, or run `pancakemd check --writing --fix` |
+| `writing/twice` | A word stands there twice | Take one away |
+| `writing/long-sentence` | A sentence has more than 35 words, or more than `writing.sentence` in the config | Make two sentences of it |

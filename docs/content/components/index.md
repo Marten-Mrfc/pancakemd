@@ -34,6 +34,7 @@ You can use all of these without an import. To change how one looks or works, se
 
 :::gallery
 - [Code groups](./code-groups.md) — Code blocks behind tabs
+- [Playground](./playground.md) — Code that readers change, with its result
 - [Code tour](./tour.md) — A long block explained step by step
 - [Fill-in values](./try.md) — Fields that fill in the commands on a page
 - [Logs](./logs.md) — Server logs with levels and filters

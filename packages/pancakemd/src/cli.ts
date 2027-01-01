@@ -63,6 +63,7 @@ const COMMANDS: Record<string, Command> = {
 		examples: [
 			["pancakemd build", "Write the site to dist"],
 			["pancakemd build --strict", "Fail on warnings, for a build service"],
+			["pancakemd build --compare main", "Mark what changed since that branch, for a reviewer"],
 			["pancakemd build --sizes", "See which pages are heavy"],
 		],
 		options: {
@@ -76,6 +77,7 @@ const COMMANDS: Record<string, Command> = {
 			sizes: { type: "boolean", description: "Show how much readers download for the heaviest pages" },
 			"max-size": { type: "string", value: "<kB>", description: "Exit with an error if a page is heavier than this" },
 			strict: { type: "boolean", description: "Exit with an error if there are warnings" },
+			compare: { type: "string", value: "<ref>", description: "Mark on the pages what changed since this branch, tag or commit" },
 		},
 		run: async (root, values) => {
 			warmUp();
@@ -83,7 +85,9 @@ const COMMANDS: Record<string, Command> = {
 			const options = { out: string(values.out), site: string(values.site), base: string(values.base), workers: count("--workers", values.workers) };
 			const limit = count("--max-size", values["max-size"]);
 			banner("build", root);
-			const report = await build(root, { ...options, timings: values.timings === true, profile: values.profile === true, clean: values.clean === true });
+			const ref = string(values.compare);
+			const make = ref ? (await import("./compare")).buildComparison(ref) : build;
+			const report = await make(root, { ...options, timings: values.timings === true, profile: values.profile === true, clean: values.clean === true });
 			if (values.sizes || limit !== undefined) {
 				const { overLimit, printWeights, weighPages } = await import("./publish/weight");
 				const pages = weighPages(report.out, report.base);
@@ -146,12 +150,16 @@ const COMMANDS: Record<string, Command> = {
 			["pancakemd check --external", "Check links to other websites too"],
 			["pancakemd check --outdated", "Find pages and translations that fell behind"],
 			["pancakemd check --old-site https://docs.example.com", "Find old addresses that would break"],
+			["pancakemd check --coverage", "Find what your code exports and no page mentions"],
+			["pancakemd check --writing", "Find long sentences and words that you avoid"],
 			["pancakemd check --skip heading", "Leave out what you do not mind"],
 		],
 		options: {
 			external: { type: "boolean", description: "Also ask other websites whether links to them still work" },
 			outdated: { type: "boolean", description: "Also find pages whose code changed after them, and translations that are missing or behind" },
 			"old-site": { type: "string", value: "<address>", description: "Also find addresses of your site as it was that lead nowhere now. Takes the address of that site, or a file with its sitemap" },
+			coverage: { type: "boolean", description: "Also find public names in the code of `covers` in your config that no page mentions" },
+			writing: { type: "boolean", description: "Also find long sentences, words that stand there twice, and words that `writing` in your config avoids" },
 			fix: { type: "boolean", short: "f", description: "Repair what has one clear answer, such as a misspelled name or link" },
 			only: { type: "string", value: "<paths>", description: "Report about these files and folders, such as guide,blog/new.md" },
 			skip: { type: "string", value: "<codes>", description: "Leave out problems by code, such as image/no-alt,heading" },
@@ -159,8 +167,8 @@ const COMMANDS: Record<string, Command> = {
 		},
 		run: async (root, values) => {
 			const { check } = await import("./commands/check");
-			const { external, outdated, json, fix } = values;
-			const problems = await check(root, { external: external === true, outdated: outdated === true, json: json === true, fix: fix === true, oldSite: string(values["old-site"]), only: list(values.only), skip: list(values.skip) });
+			const { external, outdated, coverage, writing, json, fix } = values;
+			const problems = await check(root, { external: external === true, outdated: outdated === true, coverage: coverage === true, writing: writing === true, json: json === true, fix: fix === true, oldSite: string(values["old-site"]), only: list(values.only), skip: list(values.skip) });
 			return problems.length > 0 ? 1 : 0;
 		},
 	},
@@ -179,6 +187,27 @@ const COMMANDS: Record<string, Command> = {
 		run: async (root, values) => {
 			const { test } = await import("./commands/test");
 			const { problems } = await test(root, { update: values.update === true, only: list(values.only), timeout: count("--timeout", values.timeout) });
+			return problems.length > 0 ? 1 : 0;
+		},
+	},
+	move: {
+		summary: "Give a page or folder another place, and repair every link to it",
+		examples: [
+			["pancakemd move guide/setup.md guide/install.md", "Another name"],
+			["pancakemd move guide/faq.md help/", "To another folder"],
+			["pancakemd move guide handbook", "A whole folder"],
+		],
+		names: "<from> <to>",
+		options: {
+			"no-redirect": { type: "boolean", description: "Do not lead the old address to the new one, for a page that nobody has seen yet" },
+		},
+		run: async (root, values, names) => {
+			const [from, to, ...rest] = names;
+			if (from === undefined || to === undefined || rest.length > 0) {
+				throw new UsageError("Expected a page or folder, and its new place");
+			}
+			const { move } = await import("./commands/move");
+			const { problems } = await move(root, from, to, { redirect: values["no-redirect"] !== true });
 			return problems.length > 0 ? 1 : 0;
 		},
 	},

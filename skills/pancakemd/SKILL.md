@@ -16,6 +16,8 @@ PancakeMD turns a folder of Markdown into a documentation site. Most of what you
 
 `npx pancakemd dev` shows the site at http://localhost:4321, and `npx pancakemd build` writes it to `dist/`. Never change files in `dist/`.
 
+To give a page another name or folder, run `npx pancakemd move guide/setup.md guide/install.md`. It repairs every link and keeps the old address working.
+
 There is no site yet? `npx pancakemd new my-docs` makes one. In a project with a `docs` folder, `npx pancakemd dev` works at once.
 
 ## Pages
@@ -100,6 +102,7 @@ Use plain text and lists first. A component is for what they cannot do.
 | One of several variants, such as a system | `<Tabs>`, with `syncKey` to switch all groups together |
 | A procedure in order | `<Steps>` around a numbered list |
 | The same code in several languages | `:::code-group` around the code blocks |
+| Code in HTML, CSS or JavaScript to try out | `:::playground[Name]` around the code blocks |
 | Options, parameters or fields | `:::fields`, or `::options{from="../src/config.ts#Config"}` to read them from the code |
 | Links to other pages | `:::cards` around a list of links |
 | A comparison | A table. With `:::table{compare}` around it, `yes`, `no` and `partly` become marks |

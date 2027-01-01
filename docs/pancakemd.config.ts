@@ -3,6 +3,7 @@ import { defineConfig } from "pancakemd";
 export default defineConfig({
 	title: "PancakeMD",
 	logo: { light: "logo.svg", dark: "logo-dark.svg" },
+	covers: "../packages/pancakemd/src/index.ts",
 	indexNow: true,
 	cloudflare: { name: "pancakemd-docs" },
 	printPage: true,

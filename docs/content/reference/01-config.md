@@ -83,6 +83,20 @@ More about [documenting an API](../guide/12-api.md).
 
 More about [`extends`](../guide/16-sharing.md).
 
+## Checks of your texts
+
+For `pancakemd check --coverage`:
+
+::options{from="../../../packages/pancakemd/src/types.ts#UserConfig" only="covers"}
+
+::options{from="../../../packages/pancakemd/src/types.ts#CoverageSource"}
+
+For `pancakemd check --writing`:
+
+::options{from="../../../packages/pancakemd/src/types.ts#UserConfig" only="writing"}
+
+::options{from="../../../packages/pancakemd/src/types.ts#WritingOptions"}
+
 ## Languages and versions
 
 ::options{from="../../../packages/pancakemd/src/types.ts#UserConfig" only="languages, text, versions"}

@@ -57,7 +57,9 @@ export function openEditions(config: ResolvedConfig, dev: boolean, problems: Dia
 			return [];
 		}
 	});
-	pruneCheckouts(config, editions.flatMap(({ checkout }) => checkout ?? []));
+	if (!config.keepsCheckouts) {
+		pruneCheckouts(config, editions.flatMap(({ checkout }) => checkout ?? []));
+	}
 	return editions.map(numbered);
 }
 
