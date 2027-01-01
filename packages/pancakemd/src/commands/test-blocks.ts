@@ -105,8 +105,16 @@ function outputBelow(lines: string[], from: number): Expected | undefined {
 		return undefined;
 	}
 	const length = lines.slice(at + 1).findIndex((line) => line.replace(/^[ \t>]+/, "").trimEnd() === colons);
-	const [fence] = fences(lines, at + 1, length < 0 ? lines.length : at + 1 + length);
-	return fence && { lang: fence.lang.toLowerCase(), lines: inside(lines, fence), line: fence.start + 1, indent: fence.indent, file: option(fence.options, "file") };
+	const end = length < 0 ? lines.length : at + 1 + length;
+	const [fence] = fences(lines, at + 1, end);
+	return fence ? { lang: fence.lang.toLowerCase(), lines: inside(lines, fence), line: fence.start + 1, indent: fence.indent, file: option(fence.options, "file") } : plainOutput(lines, at, end);
+}
+
+/** Text without a code block around it. Something that starts with these signs is no text. */
+function plainOutput(lines: string[], at: number, end: number): Expected | undefined {
+	const indent = /^[ \t>]*/.exec(lines[at] ?? "")?.[0] ?? "";
+	const text = inside(lines, { indent, lang: "", options: "", start: at + 1, end });
+	return text.some((line) => line.trim()) && !text.some((line) => /^\s*[!|<:]/.test(line)) ? { lang: "", lines: text, line: at + 2, indent } : undefined;
 }
 
 export interface Command {
