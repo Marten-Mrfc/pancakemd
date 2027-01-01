@@ -17,6 +17,10 @@ test("the home page stays in place while it loads slowly", async ({ page }) => {
 		new PerformanceObserver((list) => {
 			for (const entry of list.getEntries()) {
 				const { sources } = entry as unknown as { sources: { node?: Element; previousRect: DOMRectReadOnly; currentRect: DOMRectReadOnly }[] };
+				// Chrome also names text that is drawn again in the very same place. No reader sees that.
+				if (sources.length > 0 && sources.every((source) => place(source.previousRect) === place(source.currentRect))) {
+					continue;
+				}
 				state.moved.push(`after ${Math.round(entry.startTime)} ms: ${sources.map(({ node, previousRect, currentRect }) => `${node?.nodeName} ${node?.className ?? ""} from ${place(previousRect)} to ${place(currentRect)}`).join(", ")}`);
 			}
 		}).observe({ type: "layout-shift", buffered: true });

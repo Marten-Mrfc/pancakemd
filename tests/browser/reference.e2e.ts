@@ -124,7 +124,7 @@ test("the request window fits a phone, closes with Escape and gives a curl comma
 	const send = await page.getByRole("button", { name: "Send" }).boundingBox();
 	expect((send?.x ?? 0) + (send?.width ?? 999)).toBeLessThanOrEqual(360);
 	await page.getByRole("button", { name: "Copy as curl" }).click();
-	await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toMatch(/^curl -X POST 'https:\/\/eu\.lamps\.example\.com\/v2\/lamps' [^]*--data-raw '\{/);
+	await expect.poll(() => page.evaluate(() => navigator.clipboard.readText().catch(() => ""))).toMatch(/^curl -X POST 'https:\/\/eu\.lamps\.example\.com\/v2\/lamps' [^]*--data-raw '\{/);
 	await page.keyboard.press("Escape");
 	await expect(page.locator(".pc-request")).toBeHidden();
 	await expect(button).toBeFocused();
