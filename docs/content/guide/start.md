@@ -4,6 +4,7 @@ description: Make a site, open it in your browser and change your first page.
 seoTitle: "Make a documentation site from Markdown | PancakeMD"
 seoDescription: "Make a documentation website with one command, write a page in Markdown and see it in the browser at once. All you need is Node."
 keywords: [install, setup, requirements, quickstart]
+searches: [install, quickstart]
 ---
 
 ```npm

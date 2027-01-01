@@ -4,6 +4,7 @@ description: Publish dated posts, with a list, authors, tags and a feed.
 seoTitle: "Add a blog to your documentation | PancakeMD"
 seoDescription: "Publish dated posts next to your documentation, in Markdown, with authors, tags, an archive and an RSS feed."
 keywords: [news, posts, rss, atom, feed, authors, tags, archive, release notes]
+searches: [rss, blog]
 ---
 
 A page with a `date` is a post. Make a folder with two files:

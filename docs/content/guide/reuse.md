@@ -4,6 +4,7 @@ description: Values, text, code and lists that stand in one place and show on ma
 seoTitle: "Reuse content in Markdown: variables and includes | PancakeMD"
 seoDescription: "Keep a version number, a paragraph or a code example in one place and show it on many pages, with variables, includes and code from real files."
 keywords: [variables, include, snippet, partial, single source, reuse, transclusion, data]
+searches: [include file, variables]
 ---
 
 A fact that stands on five pages is wrong on four of them one day. Keep it in one place, and let the pages take it from there.

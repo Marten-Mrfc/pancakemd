@@ -4,6 +4,7 @@ description: Publish the site in more than one language, also when only some pag
 seoTitle: "Multilingual documentation | PancakeMD"
 seoDescription: "Publish documentation in more than one language, with a sidebar and search for each. Pages without a translation show the original."
 keywords: [translate, translation, i18n, l10n, localization, rtl, hreflang]
+searches: [translate, translation]
 ---
 
 List the languages, the main one first:

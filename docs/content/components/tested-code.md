@@ -4,6 +4,7 @@ description: Take code from real files, run your examples, and let TypeScript lo
 seoTitle: "Test the code examples in your docs | PancakeMD"
 seoDescription: "Keep code in documentation right: include it from real files, run the examples and compare their output in CI, and check types with TypeScript."
 keywords: [test, doctest, run, snippet, include, embed, region, output, twoslash, types, ci, outdated]
+searches: [test examples, include code]
 ---
 
 Code in docs goes wrong without anybody noticing: a function gets another name, and the example keeps the old one. There are three ways to notice it. Use the first one that fits:

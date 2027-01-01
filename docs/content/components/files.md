@@ -4,6 +4,7 @@ description: Folders and files, drawn from a nested list.
 seoTitle: "File tree in Markdown | PancakeMD"
 seoDescription: "Draw a folder structure from a nested Markdown list, with comments, folders that open and links to the pages about a file."
 keywords: [file tree, folder structure, directory, project layout]
+searches: [file tree]
 ---
 
 ::::demo

@@ -4,6 +4,7 @@ description: Open a repository, an Obsidian vault, a wiki, notebooks or the docs
 seoTitle: "Website from an Obsidian vault or repo | PancakeMD"
 seoDescription: "Turn an Obsidian vault, a GitHub repository, a wiki or Jupyter notebooks into a website with one command, without changing a file."
 keywords: [readme, jupyter, notebook, ipynb, github, wiki, obsidian, vault, wikilinks, mdbook, gitbook, docsify, hugo, jekyll, zola, quarto, rmarkdown, bookdown, docfx, microsoft learn, myst, sphinx, jupyter book, mintlify, nextra, callouts, encoding]
+searches: [obsidian, wiki, notebook]
 ---
 
 Run PancakeMD in the folder. It needs no config file, and changes none of your files:

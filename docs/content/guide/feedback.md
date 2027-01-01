@@ -5,6 +5,7 @@ description: Ask "Was this page helpful?", and let readers discuss a page.
 seoTitle: "\"Was this page helpful?\" and comments for docs | PancakeMD"
 seoDescription: "Ask readers of your documentation whether a page helped, keep the answers, and show a discussion on GitHub below a page with giscus."
 keywords: [helpful, rating, comments, giscus, discussion, survey, form]
+searches: [comments, was this page helpful]
 ---
 
 "Was this page helpful?" appears below every page once the config says where the answers go:

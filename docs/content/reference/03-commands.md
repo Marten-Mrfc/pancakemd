@@ -18,6 +18,7 @@ npx pancakemd <command> [folder]
 | [`preview`](#preview) | Serves that folder, to look at it before you publish |
 | [`check`](#check) | Finds mistakes without building, and repairs them |
 | [`test`](#test) | Runs the code in your docs, and compares what it prints with the page |
+| [`search`](#search) | Shows what readers find when they search your site |
 | [`move`](#move) | Gives a page or folder another place, and repairs every link to it |
 | **Start and update** | |
 | [`new`](#new) | Starts a site |

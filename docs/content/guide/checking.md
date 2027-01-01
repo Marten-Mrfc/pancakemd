@@ -4,6 +4,7 @@ description: Find broken links and mistakes before your readers do, and pages th
 seoTitle: "Find broken links in Markdown docs | PancakeMD"
 seoDescription: "Check documentation for broken links, missing pictures and outdated pages with one command, repair what is clear, and run it on every pull request."
 keywords: [broken links, lint, linter, ci, pull request, outdated, quality, test, github actions]
+searches: [broken links, dead links]
 ---
 
 ```sh

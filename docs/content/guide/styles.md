@@ -4,6 +4,7 @@ description: Set the colour of the site in one line, or change any detail with C
 seoTitle: "Custom colours, fonts and CSS | PancakeMD"
 seoDescription: "Set the colour of your documentation site in one line, or change any detail of the theme with your own CSS."
 keywords: [color, theme, font, dark mode, branding, css, tokens, look]
+searches: [dark mode, font, change color]
 ---
 
 Make a folder `components/` next to `content/`, and put a `.css` file in it. Any name in lower case works. This is enough to make a site yours:

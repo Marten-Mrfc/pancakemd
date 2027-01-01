@@ -69,9 +69,9 @@ jobs:
       - name: Unit and site tests
         run: bun test
 
-      - name: Read the documentation for mistakes, avoided words, long sentences and helpers that no page explains
+      - name: Read the documentation for mistakes, avoided words, long sentences, helpers that no page explains and pages that search does not find
         working-directory: docs
-        run: bun run ../packages/pancakemd/src/cli.ts check --writing --coverage --only index.md,guide,components,reference,examples,glossary
+        run: bun run ../packages/pancakemd/src/cli.ts check --writing --coverage --search --only index.md,guide,components,reference,examples,glossary
 
       - name: Build a site with every component
         working-directory: examples/kitchen-sink
