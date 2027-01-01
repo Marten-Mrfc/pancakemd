@@ -54,3 +54,13 @@ test("a word that stands there twice is found, also over the end of a line", asy
 	const made = site({}, { "content/index.md": page("Put it on the\nthe table. I know that that is fine, and 10 10 too.") });
 	expect(await found(made)).toEqual(["twice index.md 5:11"]);
 });
+
+test("all checks at once, and code without docs only when the config names the code", async () => {
+	const files = {
+		"content/index.md": "---\ntitle: Lamps\nsearches: chandelier\n---\n\nThe the lamp is on.\n",
+		"src/index.ts": "export const openLamp = 1;\n",
+	};
+	const codes = async (config: object) => (await check(testSite({ "pancakemd.config.json": JSON.stringify(config), ...files }).root, { quiet: true, all: true })).map(({ code }) => code).sort();
+	expect(await codes({})).toEqual(["search/not-found", "writing/twice"]);
+	expect(await codes({ covers: "src/index.ts" })).toEqual(["code/undocumented", "search/not-found", "writing/twice"]);
+});

@@ -147,15 +147,14 @@ const COMMANDS: Record<string, Command> = {
 		examples: [
 			["pancakemd check", "Check every page"],
 			["pancakemd check --fix", "Repair what has one clear answer"],
+			["pancakemd check --all", "Before a release: also texts, search, code without docs, and pages that fell behind"],
 			["pancakemd check --external", "Check links to other websites too"],
 			["pancakemd check --outdated", "Find pages and translations that fell behind"],
 			["pancakemd check --old-site https://docs.example.com", "Find old addresses that would break"],
-			["pancakemd check --coverage", "Find what your code exports and no page mentions"],
-			["pancakemd check --search", "Find pages that do not come up when readers search for them"],
-			["pancakemd check --writing", "Find long sentences and words that you avoid"],
 			["pancakemd check --skip heading", "Leave out what you do not mind"],
 		],
 		options: {
+			all: { type: "boolean", description: "Everything on this computer: --outdated, --search, --writing, and --coverage when your config has `covers`" },
 			external: { type: "boolean", description: "Also ask other websites whether links to them still work" },
 			outdated: { type: "boolean", description: "Also find pages whose code changed after them, and translations that are missing or behind" },
 			"old-site": { type: "string", value: "<address>", description: "Also find addresses of your site as it was that lead nowhere now. Takes the address of that site, or a file with its sitemap" },
@@ -169,8 +168,8 @@ const COMMANDS: Record<string, Command> = {
 		},
 		run: async (root, values) => {
 			const { check } = await import("./commands/check");
-			const { external, outdated, coverage, search, writing, json, fix } = values;
-			const problems = await check(root, { external: external === true, outdated: outdated === true, coverage: coverage === true, search: search === true, writing: writing === true, json: json === true, fix: fix === true, oldSite: string(values["old-site"]), only: list(values.only), skip: list(values.skip) });
+			const { all, external, outdated, coverage, search, writing, json, fix } = values;
+			const problems = await check(root, { all: all === true, external: external === true, outdated: outdated === true, coverage: coverage === true, search: search === true, writing: writing === true, json: json === true, fix: fix === true, oldSite: string(values["old-site"]), only: list(values.only), skip: list(values.skip) });
 			return problems.length > 0 ? 1 : 0;
 		},
 	},

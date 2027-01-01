@@ -56,10 +56,12 @@ interface Marks {
 	count: number;
 }
 
-/** Leads to the next place, so that a reviewer can go along all of them without a script. */
-function numbered(marks: Marks): string {
+/** Leads to the next place, so that a reviewer can go along all of them without a script. Says what happened to this one. */
+function numbered(marks: Marks, text: string): string {
 	marks.count++;
-	return `<a class="pc-change" id="change-${marks.count}" href="#change-${marks.count + 1}" title="To the next change">${marks.count}</a>`;
+	const [, how = "inside"] = /data-change="(\w+)"/.exec(text) ?? [];
+	const name = `Change ${marks.count}, ${how === "inside" ? "changed" : how}`;
+	return `<a class="pc-change" id="change-${marks.count}" href="#change-${marks.count + 1}" aria-label="${name}" title="To the next change">${marks.count}</a>`;
 }
 
 function titleEdits(old: string, now: string, marks: Marks): Edit[] {
@@ -70,7 +72,7 @@ function titleEdits(old: string, now: string, marks: Marks): Edit[] {
 			return [];
 		}
 		const text = before ? withWords(before.html, after.html) : marked(after.html, "added");
-		return [{ start: after.start, end: after.end, text: marked(text, before ? "changed" : "added").replace(/^<[^>]*>/, (tag) => tag + numbered(marks)) }];
+		return [{ start: after.start, end: after.end, text: marked(text, before ? "changed" : "added").replace(/^<[^>]*>/, (tag) => tag + numbered(marks, tag)) }];
 	});
 }
 
@@ -78,7 +80,7 @@ function contentEdits(old: string, now: string, marks: Marks): Edit[] {
 	const before = content(old);
 	const after = content(now);
 	const end = after.at(-1)?.end ?? 0;
-	return changedParts(before, after, end).map(({ start, end, text }) => ({ start, end, text: numbered(marks) + text }));
+	return changedParts(before, after, end).map(({ start, end, text }) => ({ start, end, text: numbered(marks, text) + text }));
 }
 
 function content(page: string): Block[] {

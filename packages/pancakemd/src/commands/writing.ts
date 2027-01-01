@@ -112,9 +112,9 @@ function blocks(text: string[], start: number): Block[] {
 }
 
 function twice(block: Block): Diagnostic[] {
-	return [...block.text.matchAll(/(?<![\p{L}\p{N}_'’.-])(\p{Ll}{2,})\s+\1(?![\p{L}\p{N}_'’-])/gu)]
-		.filter(([, word = ""]) => !TWICE.has(word))
-		.map(({ 1: word, index }) => ({ level: "warning", code: "writing/twice", message: `"${word}" stands here twice`, ...placeIn(block, index), hint: "Take one away" }));
+	return [...block.text.matchAll(/(?<![\p{L}\p{N}_'’.-])(\p{L}\p{Ll}+)(?=\s+(\p{Ll}+)(?![\p{L}\p{N}_'’-]))/gu)]
+		.filter(([, word = "", next]) => word.toLowerCase() === next && !TWICE.has(next))
+		.map(({ 2: word, index }) => ({ level: "warning", code: "writing/twice", message: `"${word}" stands here twice`, ...placeIn(block, index), hint: "Take one away" }));
 }
 
 function long(block: Block, longest: number): Diagnostic[] {

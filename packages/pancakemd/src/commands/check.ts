@@ -24,6 +24,8 @@ import { searchProblems } from "./search";
 import { unknownStyles } from "./style-names";
 
 export interface CheckOptions {
+	/** Everything below that asks no other website and needs no address. */
+	all?: boolean;
 	/** Also request every link to another website. */
 	external?: boolean;
 	/** Also compare the dates in git: of pages with the code they show, and of translations with their originals. */
@@ -104,8 +106,9 @@ interface Findings {
 	notes: string[];
 }
 
-async function look(root: string, options: CheckOptions, talk: boolean): Promise<Findings> {
+async function look(root: string, asked: CheckOptions, talk: boolean): Promise<Findings> {
 	const loaded = await loadConfig(root);
+	const options = asked.all ? { ...asked, outdated: true, writing: true, search: true, coverage: loaded.covers.length > 0 } : asked;
 	const config = options.outdated ? { ...loaded, lastUpdated: true } : loaded;
 	const isAsked = chosen(options.only, config);
 	const use = { images: false, drafts: true };
@@ -133,10 +136,10 @@ async function look(root: string, options: CheckOptions, talk: boolean): Promise
 		...unusedVariables(config, all),
 		...unknownStyles(config),
 	];
-	const asked = all.filter(({ source }) => isAsked(source));
+	const reported = all.filter(({ source }) => isAsked(source));
 	const notes: string[] = [];
 	if (options.external) {
-		const links = externalLinks(asked);
+		const links = externalLinks(reported);
 		const result = await checkExternalLinks(links, config, (done) => talk && progress(done, links.size));
 		found.push(...result.problems);
 		if (talk) {
@@ -170,7 +173,7 @@ async function look(root: string, options: CheckOptions, talk: boolean): Promise
 		.filter(({ code }) => !options.skip?.some((skip) => code === skip || code.startsWith(`${skip}/`)))
 		.filter(({ file }) => !options.only || (file !== undefined && isAsked(file)))
 		.map((problem) => located(problem, config.content));
-	return { problems, config, pages: asked.length, notes };
+	return { problems, config, pages: reported.length, notes };
 }
 
 /** Whether a file is one of those that were asked for, or in one of those folders. */

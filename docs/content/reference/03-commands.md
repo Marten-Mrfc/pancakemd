@@ -102,6 +102,8 @@ It reports broken links, missing files, unknown components, skipped heading leve
 
 ::options{from="../_terminal/help-check.txt#options" prefix=check}
 
+`--all` is the one to run before a release. It does not ask other websites, so `--external` stays apart, and so does `--old-site`, which needs an address.
+
 `--only` takes paths from the current folder or from the content folder, with commas between them. `--skip` takes codes, or the part before the `/`.
 
 Some websites refuse programs. Such a link counts as "could not be checked", not as broken.
@@ -128,7 +130,7 @@ npx pancakemd check --outdated
 
 This compares the dates in git, and also reports:
 
-- pages that show code or types from a file that changed after the page, through `file=` or `::options`. The code on the page is new by itself, but the text around it may not be
+- pages that show code or types from a file that changed after the page, through `file=` or `::options`. The code on the page is new by itself, but the text around it may not be. With `#` and a region, lines or a type, only a change in that part counts
 - translations whose original changed after them
 - pages that a language does not have yet
 

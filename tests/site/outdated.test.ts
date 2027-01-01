@@ -58,6 +58,21 @@ test("a page is behind when the code it shows changed later, until somebody revi
 	expect(await found(made)).toEqual(["translation/outdated nl/index.md"]);
 });
 
+test("a change in another part of the file says nothing about the page", async () => {
+	const made = site();
+	const types = (lamp: string, other: string) => `export interface Other {\n\tname: ${other};\n}\n\nexport interface Lamp {\n\ton: ${lamp};\n}\n\n// #region start\nopen(${lamp});\n// #endregion\n`;
+	made.write("samples/types.ts", types("boolean", "string"));
+	made.write("content/index.md", page('::options{from="../samples/types.ts#Lamp"}\n\n```ts file="../samples/types.ts#start"\n```'));
+	made.write("content/nl/plain.md", page("Niets.", "Gewoon"));
+	commit(made, "2026-01-02");
+	made.write("content/nl/index.md", page("Welkom hier."));
+	made.write("samples/types.ts", types("boolean", "number"));
+	commit(made, "2026-01-05");
+	expect(await found(made)).toEqual([]);
+	made.write("samples/types.ts", types("string", "number"));
+	expect(await found(made)).toEqual(["page/code-changed index.md"]);
+});
+
 test("a translation is behind or missing, and a review also takes the notice off the page", async () => {
 	const made = site();
 	made.write("content/index.md", page("Changed."));

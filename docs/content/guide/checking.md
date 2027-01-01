@@ -129,12 +129,9 @@ reviewed: 2026-12-31
 ## Once a month
 
 :::checklist[Docs that stay good]
+- [ ] `check --all`: no page is behind its code, readers find each page by its name, everything new is explained, and no sentence got out of hand
 - [ ] `check --external`: links to other websites work
-- [ ] `check --outdated`: no page is behind its code
 - [ ] `check --old-site`: every address of the last version still leads somewhere
-- [ ] `check --coverage`: everything new is explained
-- [ ] `check --search`: readers find each page by its name
-- [ ] `check --writing`: no sentence got out of hand
 - [ ] `build --sizes`: no page became heavy
 - [ ] Read the [answers of readers](./feedback.md), and repair the page with the most "no"
 - [ ] Ask somebody new to follow the first page, and watch where they stop
