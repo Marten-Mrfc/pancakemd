@@ -68,7 +68,7 @@ export async function readOther(root: string, notes: Notes): Promise<OldSite | u
 	const menus = await readMenus(config.content, notes);
 	const place = tool.place?.(root) ?? "";
 	const old = { title: config.title, description: config.description, ...tool.config?.(root, notes) };
-	const { files, ...settings } = old as typeof old & { files?: Map<string, string> };
+	const { files, ...settings } = old as typeof old & { files?: Map<string, string>; languages?: string[] };
 	const others = filesOf(config, root, tool);
 	for (const file of others.filter((name) => name.startsWith(".gitbook/"))) {
 		found.renames.set(file, file.slice(".gitbook/".length));
@@ -90,6 +90,7 @@ export async function readOther(root: string, notes: Notes): Promise<OldSite | u
 		config: { ...settings, redirectHtml: tool.hasHtml && !isPretty(root) ? true : undefined },
 		files,
 		hasOwnSlugs: true,
+		translations: (list(settings.languages) as string[]).slice(1),
 		given: { ...found, others },
 		nav: (pages) => (menus.size > 0 ? menuNav(menus, pages, tool.name === "Fumadocs") : (parentNav(pages) ?? outlineNav(engine, config, pages))),
 	};
@@ -229,7 +230,7 @@ function outlineNav(engine: NativeEngine, config: ResolvedConfig, pages: Page[])
 			const { source } = JSON.parse((item.href && engine.page(`/${item.href.slice(config.base.length)}`)) || "{}") as Partial<SitePage>;
 			const page = source === undefined ? undefined : byFile.get(source);
 			const label = inside || (page && title !== titleOf(page)) ? title : undefined;
-			return page || inside ? [{ label, file: page?.file, items: inside }] : [];
+			return page || (inside && inside.length > 0) ? [{ label, file: page?.file, items: inside }] : [];
 		});
 	const items = Object.values(siteNavigation(engine, config).sidebars).flatMap(read);
 	const [only] = items;
@@ -289,10 +290,13 @@ function mintlify(root: string, notes: Notes): Record<string, unknown> {
 	const socials = Object.entries(record(record(footer).socials ?? footerSocials));
 	const { primary: accent, light } = record(colors);
 	const icon = text(favicon) ?? text(record(favicon).light);
+	const languages = list(record(docs.navigation).languages).map(record).toSorted((a, b) => Number(b.default === true) - Number(a.default === true));
+	const codes = languages.map(({ language }) => text(language)).filter((code) => code !== undefined);
 	const isDrawn = icon && /\.(svg|png)$/.test(icon) && existsSync(join(root, icon));
 	return {
 		title: text(docs.name),
 		description: text(docs.description),
+		languages: codes.length > 1 && codes.slice(1).every((code) => existsSync(join(root, code))) ? codes : undefined,
 		// The logo is all that Mintlify shows, so it has the name in it.
 		logo: (text(logo) ?? text(record(logo).light)) && { light: text(logo) ?? record(logo).light, dark: text(logo) ?? record(logo).dark ?? record(logo).light, replacesTitle: true },
 		links: [...links.flatMap(({ label, name, type, href, url }) => link(label ?? name ?? type, href ?? url)), ...socials.flatMap(([name, href]) => link(name, href))],

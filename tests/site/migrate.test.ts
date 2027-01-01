@@ -622,6 +622,20 @@ describe("from tools whose pages PancakeMD can read", () => {
 		expect(pages).toBeGreaterThan(4);
 	});
 
+	test("Mintlify in two languages: one sidebar, and the translation in its folder", async () => {
+		const pages = (folder: string) => [{ group: "Start", pages: [`${folder}index`, `${folder}guide/b`, `${folder}guide/a`] }];
+		const site = await moved({
+			"docs.json": JSON.stringify({ name: "Lantern", navigation: { languages: [{ language: "nl", groups: pages("nl/") }, { language: "en", default: true, groups: pages("") }] } }),
+			...Object.fromEntries(["", "nl/"].flatMap((folder) => ["index", "guide/a", "guide/b"].map((name) => [`${folder}${name}.mdx`, `---\ntitle: ${name} ${folder}\n---\n\nText`]))),
+		});
+		expect(site.codes).toEqual([]);
+		const config = JSON.parse(site.read("pancakemd.config.json"));
+		expect(config.languages).toEqual(["en", "nl"]);
+		expect(JSON.stringify(config.nav)).not.toContain("nl/");
+		await build(site.out, { quiet: true });
+		expect(site.read("dist/nl/guide/a/index.html")).toContain('lang="nl"');
+	});
+
 	test("GitBook: blocks, hidden folder with pictures and groups", async () => {
 		const site = await moved({
 			".gitbook.yaml": "redirects:\n  old/page: guide/install.md\n",
