@@ -45,7 +45,7 @@
 .home .terms { margin: 0.9rem 0 0; font-size: 0.9375rem; text-wrap: balance; }
 .terms a { color: inherit; }
 /* What stands in the middle or at the right moves when the page was read only up to half of it, so it shows once something follows it. */
-:is(.promise, .start, .sheet-bar):not(:has(+ *)), .hero-text:not(:has(+ *)) > .terms { visibility: hidden; }
+:is(h1, .promise, .start, .sheet-bar):not(:has(+ *)), .hero-text:not(:has(+ *)) > .terms { visibility: hidden; }
 .home .call { display: inline-block; box-sizing: border-box; min-block-size: 3.15rem; padding: 0.9rem 1.6rem; border-radius: 99rem; background: light-dark(var(--poster), #ffd05c); color: light-dark(#fff, #1d1605); font-size: 1.125rem; font-weight: 700; line-height: 1.2; text-decoration: none; }
 .home .call:hover { background: light-dark(#14161b, #fff); color: light-dark(#fff, #14161b); }
 
