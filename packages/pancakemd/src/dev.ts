@@ -190,12 +190,18 @@ export async function dev(root: string, options: DevOptions = {}): Promise<DevSe
 		console.log("");
 		await check(root, { inside: true, fix });
 	};
+	const runCode = async () => {
+		const { test } = await import("./commands/test");
+		console.log("");
+		await test(root, { inside: true });
+	};
 	const keys: Key[] | undefined = options.keys
 		? [
 				{ key: "o", name: "open", description: "Open the site in your browser", run: () => openBrowser(urls.local) },
 				...(board?.addressKeys(urls) ?? []),
 				{ key: "k", name: "check", description: "Look for mistakes on every page", run: () => examine(false) },
 				{ key: "f", name: "fix", description: "Repair what has one clear answer", run: () => examine(true) },
+				{ key: "t", name: "test", description: "Run the code in your docs", run: runCode },
 				{ key: "r", name: "restart", description: "Read the config and all files again", run: () => (restarting = restarting.then(() => restart(true))) },
 				{ key: "c", name: "clear", description: "Clear the screen", run: () => clearScreen(urls) },
 			]

@@ -83,8 +83,8 @@ const words: OptionKind = {
 const codeOptions: OptionKind = {
 	expected: 'an object such as { light: "github-light", dark: "github-dark" }',
 	accepts: (value) => {
-		const { links, ...themes } = Object(value);
-		return names.accepts(themes) && (links === undefined || names.accepts(links));
+		const { links, run, ...themes } = Object(value);
+		return [themes, links, run].every((part) => part === undefined || names.accepts(part));
 	},
 };
 const api: OptionKind = {

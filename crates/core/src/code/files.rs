@@ -125,6 +125,15 @@ pub fn read(content: &Content, path: &str) -> Option<String> {
     std::fs::read(file).ok().map(decode)
 }
 
+/// Reads a file that the settings of a site name, when it is in the repository and not one of git itself.
+pub fn read_for_site(content: &Content, file: &Path) -> Option<String> {
+    let real = file.canonicalize().ok()?;
+    let is_of_git = real
+        .components()
+        .any(|part| part.as_os_str().eq_ignore_ascii_case(".git"));
+    (!is_of_git && is_inside(content, "", &real)).then(|| std::fs::read(&real).ok().map(decode))?
+}
+
 /// Whether a file is in the repository once links are followed. `path` is how a page names it.
 pub fn is_inside(content: &Content, path: &str, file: &Path) -> bool {
     let project = content.project.as_ref().map(|project| project.root.as_path());
