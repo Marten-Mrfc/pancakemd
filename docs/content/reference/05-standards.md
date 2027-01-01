@@ -34,6 +34,7 @@ GitHub also differs in three ways: it links `name@1.2.0` as an email address whe
 | [WCAG 2.2](https://www.w3.org/TR/WCAG22/), A and AA | Partly | PancakeMD's own parts are made to meet it. Your texts and pictures are yours to check, see [accessibility](../guide/accessibility.md) |
 | [HTML](https://html.spec.whatwg.org/) | Partly | See below |
 | [Sitemaps 0.9](https://www.sitemaps.org/protocol.html) | Yes | One file, so for at most 50,000 pages |
+| [OpenSearch 1.1](https://github.com/dewitt/opensearch) | Partly | The description, so that browsers can search the site from their address bar. No results as a feed |
 | [robots.txt, RFC 9309](https://www.rfc-editor.org/rfc/rfc9309) | Yes | With the `aiCrawlers` option. Adds [Content Signals](https://contentsignals.org) and the draft for [AI preferences](https://datatracker.ietf.org/wg/aipref/about/) when you refuse something |
 | [TDM Reservation Protocol](https://www.w3.org/community/reports/tdmrep/CG-FINAL-tdmrep-20240510/) | Partly | A mark on every page when `aiCrawlers` refuses training. No policy file |
 | [WebMCP](https://webmachinelearning.github.io/webmcp/) | Yes | The version in Chrome 149 to 165, and the draft of December 2026. Tried in Chrome 159 |

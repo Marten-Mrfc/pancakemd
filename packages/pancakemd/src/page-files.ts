@@ -19,7 +19,7 @@ export interface PageFile {
 }
 
 /** Styles of what opens after a click. No page links them; a script gets them with `loadStyles("Name")`. */
-export const LATER_STYLES = new Set(["AiBox", "MenuBox", "SearchBox", "ZoomBox"]);
+export const LATER_STYLES = new Set(["AiBox", "MenuBox", "SearchBox", "SeenBox", "ZoomBox"]);
 
 const SCRIPT_SELECTOR = /export default behavior(?:<[^(]*>)?\(\s*["'`](?:\.(pc-[\w-]+)|\[(data-pc-[\w-]+))/;
 const STYLE_SELECTOR = /(?:\.|\[data-)(pc-[a-z-]+)/;
