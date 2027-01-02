@@ -4,7 +4,7 @@ All notable changes to PancakeMD are written here. The format is [Keep a Changel
 
 ## [Unreleased]
 
-## [0.2.0] - 2027-01-01
+## [0.2.0] - 2027-01-02
 
 This version looks after a site that grows: it updates itself and your copies of components, moves pages with every link to them, runs the code in your docs, and takes in sites of thirteen more tools. One command adds a page, a blog, a roadmap or a language. To update, run `npx pancakemd@latest upgrade`.
 
